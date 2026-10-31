@@ -19,6 +19,7 @@ import {
   usePlayerNameForm,
   useSessionInvitation,
 } from '@cityborn/client/session';
+import 'leaflet/dist/leaflet.css';
 import ArrowCircleRightIcon from '@mui/icons-material/ArrowCircleRight';
 import CloseIcon from '@mui/icons-material/Close';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';

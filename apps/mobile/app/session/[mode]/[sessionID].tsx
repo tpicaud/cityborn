@@ -8,7 +8,7 @@ export default function SessionScreen() {
   const sessionID: SessionId = SessionIdSchema.parse(params.sessionID);
 
   return (
-    <ScreenLayout fullBleed>
+    <ScreenLayout>
       <Session key={sessionID} sessionID={sessionID} />
     </ScreenLayout>
   );
