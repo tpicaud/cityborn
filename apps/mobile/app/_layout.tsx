@@ -100,6 +100,10 @@ function RootLayoutContent() {
               options={{ headerShown: false }}
             />
             <Stack.Screen
+              name="verify-email"
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
               name="session/[mode]/[sessionID]"
               dangerouslySingular={() => 'session'}
             />
