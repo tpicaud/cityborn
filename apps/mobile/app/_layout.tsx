@@ -96,10 +96,6 @@ function RootLayoutContent() {
               }}
             />
             <Stack.Screen
-              name="auth/sign-up"
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
               name="verify-email"
               options={{ headerShown: false }}
             />
