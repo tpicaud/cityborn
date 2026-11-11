@@ -397,7 +397,10 @@ export function useSessionController({
     })
       .catch((error: unknown) => {
         reportError(error);
-        if (session.mode === SessionMode.SOLO) navigateHome();
+        if (session.mode === SessionMode.SOLO && isMounted.current)
+          navigation.returnTo(
+            launchedPackId === undefined ? '/' : '/collection',
+          );
       })
       .finally(() => setIsLaunchPending(false));
   }, [
@@ -409,7 +412,7 @@ export function useSessionController({
     startGame,
     playLaunchedPack,
     reportError,
-    navigateHome,
+    navigation,
   ]);
 
   useEffect(() => {
