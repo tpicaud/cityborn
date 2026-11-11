@@ -30,14 +30,6 @@ overrides:
   '@react-native/codegen': 0.85.2
   multer@>=2.0.0 <2.5.0: ^2.5.0
 
-patchedDependencies:
-  '@tamagui/cli@3.1.6':
-    hash: 077931b5fdc89eeea231936b7520e99744b937686527c60759961faa02ce681a
-    path: patches/@tamagui__cli@3.1.6.patch
-  next@16.4.1:
-    hash: df31bbcf2d9d540a843852095335811a87ad964642ca61448c8935f512c54801
-    path: patches/next@16.4.1.patch
-
 importers:
 
   .:
@@ -470,7 +462,7 @@ importers:
     devDependencies:
       '@tamagui/cli':
         specifier: 3.1.6
-        version: 3.1.6(patch_hash=077931b5fdc89eeea231936b7520e99744b937686527c60759961faa02ce681a)(fa53ac7e9deb588ded89f075c7aca245)
+        version: 3.1.6(fa53ac7e9deb588ded89f075c7aca245)
       '@tamagui/core':
         specifier: 3.1.6
         version: 3.1.6(334f1429d1c1664c67846c69487c6c3b)
@@ -684,7 +676,7 @@ importers:
         version: 4.3.3
       '@tamagui/cli':
         specifier: 3.1.6
-        version: 3.1.6(patch_hash=077931b5fdc89eeea231936b7520e99744b937686527c60759961faa02ce681a)(5e796612bedac7431e77b059a9c99c40)
+        version: 3.1.6(5e796612bedac7431e77b059a9c99c40)
       '@tamagui/core':
         specifier: 3.1.6
         version: 3.1.6(0f1b72d6e39db5151ec8af7a7d64fca2)
@@ -16777,7 +16769,7 @@ snapshots:
 
   '@tamagui/cli-color@3.1.6': {}
 
-  '@tamagui/cli@3.1.6(patch_hash=077931b5fdc89eeea231936b7520e99744b937686527c60759961faa02ce681a)(5e796612bedac7431e77b059a9c99c40)':
+  '@tamagui/cli@3.1.6(5e796612bedac7431e77b059a9c99c40)':
     dependencies:
       '@tamagui/generate-themes': 3.1.6(esbuild@0.28.1)
       '@tamagui/language-service': 3.1.6
@@ -16826,7 +16818,7 @@ snapshots:
       - vite
       - zeego
 
-  '@tamagui/cli@3.1.6(patch_hash=077931b5fdc89eeea231936b7520e99744b937686527c60759961faa02ce681a)(fa53ac7e9deb588ded89f075c7aca245)':
+  '@tamagui/cli@3.1.6(fa53ac7e9deb588ded89f075c7aca245)':
     dependencies:
       '@tamagui/generate-themes': 3.1.6(esbuild@0.28.1)
       '@tamagui/language-service': 3.1.6
