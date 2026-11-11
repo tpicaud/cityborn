@@ -1,8 +1,5 @@
 import { type SessionId, SessionIdSchema } from '@cityborn/api';
-import {
-  launchedPackIdFromQueryParam,
-  launchedPackQueryParam,
-} from '@cityborn/client/session';
+import { launchedPackIdFromSearchParams } from '@cityborn/client/session';
 import { useLocalSearchParams } from 'expo-router';
 import ScreenLayout from '@/components/ScreenLayout';
 import Session from '@/features/session/Session';
@@ -17,9 +14,7 @@ export default function SessionScreen() {
       <Session
         key={sessionID}
         sessionID={sessionID}
-        launchedPackId={launchedPackIdFromQueryParam(
-          params[launchedPackQueryParam],
-        )}
+        launchedPackId={launchedPackIdFromSearchParams(params)}
       />
     </ScreenLayout>
   );
