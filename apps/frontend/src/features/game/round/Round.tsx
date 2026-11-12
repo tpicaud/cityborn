@@ -1,20 +1,13 @@
 'use client';
 
+import type { Coord, Game, PlayerId, RoundGuessObject } from '@cityborn/api';
 import {
-  type Coord,
-  type Game,
-  type PlayerId,
-  type RoundGuessObject,
-  RoundStatus,
-} from '@cityborn/api';
-import {
-  createGuessProgress,
   createRoundResult,
   currentGuessObject,
   formatRoundOutcome,
-  type GameDisplay,
   type GameRound,
-  type GuessProgress,
+  type GameRoundOptions,
+  type RoundAction,
   type RoundResult,
   useGameRound,
 } from '@cityborn/client/game';
@@ -36,74 +29,16 @@ type RoundProps = {
   isHost: boolean;
   game: Game;
   gameReceivedAt: number | undefined;
-  isConnectionReady: boolean;
-  gameDisplay: GameDisplay;
+  isConnectionReady?: boolean;
   handleGuess: (coordinates: Coord | undefined) => Promise<void>;
   handleNextRound: () => Promise<void>;
   onOpenOptions: (() => void) | undefined;
 };
 
-type RoundActionProps = Pick<
-  RoundProps,
-  'localPlayerID' | 'isHost' | 'game' | 'gameDisplay' | 'handleNextRound'
-> & {
-  canGuess: boolean;
-  submitPreGuess: () => Promise<void>;
-};
-
-function RoundAction({
-  localPlayerID,
-  isHost,
-  game,
-  gameDisplay,
-  canGuess,
-  submitPreGuess,
-  handleNextRound,
-}: RoundActionProps) {
-  if (game.state.currentRound?.status === RoundStatus.GUESSING) {
-    const { hasLocalGuess, guessedPlayerCount, playerCount }: GuessProgress =
-      createGuessProgress(game, localPlayerID);
-
-    return (
-      <Button
-        variant="glow"
-        label={
-          hasLocalGuess ? `${guessedPlayerCount}/${playerCount}` : 'Guess !'
-        }
-        disabled={!canGuess}
-        onPress={submitPreGuess}
-      />
-    );
-  }
-
-  if (!gameDisplay.showNextRound) return null;
-
-  return (
-    <Button
-      label="Suivant"
-      tabletDetail={`${gameDisplay.roundNumber}/${gameDisplay.roundCount}`}
-      disabled={!isHost}
-      onPress={handleNextRound}
-    />
-  );
-}
-
-export function Round({
-  gameReceivedAt,
-  isConnectionReady,
-  handleGuess,
-  onOpenOptions,
-  ...roundActionProps
-}: RoundProps) {
-  const { localPlayerID, game }: Pick<RoundProps, 'localPlayerID' | 'game'> =
-    roundActionProps;
-  const gameRound: GameRound = useGameRound({
-    game,
-    gameReceivedAt,
-    localPlayerID,
-    isConnectionReady,
-    handleGuess,
-  });
+export function Round({ onOpenOptions, ...gameRoundOptions }: RoundProps) {
+  const { game, localPlayerID }: GameRoundOptions = gameRoundOptions;
+  const gameRound: GameRound = useGameRound(gameRoundOptions);
+  const roundAction: RoundAction | undefined = gameRound.roundAction;
   const showOverlay: boolean = gameRound.countdown === 0;
   const guessObject: RoundGuessObject | undefined = currentGuessObject(game);
   const roundResult: RoundResult | undefined = createRoundResult(
@@ -125,7 +60,7 @@ export function Round({
             key={gameRound.endsAt}
             totalTimeInSeconds={game.config.timer}
             endsAt={gameRound.endsAt}
-            isRunning={game.state.currentRound?.status === RoundStatus.GUESSING}
+            isRunning={gameRound.isTimerRunning}
           />
         ) : undefined
       }
@@ -145,11 +80,13 @@ export function Round({
         ) : undefined
       }
       action={
-        showOverlay ? (
-          <RoundAction
-            {...roundActionProps}
-            canGuess={gameRound.canGuess}
-            submitPreGuess={gameRound.submitPreGuess}
+        showOverlay && roundAction ? (
+          <Button
+            variant={roundAction.kind === 'guess' ? 'glow' : 'primary'}
+            label={roundAction.label}
+            tabletDetail={roundAction.detail}
+            disabled={!roundAction.isEnabled}
+            onPress={gameRound.handleRoundAction}
           />
         ) : undefined
       }

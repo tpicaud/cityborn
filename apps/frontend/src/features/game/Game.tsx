@@ -60,7 +60,6 @@ export const Game = ({
         game={game}
         gameReceivedAt={gameReceivedAt}
         isConnectionReady={isConnectionReady}
-        gameDisplay={gameDisplay}
         handleGuess={handleGuess}
         handleNextRound={handleNextRound}
         onOpenOptions={gameDisplay.showOptions ? optionsMenu.open : undefined}
