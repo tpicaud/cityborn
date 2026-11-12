@@ -20,9 +20,9 @@ import {
 } from '@cityborn/client/game';
 import {
   Button,
-  PersonalityCard,
-  RoundResultBanner,
-  RoundScreen,
+  MapHudScreen,
+  PortraitCard,
+  ScoreBanner,
 } from '@cityborn/design-system';
 import dynamic from 'next/dynamic';
 import { frontendClientConfig } from '@/config/client';
@@ -66,7 +66,7 @@ function RoundAction({
 
     return (
       <Button
-        variant="guess"
+        variant="glow"
         label={
           hasLocalGuess ? `${guessedPlayerCount}/${playerCount}` : 'Guess !'
         }
@@ -112,14 +112,14 @@ export function Round({
   );
 
   return (
-    <RoundScreen
+    <MapHudScreen
       map={
         <RoundMap
           googleMapsApiKey={frontendClientConfig.googleMapsApiKey}
           mapProps={gameRound.mapProps}
         />
       }
-      timer={
+      gauge={
         showOverlay ? (
           <RoundTimer
             key={gameRound.endsAt}
@@ -129,21 +129,18 @@ export function Round({
           />
         ) : undefined
       }
-      personality={
+      card={
         showOverlay && guessObject ? (
-          <PersonalityCard
-            name={guessObject.name}
-            imageUrl={guessObject.image}
-          />
+          <PortraitCard name={guessObject.name} imageUrl={guessObject.image} />
         ) : undefined
       }
       onOpenOptions={onOpenOptions}
-      result={
+      banner={
         showOverlay && roundResult ? (
-          <RoundResultBanner
-            outcome={formatRoundOutcome(roundResult.localOutcome)}
-            placeName={roundResult.guessObject.world_location.name}
-            points={roundResult.localPoints}
+          <ScoreBanner
+            caption={formatRoundOutcome(roundResult.localOutcome)}
+            title={roundResult.guessObject.world_location.name}
+            score={roundResult.localPoints}
           />
         ) : undefined
       }

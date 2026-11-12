@@ -1,5 +1,5 @@
-import { RoundCountdown } from '@cityborn/design-system';
+import { CountdownOverlay } from '@cityborn/design-system';
 
 export function RoundStartCountdown({ count }: { count: number }) {
-  return <RoundCountdown count={count} />;
+  return <CountdownOverlay count={count} />;
 }
