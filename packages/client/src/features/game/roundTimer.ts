@@ -10,6 +10,7 @@ const criticalThresholdInSeconds: number = 5;
 export type RoundTimerOptions = {
   totalTimeInSeconds: number;
   endsAt: number;
+  isRunning: boolean;
 };
 
 export type RoundTimerUrgency = 'calm' | 'warning' | 'critical';
@@ -60,6 +61,7 @@ export function createRoundTimer({
 export function useRoundTimer({
   totalTimeInSeconds,
   endsAt,
+  isRunning,
 }: RoundTimerOptions): RoundTimer {
   const [now, setNow] = useState<number>(() => performance.now());
   const timeLeftInSeconds: number = remainingSeconds({
@@ -69,6 +71,7 @@ export function useRoundTimer({
   });
 
   useEffect(() => {
+    if (!isRunning) return;
     const currentTime: number = performance.now();
     setNow(currentTime);
     if (currentTime >= endsAt) return;
@@ -80,7 +83,7 @@ export function useRoundTimer({
     }, roundTimerTickInMilliseconds);
 
     return () => clearInterval(intervalId);
-  }, [endsAt]);
+  }, [isRunning, endsAt]);
 
   return createRoundTimer({ timeLeftInSeconds, totalTimeInSeconds });
 }
