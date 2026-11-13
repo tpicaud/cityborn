@@ -45,12 +45,11 @@ export function Round({ onOpenOptions, ...gameRoundOptions }: RoundProps) {
     <MapHudScreen
       map={<RoundMap mapProps={gameRound.mapProps} />}
       gauge={
-        showOverlay ? (
+        gameRound.showTimer ? (
           <RoundTimer
             key={gameRound.endsAt}
             totalTimeInSeconds={game.config.timer}
             endsAt={gameRound.endsAt}
-            isRunning={gameRound.isTimerRunning}
           />
         ) : undefined
       }
