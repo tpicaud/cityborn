@@ -40,7 +40,7 @@ export type GameRound = {
   countdown: number;
   endsAt: number;
   roundAction: RoundAction | undefined;
-  isTimerRunning: boolean;
+  showTimer: boolean;
   handleRoundAction: () => Promise<void>;
 };
 
@@ -160,7 +160,7 @@ export function useGameRound({
     countdown,
     endsAt,
     roundAction,
-    isTimerRunning: isGuessing,
+    showTimer: countdown === 0 && canPlaceGuess({ game, localPlayerID }),
     handleRoundAction: async () => {
       if (roundAction?.kind === 'nextRound') {
         await handleNextRound();
