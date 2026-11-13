@@ -4,6 +4,8 @@ import { roundCountdownInSeconds } from '@cityborn/core';
 import { useEffect, useState } from 'react';
 
 const roundTimerTickInMilliseconds: number = 10;
+const warningThresholdInSeconds: number = 12;
+const criticalThresholdInSeconds: number = 6;
 
 export type RoundTimeLeftOptions = {
   totalTimeInSeconds: number;
@@ -11,9 +13,12 @@ export type RoundTimeLeftOptions = {
   isRunning: boolean;
 };
 
+export type TimeLeftUrgency = 'calm' | 'warning' | 'critical';
+
 export type RoundTimeLeft = {
   secondsLeft: number;
   remainingShare: number;
+  urgency: TimeLeftUrgency;
 };
 
 type RemainingSecondsOptions = {
@@ -37,10 +42,19 @@ export function createRoundTimeLeft({
   timeLeftInSeconds: number;
   totalTimeInSeconds: number;
 }): RoundTimeLeft {
+  const secondsLeft: number = Math.ceil(timeLeftInSeconds);
+  const urgency: TimeLeftUrgency =
+    secondsLeft <= criticalThresholdInSeconds
+      ? 'critical'
+      : secondsLeft <= warningThresholdInSeconds
+        ? 'warning'
+        : 'calm';
+
   return {
-    secondsLeft: Math.ceil(timeLeftInSeconds),
+    secondsLeft,
     remainingShare:
       totalTimeInSeconds > 0 ? timeLeftInSeconds / totalTimeInSeconds : 0,
+    urgency,
   };
 }
 
