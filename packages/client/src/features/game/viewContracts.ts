@@ -8,7 +8,6 @@ export type GameComponentProps = {
   gameReceivedAt?: number;
   handleGuess: (coordinates: Coord | undefined) => Promise<void>;
   handleNextRound: () => Promise<void>;
-  handleEndGame: () => Promise<void>;
   handlePlayAgain: () => Promise<void>;
   handleExitGame: () => Promise<void>;
   handleLeaveGame: () => Promise<void>;
