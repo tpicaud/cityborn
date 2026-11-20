@@ -46,12 +46,10 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
           localPlayerID={sessionController.localPlayerID}
           isHost={sessionController.isHost}
           isConnectionReady={sessionController.connectionStatus === 'connected'}
-          session={sessionController.session}
           game={sessionController.session.currentGame}
           gameReceivedAt={sessionController.sessionReceivedAt}
           handleGuess={sessionController.guess}
           handleNextRound={sessionController.nextRound}
-          handleEndGame={sessionController.endGame}
           handlePlayAgain={sessionController.playAgain}
           handleExitGame={sessionController.exitGame}
           handleLeaveGame={sessionController.leaveGame}

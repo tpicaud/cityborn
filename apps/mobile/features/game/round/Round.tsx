@@ -15,6 +15,7 @@ import {
   PortraitCard,
   ScoreBanner,
 } from '@cityborn/design-system';
+import type { ReactNode } from 'react';
 import RoundMap from './RoundMap';
 import { RoundStartCountdown } from './RoundStartCountdown';
 import { RoundTimer } from './RoundTimer';
@@ -28,13 +29,17 @@ type RoundProps = {
   handleGuess: (coordinates: Coord | undefined) => Promise<void>;
   handleNextRound: () => Promise<void>;
   onOpenOptions: (() => void) | undefined;
+  finalResults: ReactNode;
 };
 
-export function Round({ onOpenOptions, ...gameRoundOptions }: RoundProps) {
+export function Round({
+  onOpenOptions,
+  finalResults,
+  ...gameRoundOptions
+}: RoundProps) {
   const { game, localPlayerID }: GameRoundOptions = gameRoundOptions;
   const gameRound: GameRound = useGameRound(gameRoundOptions);
   const roundAction: RoundAction | undefined = gameRound.roundAction;
-  const showOverlay: boolean = gameRound.countdown === 0;
   const guessObject: RoundGuessObject | undefined = currentGuessObject(game);
   const roundResult: RoundResult | undefined = createRoundResult(
     game,
@@ -54,13 +59,13 @@ export function Round({ onOpenOptions, ...gameRoundOptions }: RoundProps) {
         ) : undefined
       }
       card={
-        showOverlay && guessObject ? (
+        gameRound.showOverlay && guessObject ? (
           <PortraitCard name={guessObject.name} imageUrl={guessObject.image} />
         ) : undefined
       }
       onOpenOptions={onOpenOptions}
       banner={
-        showOverlay && roundResult ? (
+        gameRound.showOverlay && roundResult ? (
           <ScoreBanner
             caption={formatRoundOutcome(roundResult.localOutcome)}
             title={roundResult.guessObject.world_location.name}
@@ -69,7 +74,7 @@ export function Round({ onOpenOptions, ...gameRoundOptions }: RoundProps) {
         ) : undefined
       }
       action={
-        showOverlay && roundAction ? (
+        gameRound.showOverlay && roundAction ? (
           <Button
             variant={roundAction.kind === 'guess' ? 'glow' : 'primary'}
             label={roundAction.label}
@@ -80,9 +85,10 @@ export function Round({ onOpenOptions, ...gameRoundOptions }: RoundProps) {
         ) : undefined
       }
       overlay={
-        gameRound.countdown > 0 ? (
+        finalResults ??
+        (gameRound.countdown > 0 ? (
           <RoundStartCountdown count={gameRound.countdown} />
-        ) : undefined
+        ) : undefined)
       }
     />
   );

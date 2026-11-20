@@ -13,7 +13,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { createRoundTiming, synchronizeRoundTiming } from './gameRound';
+import {
+  createRoundTiming,
+  shouldShowRoundOverlay,
+  synchronizeRoundTiming,
+} from './gameRound';
 import {
   canPlaceGuess,
   createRoundAction,
@@ -40,6 +44,7 @@ export type GameRound = {
   countdown: number;
   endsAt: number;
   roundAction: RoundAction | undefined;
+  showOverlay: boolean;
   showTimer: boolean;
   handleRoundAction: () => Promise<void>;
 };
@@ -140,6 +145,11 @@ export function useGameRound({
       ? { ...proposedRoundAction, isEnabled: canGuess }
       : proposedRoundAction;
 
+  const showOverlay: boolean = shouldShowRoundOverlay({
+    countdown,
+    gameStatus: game.status,
+  });
+
   return {
     mapProps: {
       center: DEFAULT_MAP_CENTER,
@@ -160,7 +170,8 @@ export function useGameRound({
     countdown,
     endsAt,
     roundAction,
-    showTimer: countdown === 0 && canPlaceGuess({ game, localPlayerID }),
+    showOverlay,
+    showTimer: showOverlay && canPlaceGuess({ game, localPlayerID }),
     handleRoundAction: async () => {
       if (roundAction?.kind === 'nextRound') {
         await handleNextRound();
