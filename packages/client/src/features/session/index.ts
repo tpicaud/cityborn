@@ -1,3 +1,4 @@
+export type { CatalogRow } from './catalogRows';
 export {
   type SessionInvitation,
   type SessionInvitationOptions,
