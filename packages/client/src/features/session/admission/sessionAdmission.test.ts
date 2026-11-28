@@ -281,13 +281,15 @@ describe('createSessionAdmissionDecision', () => {
     assert.equal(decision.returnToHome, false);
   });
 
-  it('rejects an idle visitor when the game starts during nickname entry', () => {
+  it('rejects an anonymous visitor opening a session that has already started', () => {
     const decision: SessionAdmissionDecision = createSessionAdmissionDecision({
       session: buildSession({ status: SessionStatus.IN_GAME }),
       admission: { status: 'idle' },
       automaticPlayerID: undefined,
     });
 
+    assert.equal(decision.localPlayerID, undefined);
+    assert.equal(decision.isAdmitting, true);
     assert.equal(decision.returnToHome, true);
     assert.equal(
       resolveErrorMessage(decision.error),

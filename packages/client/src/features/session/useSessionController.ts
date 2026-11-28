@@ -20,12 +20,7 @@ import {
   sessionWsServerEvent,
   UserFacingError,
 } from '@cityborn/api';
-import {
-  type QueryClient,
-  type UseQueryResult,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import {
   type RefObject,
   useCallback,
@@ -36,6 +31,7 @@ import {
 import { type DomainApis, useDomainApis } from '../../domains/apiProvider';
 import { invalidateGameRecords } from '../../domains/game-record/gameRecordQueries';
 import type { SessionChannel } from '../../domains/session/sessionApi';
+import { sessionQueryOptions } from '../../domains/session/sessionQueries';
 import { useSessionChannel } from '../../domains/session/useSessionChannel';
 import type { Navigation } from '../../platform/navigation';
 import {
@@ -53,7 +49,6 @@ import {
   type SessionAdmission,
   type SessionAdmissionDecision,
 } from './admission/sessionAdmission';
-import { sessionAdmissionQueryOptions } from './admission/sessionAdmissionQuery';
 import { createGuessSubmission } from './guessSubmission';
 import { requireOpenedSessionChannel } from './openedSessionChannel';
 import { reportActionErrors } from './reportedAction';
@@ -162,20 +157,6 @@ export function useSessionController({
     useRef<JoinedSessionPlayer | null>(null);
   const joinAttempted: RefObject<boolean> = useRef<boolean>(false);
   const joinInProgress: RefObject<boolean> = useRef<boolean>(false);
-  const hasSnapshot: boolean = snapshot !== undefined;
-  const {
-    data: fetchedSession,
-    error: fetchSessionError,
-    isFetchedAfterMount,
-  }: UseQueryResult<Session> = useQuery(
-    sessionAdmissionQueryOptions({
-      sessionApi,
-      sessionID,
-      hasSnapshot,
-      admission,
-      automaticPlayerID,
-    }),
-  );
 
   const leaveKickedSession: () => void = useCallback(() => {
     joinedPlayer.current = null;
@@ -216,44 +197,28 @@ export function useSessionController({
   });
 
   useEffect(() => {
-    if (
-      !isFetchedAfterMount ||
-      joinInProgress.current ||
-      joinedPlayer.current ||
-      admission.status === 'pending' ||
-      returnToHome
-    ) {
-      return;
-    }
-    if (
-      fetchSessionError &&
-      (!hasSnapshot || isSessionEntryRejected(fetchSessionError))
-    ) {
-      reportError(
-        fetchSessionError,
-        'Impossible de charger la partie. Vérifiez votre connexion et réessayez.',
-      );
-      navigation.returnTo('/');
-      return;
-    }
-    if (fetchedSession) {
-      const receivedAt: number = performance.now();
-      setSnapshot((current) =>
-        current?.session === fetchedSession
-          ? current
-          : { session: fetchedSession, receivedAt },
-      );
-    }
-  }, [
-    admission.status,
-    fetchedSession,
-    fetchSessionError,
-    hasSnapshot,
-    isFetchedAfterMount,
-    navigation,
-    reportError,
-    returnToHome,
-  ]);
+    let isActive: boolean = true;
+    const loadSession = async (): Promise<void> => {
+      try {
+        const fetchedSession: Session = await queryClient.query(
+          sessionQueryOptions({ sessionApi, sessionId: sessionID }),
+        );
+        if (!isActive) return;
+        setSnapshot({ session: fetchedSession, receivedAt: performance.now() });
+      } catch (error: unknown) {
+        if (!isActive) return;
+        reportError(
+          error,
+          'Impossible de charger la partie. Vérifiez votre connexion et réessayez.',
+        );
+        navigation.returnTo('/');
+      }
+    };
+    loadSession();
+    return () => {
+      isActive = false;
+    };
+  }, [sessionID, sessionApi, queryClient, navigation, reportError]);
 
   const gameStatus: GameStatus | undefined = session?.currentGame?.status;
   const userId: UserId | undefined = user?.id;
