@@ -27,3 +27,21 @@ export const PanelTitle = styled(Text, {
   fontWeight: '600',
   color: 'white',
 });
+
+export const PanelHeader = styled(View, {
+  flexDirection: 'row',
+  items: 'center',
+  justify: 'space-between',
+  gap: '2 md:4',
+});
+
+export const PanelDetail = styled(Text, {
+  shrink: 1,
+  px: 'px',
+  fontFamily: 'body',
+  fontSize: '2 md:6',
+  lineHeight: '2 md:6',
+  fontWeight: '400',
+  color: 'white',
+  text: 'right',
+});
