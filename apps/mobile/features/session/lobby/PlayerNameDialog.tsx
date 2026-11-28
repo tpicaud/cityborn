@@ -4,36 +4,14 @@ import {
   usePlayerNameForm,
 } from '@cityborn/client/session';
 import { Button, FormFields, Popup, TextField } from '@cityborn/design-system';
-import type { ReactNode } from 'react';
 import { Controller } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform } from 'react-native';
-import { View } from 'tamagui';
+import { KeyboardAvoidingPopupContainer } from '@/components/KeyboardAvoidingArea';
 
 type PlayerNameDialogProps = {
   isOpen: boolean;
   onJoin: (playerID: PlayerId) => Promise<void>;
   onClose: () => void;
 };
-
-function PlayerNamePopupContainer({ children }: { children: ReactNode }) {
-  return (
-    <KeyboardAvoidingView
-      pointerEvents="box-none"
-      style={{ flex: 1, width: '100%' }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <View
-        flex={1}
-        items="center"
-        justify="center"
-        py="4"
-        pointerEvents="box-none"
-      >
-        {children}
-      </View>
-    </KeyboardAvoidingView>
-  );
-}
 
 export function PlayerNameDialog({
   isOpen,
@@ -50,7 +28,7 @@ export function PlayerNameDialog({
       open={isOpen}
       onClose={onClose}
       title="Ton pseudo"
-      contentContainer={PlayerNamePopupContainer}
+      contentContainer={KeyboardAvoidingPopupContainer}
     >
       <FormFields>
         <Controller

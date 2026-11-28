@@ -12,8 +12,8 @@ import {
 } from '@cityborn/design-system';
 import { type ImperativeRouter, useRouter } from 'expo-router';
 import { Controller } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform } from 'react-native';
 import { View } from 'tamagui';
+import { KeyboardAvoidingArea } from '@/components/KeyboardAvoidingArea';
 import { signOutFromGoogle } from '@/features/auth/SignInWithGoogleButton';
 
 type EditProfileProps = {
@@ -42,10 +42,7 @@ export function EditProfile({ user, onBack }: EditProfileProps) {
   }: ProfileEditor = useProfileEditor();
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <KeyboardAvoidingArea>
       <Screen title="Compte" onBack={onBack} scrollable>
         <View gap="3 md:5">
           <Panel>
@@ -203,6 +200,6 @@ export function EditProfile({ user, onBack }: EditProfileProps) {
           />
         </View>
       </Screen>
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingArea>
   );
 }

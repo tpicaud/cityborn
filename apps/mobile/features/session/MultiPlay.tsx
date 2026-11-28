@@ -13,8 +13,8 @@ import {
   TextField,
 } from '@cityborn/design-system';
 import { Controller } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform } from 'react-native';
 import { View } from 'tamagui';
+import { KeyboardAvoidingArea } from '@/components/KeyboardAvoidingArea';
 import { useNavigation } from '@/lib/navigation';
 
 export function MultiPlay() {
@@ -23,10 +23,7 @@ export function MultiPlay() {
     useSessionLauncher({ navigation });
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <KeyboardAvoidingArea>
       <Screen title="Multi" scrollable>
         <View gap="3 md:5">
           <Panel>
@@ -68,6 +65,6 @@ export function MultiPlay() {
           </Panel>
         </View>
       </Screen>
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingArea>
   );
 }
