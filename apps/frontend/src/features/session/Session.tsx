@@ -63,9 +63,11 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
           localPlayerID={sessionController.localPlayerID}
           isHost={sessionController.isHost}
           session={sessionController.session}
-          handlePlayPack={sessionController.playPack}
+          handleSelectPack={sessionController.selectPack}
+          handleStartGame={sessionController.startGame}
           handleKickPlayer={sessionController.kickPlayer}
           handleJoinSession={sessionController.join}
+          handleLeaveLobby={sessionController.leaveLobby}
         />
       )}
 

@@ -4,82 +4,70 @@ import {
   type SessionLauncher,
   useSessionLauncher,
 } from '@cityborn/client/session';
+import {
+  Button,
+  FormFields,
+  Panel,
+  PanelTitle,
+  Screen,
+  TextField,
+} from '@cityborn/design-system';
 import { Controller } from 'react-hook-form';
-import { Keyboard, TouchableWithoutFeedback } from 'react-native';
-import Button from '@/components/ui/Button';
-import { Text, View } from '@/components/ui/native/NativeComponents';
-import TextInput from '@/components/ui/TextInput';
+import { KeyboardAvoidingView, Platform } from 'react-native';
+import { View } from 'tamagui';
 import { useNavigation } from '@/lib/navigation';
 
-export default function MultiPlay() {
+export function MultiPlay() {
   const navigation: Navigation = useNavigation();
-  const {
-    joinSessionForm: {
-      control,
-      formState: { errors, isSubmitting },
-    },
-    playMulti,
-    joinSession,
-  }: SessionLauncher = useSessionLauncher({ navigation });
+  const { joinSessionForm, playMulti, joinSession }: SessionLauncher =
+    useSessionLauncher({ navigation });
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <View className="flex-1 w-70 self-center">
-        <View className="flex-1 justify-center items-center gap-10">
-          <View className="h-[45%] flex justify-end items-center gap-4">
-            <Text className="text-2xl">Rejoindre</Text>
-            <View className="flex flex-row w-50 h-12">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <Screen title="Multi" scrollable>
+        <View gap="3 md:5">
+          <Panel>
+            <PanelTitle>Rejoindre une partie</PanelTitle>
+            <FormFields>
               <Controller
-                control={control}
+                control={joinSessionForm.control}
                 name="code"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
                     value={value}
-                    placeholder="Entrez le code"
                     onChangeText={(sessionCodeInput: string) =>
                       onChange(formatSessionCodeInput(sessionCodeInput))
                     }
                     onBlur={onBlur}
-                    className="flex-1 rounded-r-none pl-3 h-full border"
-                    keyboardType="number-pad"
-                    error={!!errors.code}
+                    inputRef={ref}
+                    placeholder="Code de la partie"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    error={joinSessionForm.formState.errors.code?.message}
+                    disabled={joinSessionForm.formState.isSubmitting}
+                    returnKeyType="go"
+                    onSubmitEditing={() => void joinSession()}
                   />
                 )}
               />
               <Button
-                color="primary"
-                variant="filled"
-                label="GO"
-                className="w-16 rounded-l-none h-full border border-primary-500"
-                disabled={isSubmitting}
+                compact
+                variant="secondary"
+                label="Rejoindre"
                 onPress={joinSession}
+                loading={joinSessionForm.formState.isSubmitting}
               />
-            </View>
-            {errors.code && (
-              <Text className="text-xs text-destructive-500">
-                {errors.code.message}
-              </Text>
-            )}
-          </View>
-
-          <View className="flex flex-row items-center justify-center gap-2 w-full">
-            <View className="flex-1  h-px bg-foreground" />
-            <Text>OU</Text>
-            <View className="flex-1 h-px bg-foreground" />
-          </View>
-
-          <View className="h-[45%] flex w-full justify-start items-center gap-4">
-            <Text className="text-2xl">Créer</Text>
-            <Button
-              color="primary"
-              variant="filled"
-              label="MULTI"
-              size="large"
-              onPress={playMulti}
-            />
-          </View>
+            </FormFields>
+          </Panel>
+          <Panel>
+            <PanelTitle>Nouvelle partie</PanelTitle>
+            <Button compact label="Créer une partie" onPress={playMulti} />
+          </Panel>
         </View>
-      </View>
-    </TouchableWithoutFeedback>
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
