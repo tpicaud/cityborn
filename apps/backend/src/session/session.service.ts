@@ -12,6 +12,8 @@ import {
   type PlayerId,
   PlayerIdSchema,
   type PlayerResults,
+  type Round,
+  RoundStatus,
   type Session,
   type SessionId,
   SessionIdSchema,
@@ -121,9 +123,7 @@ export class SessionService {
   }
 
   async getById(sessionID: SessionId): Promise<Session> {
-    const { session }: StoredSession =
-      await this.requireStoredSession(sessionID);
-    return this.hideRoundGuesses(session);
+    return this.projectSession(await this.requireStoredSession(sessionID));
   }
 
   async join(
@@ -259,7 +259,7 @@ export class SessionService {
       session.status = SessionStatus.IN_GAME;
       session.currentGame = this.gameService.beginGame(game);
       this.startRoundClock({ storedSession, timer: game.config.timer });
-      return this.hideRoundGuesses(session);
+      return this.projectSession(storedSession);
     });
   }
 
@@ -327,7 +327,7 @@ export class SessionService {
         coordinates: isLate ? undefined : guess.coordinates,
         connectedPlayerIDs,
       });
-      return this.hideRoundGuesses(session);
+      return this.projectSession(storedSession);
     });
   }
 
@@ -358,7 +358,7 @@ export class SessionService {
       if (!isGameOver) {
         session.currentGame = updatedGame;
         this.startRoundClock({ storedSession, timer: game.config.timer });
-        return this.hideRoundGuesses(session);
+        return this.projectSession(storedSession);
       }
 
       await this.gameService.endGame({
@@ -375,7 +375,10 @@ export class SessionService {
       };
       session.status = SessionStatus.IN_LOBBY;
       session.currentGame = undefined;
-      return this.hideRoundGuesses(finishedGameSession);
+      return this.projectSession({
+        ...storedSession,
+        session: finishedGameSession,
+      });
     });
   }
 
@@ -423,7 +426,10 @@ export class SessionService {
       }
 
       session.currentGame = remainingGame;
-      return { session: this.hideRoundGuesses(session), gameId: game.id };
+      return {
+        session: this.projectSession(storedSession),
+        gameId: game.id,
+      };
     });
   }
 
@@ -508,7 +514,7 @@ export class SessionService {
 
       if (session.hostID === '') session.hostID = playerID;
 
-      return this.hideRoundGuesses(session);
+      return this.projectSession(storedSession);
     });
   }
 
@@ -571,7 +577,8 @@ export class SessionService {
     );
     if (departedPlayerIDs.length === 0 && !hasReturnedPlayer) return null;
 
-    return await this.updateSession(sessionID, async ({ session }) => {
+    return await this.updateSession(sessionID, async (storedSession) => {
+      const { session }: StoredSession = storedSession;
       session.players.forEach((player) => {
         if (presentPlayerIDs.includes(player.username)) {
           player.connected = true;
@@ -585,7 +592,7 @@ export class SessionService {
       if (session.hostID === '')
         session.hostID =
           session.players.find((player) => player.connected)?.username ?? '';
-      return this.hideRoundGuesses(session);
+      return this.projectSession(storedSession);
     });
   }
 
@@ -610,14 +617,32 @@ export class SessionService {
     );
   }
 
-  private hideRoundGuesses(session: Session): Session {
+  private projectSession({ session, roundDeadline }: StoredSession): Session {
     if (!session.currentGame) return session;
+
+    const game: Game = this.gameService.hideGuessingRoundGuesses(
+      session.currentGame,
+    );
+    const round: Round | undefined = game.state.currentRound;
+    if (round?.status !== RoundStatus.GUESSING)
+      return { ...session, currentGame: game };
+
+    if (roundDeadline === null || !Number.isFinite(roundDeadline))
+      return { ...session, currentGame: game };
 
     return {
       ...session,
-      currentGame: this.gameService.hideGuessingRoundGuesses(
-        session.currentGame,
-      ),
+      currentGame: {
+        ...game,
+        state: {
+          ...game.state,
+          currentRound: {
+            ...round,
+            endsAt: roundDeadline - this.ROUND_NETWORK_TOLERANCE_MS,
+            serverTime: Date.now(),
+          },
+        },
+      },
     };
   }
 

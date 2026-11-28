@@ -19,6 +19,7 @@ import {
   defaultGuess,
   ErrorCode,
   PlayerIdSchema,
+  RoundStatus,
   type Session,
   SessionIdSchema,
   SessionMode,
@@ -32,7 +33,10 @@ import type { EventService } from '../event/event.service';
 import type { GameService } from '../game/game.service';
 import type { IdService } from '../id/id.service';
 import type { LockService } from '../lock/lock.service';
-import type { SessionRepository } from './repositories/session.repository';
+import type {
+  SessionRepository,
+  StoredSession,
+} from './repositories/session.repository';
 import {
   type JoinedSession,
   type LeaveGameResult,
@@ -211,6 +215,73 @@ describe('SessionService lobby operations', () => {
       const result: Session = await sessionService.getById(session.id);
 
       expect(result.currentGame).toBe(hiddenGame);
+    });
+
+    it('projects the existing deadline with a fresh server time without persisting timing', async () => {
+      const game: Game = buildGame({
+        state: buildGameState({ currentRound: buildRound() }),
+      });
+      const session: Session = buildSession({ currentGame: game });
+      const storedSession: StoredSession = {
+        session,
+        reconnectTokenHashes: {},
+        roundDeadline: 1_030_000,
+      };
+      const {
+        sessionService,
+        sessionRepository,
+      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+      sessionRepository.find.mockResolvedValue(storedSession);
+      const now: jest.SpyInstance<number, []> = jest
+        .spyOn(Date, 'now')
+        .mockReturnValue(1_010_000);
+
+      const first: Session = await sessionService.getById(session.id);
+      now.mockReturnValue(1_020_000);
+      const refreshed: Session = await sessionService.getById(session.id);
+
+      expect(first.currentGame?.state.currentRound).toEqual({
+        status: RoundStatus.GUESSING,
+        guessObjectId: 'guess-object-1',
+        endsAt: 1_028_000,
+        serverTime: 1_010_000,
+      });
+      expect(refreshed.currentGame?.state.currentRound).toEqual({
+        ...first.currentGame?.state.currentRound,
+        serverTime: 1_020_000,
+      });
+      expect(game.state.currentRound?.endsAt).toBeUndefined();
+      expect(game.state.currentRound?.serverTime).toBeUndefined();
+      expect(storedSession.roundDeadline).toBe(1_030_000);
+      expect(sessionRepository.find).toHaveBeenCalledWith(session.id);
+      expect(sessionRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('does not project a previous deadline onto round results', async () => {
+      const game: Game = buildGame({
+        state: buildGameState({
+          currentRound: buildRound({ status: RoundStatus.SHOWING_RESULTS }),
+        }),
+      });
+      const session: Session = buildSession({ currentGame: game });
+      const storedSession: StoredSession = {
+        session,
+        reconnectTokenHashes: {},
+        roundDeadline: 1_030_000,
+      };
+      const {
+        sessionService,
+        sessionRepository,
+      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+      sessionRepository.find.mockResolvedValue(storedSession);
+
+      const result: Session = await sessionService.getById(session.id);
+
+      expect(result.currentGame?.state.currentRound).toEqual({
+        status: RoundStatus.SHOWING_RESULTS,
+        guessObjectId: 'guess-object-1',
+      });
+      expect(sessionRepository.save).not.toHaveBeenCalled();
     });
 
     it('rejects a missing session', async () => {
@@ -627,7 +698,10 @@ describe('SessionService game operations', () => {
 
     it('sets the round deadline after the countdown, the timer and the network tolerance', async () => {
       const session: Session = buildSession();
-      const game: Game = buildGame({ config: buildGameConfig({ timer: 25 }) });
+      const game: Game = buildGame({
+        config: buildGameConfig({ timer: 25 }),
+        state: buildGameState({ currentRound: buildRound() }),
+      });
       const {
         sessionService,
         sessionRepository,
@@ -635,13 +709,29 @@ describe('SessionService game operations', () => {
       }: ReturnType<typeof buildSessionService> = buildSessionService(session);
       gameService.createGame.mockResolvedValue(game);
       gameService.beginGame.mockReturnValue(game);
+      gameService.toLightGame.mockReturnValue(game);
       jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
 
-      await sessionService.startGame(playerId('host'), session.id);
+      const result: Session = await sessionService.startGame(
+        playerId('host'),
+        session.id,
+      );
 
       expect(sessionRepository.save).toHaveBeenCalledWith(
         expect.objectContaining({ roundDeadline: 1_030_000 }),
       );
+      expect(result.currentGame?.state.currentRound).toMatchObject({
+        endsAt: 1_028_000,
+        serverTime: 1_000_000,
+      });
+      expect(game.state.currentRound?.endsAt).toBeUndefined();
+      expect(game.state.currentRound?.serverTime).toBeUndefined();
+      const savedSession: StoredSession | undefined =
+        sessionRepository.save.mock.calls[0]?.[0];
+      expect(savedSession?.session.currentGame?.state.currentRound).toEqual({
+        status: RoundStatus.GUESSING,
+        guessObjectId: 'guess-object-1',
+      });
     });
 
     it('rejects starting a second game', async () => {
@@ -872,7 +962,10 @@ describe('SessionService game operations', () => {
     });
 
     it('sets the deadline of the next round', async () => {
-      const game: Game = buildGame({ config: buildGameConfig({ timer: 40 }) });
+      const game: Game = buildGame({
+        config: buildGameConfig({ timer: 40 }),
+        state: buildGameState({ currentRound: buildRound() }),
+      });
       const session: Session = buildSession({ currentGame: game });
       const {
         sessionService,
@@ -883,13 +976,34 @@ describe('SessionService game operations', () => {
         game,
         isGameOver: false,
       });
+      sessionRepository.find.mockResolvedValue({
+        session,
+        reconnectTokenHashes: {},
+        roundDeadline: 1_000_000,
+      });
+      gameService.toLightGame.mockReturnValue(game);
       jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
 
-      await sessionService.handleNextRound(playerId('host'), session.id);
+      const result: Session = await sessionService.handleNextRound(
+        playerId('host'),
+        session.id,
+      );
 
       expect(sessionRepository.save).toHaveBeenCalledWith(
         expect.objectContaining({ roundDeadline: 1_045_000 }),
       );
+      expect(result.currentGame?.state.currentRound).toMatchObject({
+        endsAt: 1_043_000,
+        serverTime: 1_000_000,
+      });
+      expect(game.state.currentRound?.endsAt).toBeUndefined();
+      expect(game.state.currentRound?.serverTime).toBeUndefined();
+      const savedSession: StoredSession | undefined =
+        sessionRepository.save.mock.calls[0]?.[0];
+      expect(savedSession?.session.currentGame?.state.currentRound).toEqual({
+        status: RoundStatus.GUESSING,
+        guessObjectId: 'guess-object-1',
+      });
     });
   });
 
