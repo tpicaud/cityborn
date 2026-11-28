@@ -3,7 +3,13 @@ import { Spinner, styled, Text, View } from 'tamagui';
 import { PressableFrame } from './PressableFrame';
 import { verticalGradient } from './palette';
 
-type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'outline' | 'glow';
+type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'outline'
+  | 'subtle'
+  | 'glow';
 
 type ButtonProps = {
   label: string;
@@ -43,6 +49,12 @@ const ButtonSocket = styled(View, {
         rounded: '7 md:9',
         bg: 'transparent',
         borderColor: 'outline-cta-ring',
+      },
+      subtle: {
+        rounded: 'xl md:6',
+        bg: 'transparent',
+        borderColor: 'outline-cta-ring',
+        borderWidth: '1 md:2',
       },
       glow: {
         pb: '0.5 md:1',
@@ -104,6 +116,15 @@ const ButtonFace = styled(PressableFrame, {
         bg: 'outline-cta-fill',
         opacity: 'press:0.8',
       },
+      subtle: {
+        minH: '8 md:14',
+        px: '4',
+        rounded: 'lg md:6',
+        borderWidth: '1 md:2',
+        borderColor: 'subtle-cta',
+        bg: 'outline-cta-fill',
+        opacity: 'press:0.8',
+      },
       glow: {
         minH: '20 md:32',
         rounded: '8 md:10',
@@ -152,6 +173,12 @@ const ButtonLabel = styled(Text, {
         fontWeight: '600',
         color: 'outline-cta-label',
       },
+      subtle: {
+        fontSize: '3 md:7',
+        lineHeight: '3 md:7',
+        fontWeight: '400',
+        color: 'subtle-cta',
+      },
       glow: {
         fontSize: '8 md:11',
         lineHeight: '8 md:11',
@@ -183,6 +210,9 @@ const ButtonSpinner = styled(Spinner, {
       tertiary: {},
       outline: {
         color: 'outline-cta-label',
+      },
+      subtle: {
+        color: 'subtle-cta',
       },
       glow: {},
     },

@@ -79,6 +79,18 @@ const componentColors = {
   'score-pill-unit': 'rgba(255, 255, 255, 0.36)',
   'score-table-row': '#185067',
   'score-table-highlight': 'rgba(255, 152, 64, 0.16)',
+  'copy-field-fill': 'rgba(46, 21, 0, 0.25)',
+  'copy-field-label': 'rgba(255, 255, 255, 0.29)',
+  'share-cta-fill': 'rgba(0, 0, 0, 0.25)',
+  'subtle-cta': '#009380',
+  'roster-row-fill': 'rgba(46, 21, 0, 0.25)',
+  'roster-highlight-fill': 'rgba(0, 164, 137, 0.25)',
+  'roster-highlight-border': 'rgba(26, 255, 217, 0.37)',
+  'status-online': '#00CE75',
+  'status-online-fill': 'rgba(0, 206, 117, 0.12)',
+  'status-offline': '#A4A4A4',
+  'status-offline-fill': 'rgba(255, 255, 255, 0.12)',
+  'status-offline-border': 'rgba(255, 255, 255, 0.38)',
 } as const;
 
 type GradientStops = readonly [string, ...string[], string];

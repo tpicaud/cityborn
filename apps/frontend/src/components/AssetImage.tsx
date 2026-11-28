@@ -3,7 +3,10 @@ import phoneBackground from '@cityborn/design-system/assets/backgrounds/phone.jp
 import tabletBackground from '@cityborn/design-system/assets/backgrounds/tablet.jpg';
 import backIcon from '@cityborn/design-system/assets/common/back.svg';
 import closeIcon from '@cityborn/design-system/assets/common/close.svg';
+import copyIcon from '@cityborn/design-system/assets/common/copy.svg';
+import crownIcon from '@cityborn/design-system/assets/common/crown.svg';
 import optionsIcon from '@cityborn/design-system/assets/common/options.svg';
+import shareIcon from '@cityborn/design-system/assets/common/share.svg';
 import clouds from '@cityborn/design-system/assets/decorations/clouds.jpg';
 import globe from '@cityborn/design-system/assets/decorations/globe.png';
 import trophy from '@cityborn/design-system/assets/decorations/trophy.png';
@@ -25,6 +28,9 @@ const assetSources: Record<ImageAsset, StaticImageData> = {
   'common/back': backIcon,
   'common/close': closeIcon,
   'common/options': optionsIcon,
+  'common/copy': copyIcon,
+  'common/crown': crownIcon,
+  'common/share': shareIcon,
   'navigation/home': homeIcon,
   'navigation/home-pressed': homePressedIcon,
   'navigation/collection': collectionIcon,

@@ -12,5 +12,12 @@ export function Collection() {
   const isScreenFocused: boolean = useIsFocused();
   const { playSolo }: SessionLauncher = useSessionLauncher({ navigation });
 
-  return <PackCatalog onPlay={playSolo} isScreenFocused={isScreenFocused} />;
+  return (
+    <PackCatalog
+      title="Solo"
+      actionLabel="Jouer"
+      onPlay={playSolo}
+      isScreenFocused={isScreenFocused}
+    />
+  );
 }

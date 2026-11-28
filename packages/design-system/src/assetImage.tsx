@@ -2,10 +2,12 @@ import { type ComponentType, createContext, type ReactNode, use } from 'react';
 
 export type CommonIcon = 'back' | 'close' | 'options';
 
+type CommonGlyph = CommonIcon | 'copy' | 'crown' | 'share';
+
 export type TabIcon = 'home' | 'collection' | 'social' | 'profile';
 
 export type ImageAsset =
-  | `common/${CommonIcon}`
+  | `common/${CommonGlyph}`
   | `navigation/${TabIcon}`
   | `navigation/${TabIcon}-pressed`
   | 'backgrounds/phone'
