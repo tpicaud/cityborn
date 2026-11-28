@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "types": ["node"]
-  },
-  "include": ["**/*.test.ts"],
-  "exclude": ["node_modules", "android", "ios"]
-}
