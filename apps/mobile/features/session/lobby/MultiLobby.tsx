@@ -17,6 +17,7 @@ import {
   useFocusEffect,
 } from 'expo-router';
 import { useCallback } from 'react';
+import { BackHandler, type NativeEventSubscription } from 'react-native';
 import { View } from 'tamagui';
 import { sharing } from '@/lib/sharing/sharing';
 import { PackCatalog } from '../PackCatalog';
@@ -63,6 +64,18 @@ export function MultiLobby({
         expoNavigation.setOptions({ headerShown: true });
       };
     }, [expoNavigation.setOptions]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!lobbyPack.isChoosing) return undefined;
+      const subscription: NativeEventSubscription =
+        BackHandler.addEventListener('hardwareBackPress', () => {
+          lobbyPack.closeChoice();
+          return true;
+        });
+      return () => subscription.remove();
+    }, [lobbyPack.isChoosing, lobbyPack.closeChoice]),
   );
 
   if (lobbyPack.isChoosing)
