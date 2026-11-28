@@ -1,7 +1,6 @@
 import type { PlayerId } from '@cityborn/api';
-import Button from '@/components/ui/Button';
-import Dialog from '@/components/ui/Dialog';
-import { View } from '@/components/ui/native/NativeComponents';
+import { BodyText, Button, Popup, TextButton } from '@cityborn/design-system';
+import { View } from 'tamagui';
 
 type PlayerKickDialogProps = {
   isOpen: boolean;
@@ -17,26 +16,12 @@ export function PlayerKickDialog({
   onConfirm,
 }: PlayerKickDialogProps) {
   return (
-    <Dialog
-      visible={isOpen}
-      onClose={onCancel}
-      message={`Exclure ${playerID} du lobby ?`}
-      className="h-auto"
-    >
-      <View className="w-full flex-row gap-3">
-        <Button
-          label="Annuler"
-          variant="outlined"
-          className="w-auto flex-1"
-          onPress={onCancel}
-        />
-        <Button
-          label="Exclure"
-          color="destructive"
-          className="w-auto flex-1"
-          onPress={onConfirm}
-        />
+    <Popup open={isOpen} onClose={onCancel} title="Exclure ce joueur ?">
+      <View gap="4">
+        <BodyText>{playerID} quittera le lobby.</BodyText>
+        <Button compact label="Exclure" onPress={onConfirm} />
+        <TextButton label="Annuler" onPress={onCancel} />
       </View>
-    </Dialog>
+    </Popup>
   );
 }

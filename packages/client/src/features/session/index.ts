@@ -5,6 +5,11 @@ export {
   useSessionInvitation,
 } from './invitation/useSessionInvitation';
 export {
+  type LobbyPack,
+  type LobbyPackOptions,
+  useLobbyPack,
+} from './lobby-pack/useLobbyPack';
+export {
   type PackImageFallback,
   type PackImageFallbackOptions,
   usePackImageFallback,
@@ -21,9 +26,10 @@ export {
   sessionIdFromSessionPath,
 } from './sessionPath';
 export {
+  createLobbyPlayers,
+  formatPlayerCount,
+  type LobbyPlayer,
   type PlayerConnectionStatus,
-  playerConnectionStatus,
-  sortPlayersConnectedFirst,
 } from './sessionPlayers';
 export {
   type PlayerKick,

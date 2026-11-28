@@ -78,11 +78,14 @@ export type SessionController = {
   join: (playerID: PlayerId) => Promise<void>;
   updateHost: (newHostID: PlayerId) => Promise<void>;
   kickPlayer: (kickedPlayerID: PlayerId) => Promise<void>;
+  selectPack: (pack: Pack) => Promise<void>;
+  startGame: () => Promise<void>;
   playPack: (pack: Pack) => Promise<void>;
   guess: (coordinates: Coord | undefined) => Promise<void>;
   nextRound: () => Promise<void>;
   playAgain: () => Promise<void>;
   exitGame: () => Promise<void>;
+  leaveLobby: () => Promise<void>;
   leaveGame: () => Promise<void>;
   departedPlayerIDs: PlayerId[];
 };
@@ -345,19 +348,26 @@ export function useSessionController({
     await emit(sessionWsEvent.startGame);
   }, [emit]);
 
-  const playPack: SessionController['playPack'] = useCallback(
+  const selectPack: SessionController['selectPack'] = useCallback(
     async (pack: Pack) => {
       if (!session)
-        throw new Error('Playing pack failed: session not initialized');
+        throw new Error('Selecting pack failed: session not initialized');
       await emit(sessionWsEvent.updateGameConfig, {
         gameConfig: applyGameConfigChanges({
           gameConfig: session.gameConfig,
           changes: { packs: [toGameConfigPack(pack)] },
         }),
       });
+    },
+    [session, emit],
+  );
+
+  const playPack: SessionController['playPack'] = useCallback(
+    async (pack: Pack) => {
+      await selectPack(pack);
       await startGame();
     },
-    [session, emit, startGame],
+    [selectPack, startGame],
   );
 
   const playLaunchedPack: (packId: PackId) => Promise<void> = useCallback(
@@ -465,6 +475,10 @@ export function useSessionController({
     navigateHome();
   };
 
+  const leaveLobby: () => Promise<void> = async () => {
+    navigation.returnTo('/social');
+  };
+
   const leaveGame: () => Promise<void> = async () => {
     await emit(sessionWsEvent.leaveGame);
     joinedPlayer.current = null;
@@ -486,11 +500,14 @@ export function useSessionController({
     join,
     updateHost: reportActionErrors({ action: updateHost, reportError }),
     kickPlayer: reportActionErrors({ action: kickPlayer, reportError }),
+    selectPack: reportActionErrors({ action: selectPack, reportError }),
+    startGame: reportActionErrors({ action: startGame, reportError }),
     playPack: reportActionErrors({ action: playPack, reportError }),
     guess: reportActionErrors({ action: guess, reportError }),
     nextRound: reportActionErrors({ action: nextRound, reportError }),
     playAgain: reportActionErrors({ action: playAgain, reportError }),
     exitGame: reportActionErrors({ action: exitGame, reportError }),
+    leaveLobby: reportActionErrors({ action: leaveLobby, reportError }),
     leaveGame: reportActionErrors({ action: leaveGame, reportError }),
     departedPlayerIDs,
   };
