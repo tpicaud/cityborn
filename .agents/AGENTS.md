@@ -79,6 +79,7 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 
 - Créer une nouvelle migration Prisma (`pnpm db:dev:migrate`) plutôt que modifier une migration appliquée ou mergée.
 - Laisser intacts les `overrides` de `pnpm-workspace.yaml` : la plupart corrigent des CVE.
+- Pousser sur `main` ou y merger une PR revient à un humain, même sur demande : l'agent s'arrête à sa PR.
 
 ## Maintenir ce guide
 
