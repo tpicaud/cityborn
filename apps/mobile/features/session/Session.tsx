@@ -9,14 +9,15 @@ import {
   type SessionController,
   useSessionController,
 } from '@cityborn/client/session';
-import LoaderIcon from '@/components/ui/LoaderIcon';
-import { Text, View } from '@/components/ui/native/NativeComponents';
+import { LoadingScreen } from '@cityborn/design-system';
+import { View } from 'tamagui';
 import { Game } from '@/features/game/Game';
 import { useNavigation } from '@/lib/navigation';
 import { ConnectionLostDialog } from './ConnectionLostDialog';
 import { MultiLobby } from './lobby/MultiLobby';
 import { SoloLobby } from './lobby/SoloLobby';
 import { PlayerDepartureNotice } from './PlayerDepartureNotice';
+import { ReconnectingDialog } from './ReconnectingDialog';
 
 type SessionProps = {
   sessionID: SessionId;
@@ -32,21 +33,13 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
   });
 
   if (!sessionController.session) {
-    return (
-      <View className="flex-1 items-center justify-center">
-        <LoaderIcon />
-        <Text className="text-center">Chargement de la session</Text>
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   return (
-    <View className="flex-1">
+    <View flex={1}>
       {sessionController.isAdmitting ? (
-        <View className="flex-1 items-center justify-center">
-          <LoaderIcon />
-          <Text>Connexion à la partie</Text>
-        </View>
+        <LoadingScreen />
       ) : sessionController.localPlayerID &&
         sessionController.session.status === SessionStatus.IN_GAME &&
         sessionController.session.currentGame ? (
@@ -63,12 +56,12 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
           handleLeaveGame={sessionController.leaveGame}
         />
       ) : sessionController.isLaunchingGame ? (
-        <View className="flex-1 items-center justify-center">
-          <LoaderIcon />
-          <Text className="text-center">Lancement de la partie</Text>
-        </View>
+        <LoadingScreen />
       ) : sessionController.session.mode === SessionMode.SOLO ? (
-        <SoloLobby handlePlayPack={sessionController.playPack} />
+        <SoloLobby
+          handlePlayPack={sessionController.playPack}
+          handleExitLobby={sessionController.exitGame}
+        />
       ) : (
         <MultiLobby
           localPlayerID={sessionController.localPlayerID}
@@ -87,12 +80,7 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
       />
 
       {sessionController.connectionStatus === 'reconnecting' && (
-        <View className="absolute inset-0 items-center justify-center bg-black/30">
-          <View className="items-center gap-4 py-8 px-6 bg-background rounded-xl">
-            <LoaderIcon />
-            <Text className="text-center">Reconnexion...</Text>
-          </View>
-        </View>
+        <ReconnectingDialog />
       )}
 
       {sessionController.connectionStatus === 'closed' && (

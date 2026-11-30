@@ -11,13 +11,14 @@ import {
   type SessionController,
   useSessionController,
 } from '@cityborn/client/session';
-import LoadingDialog from '@/components/ui/loaders/LoadingDialog';
+import { LoadingScreen } from '@cityborn/design-system';
 import { Game } from '@/features/game/Game';
 import { useNavigation } from '@/lib/navigation';
 import { ConnectionLostDialog } from './ConnectionLostDialog';
 import { MultiLobby } from './lobby/MultiLobby';
 import { SoloLobby } from './lobby/SoloLobby';
 import { PlayerDepartureNotice } from './PlayerDepartureNotice';
+import { ReconnectingDialog } from './ReconnectingDialog';
 
 type SessionProps = {
   sessionID: SessionId;
@@ -32,13 +33,12 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
     launchedPackId,
   });
 
-  if (!sessionController.session)
-    return <LoadingDialog message="Chargement de la session" />;
+  if (!sessionController.session) return <LoadingScreen />;
 
   return (
     <>
       {sessionController.isAdmitting ? (
-        <LoadingDialog message="Connexion à la partie" />
+        <LoadingScreen />
       ) : sessionController.localPlayerID &&
         sessionController.session.status === SessionStatus.IN_GAME &&
         sessionController.session.currentGame ? (
@@ -55,9 +55,12 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
           handleLeaveGame={sessionController.leaveGame}
         />
       ) : sessionController.isLaunchingGame ? (
-        <LoadingDialog message="Lancement de la partie" />
+        <LoadingScreen />
       ) : sessionController.session.mode === SessionMode.SOLO ? (
-        <SoloLobby handlePlayPack={sessionController.playPack} />
+        <SoloLobby
+          handlePlayPack={sessionController.playPack}
+          handleExitLobby={sessionController.exitGame}
+        />
       ) : (
         <MultiLobby
           localPlayerID={sessionController.localPlayerID}
@@ -76,7 +79,7 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
       />
 
       {sessionController.connectionStatus === 'reconnecting' && (
-        <LoadingDialog message="Reconnexion..." />
+        <ReconnectingDialog />
       )}
 
       {sessionController.connectionStatus === 'closed' && (
