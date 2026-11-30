@@ -24,10 +24,17 @@ type PagedScrollViewProps = Pick<
   | 'onKeyDown'
 >;
 
+export type RevealedSpan = {
+  start: number;
+  end: number;
+  inset: number;
+};
+
 export type HorizontalPaging = {
   scrollViewRef: RefObject<GetRef<typeof ScrollView> | null>;
   scrollViewProps: PagedScrollViewProps;
   paging: PagingState;
+  revealSpan: (span: RevealedSpan) => void;
 };
 
 const pageRatio: number = 0.8;
@@ -69,6 +76,17 @@ export function useHorizontalPaging(): HorizontalPaging {
         direction * extentRef.current.viewport * pageRatio,
     );
 
+  const revealSpan = ({ start, end, inset }: RevealedSpan): void => {
+    const { offset, viewport }: RowExtent = extentRef.current;
+    if (start - inset < offset) {
+      scrollTo(start - inset);
+      return;
+    }
+    if (end + inset > offset + viewport) {
+      scrollTo(end + inset - viewport);
+    }
+  };
+
   const onLayout: ScrollViewProps['onLayout'] = ({ nativeEvent: { layout } }) =>
     updateExtent({ viewport: layout.width });
 
@@ -101,5 +119,6 @@ export function useHorizontalPaging(): HorizontalPaging {
       onKeyDown,
     },
     paging: { canScrollBack, canScrollForward, scrollByPage },
+    revealSpan,
   };
 }

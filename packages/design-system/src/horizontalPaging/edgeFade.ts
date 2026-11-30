@@ -1,4 +1,4 @@
-import type { ScrollViewProps } from 'tamagui';
+import { type ScrollViewProps, useMedia } from 'tamagui';
 import type { PagingState } from './useHorizontalPaging';
 
 type EdgeFadeLengths = {
@@ -47,4 +47,9 @@ export function edgeFadeMask({
     hoverable: edgeFadeGradient({ lengths: phoneEdgeFade, ...edges }),
     'md:hoverable': edgeFadeGradient({ lengths: tabletEdgeFade, ...edges }),
   };
+}
+
+export function useEdgeFadeDepth(): number {
+  const { md }: ReturnType<typeof useMedia> = useMedia();
+  return (md ? tabletEdgeFade : phoneEdgeFade).opaqueFrom;
 }
