@@ -24,7 +24,7 @@ type PagedScrollViewProps = Pick<
   | 'onKeyDown'
 >;
 
-export type RevealedSpan = {
+type RevealedSpan = {
   start: number;
   end: number;
   inset: number;
