@@ -12,5 +12,5 @@ export function Collection() {
   const navigation: Navigation = useNavigation();
   const { playSolo }: SessionLauncher = useSessionLauncher({ navigation });
 
-  return <PackCatalog onPlay={playSolo} />;
+  return <PackCatalog title="Solo" actionLabel="Jouer" onPlay={playSolo} />;
 }

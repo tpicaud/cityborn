@@ -21,7 +21,10 @@ import {
 import { View } from 'tamagui';
 
 type PackCatalogProps = {
+  title: string;
+  actionLabel: string;
   onPlay: (pack: Pack) => Promise<void>;
+  onBack?: () => void;
   bottomSafeArea?: boolean;
 };
 
@@ -35,9 +38,11 @@ function ThemeIconGlyph({ icon }: { icon: ThemeIcon }) {
 
 function PackCard({
   pack,
+  actionLabel,
   onPlay,
 }: {
   pack: Pack;
+  actionLabel: string;
   onPlay: (pack: Pack) => Promise<void>;
 }) {
   const { imageUrl, showNeutralImage }: PackImageFallback =
@@ -48,13 +53,18 @@ function PackCard({
       title={pack.name}
       imageUrl={imageUrl}
       onImageError={showNeutralImage}
-      actionLabel="Jouer"
-      onAction={() => onPlay(pack)}
+      action={{ label: actionLabel, onPress: () => onPlay(pack) }}
     />
   );
 }
 
-export function PackCatalog({ onPlay, bottomSafeArea }: PackCatalogProps) {
+export function PackCatalog({
+  title,
+  actionLabel,
+  onPlay,
+  onBack,
+  bottomSafeArea,
+}: PackCatalogProps) {
   const {
     isLoading,
     themes,
@@ -68,7 +78,12 @@ export function PackCatalog({ onPlay, bottomSafeArea }: PackCatalogProps) {
   if (isLoading) return <LoadingScreen />;
 
   return (
-    <Screen title="Solo" bottomSafeArea={bottomSafeArea} scrollable>
+    <Screen
+      title={title}
+      onBack={onBack}
+      bottomSafeArea={bottomSafeArea}
+      scrollable
+    >
       <View gap="4 md:5">
         <FilterBar label="Filtrer les packs par thème">
           <FilterTag
@@ -92,7 +107,12 @@ export function PackCatalog({ onPlay, bottomSafeArea }: PackCatalogProps) {
           catalogRows.map((row: CatalogRow) => (
             <CardRow key={row.key} title={row.title}>
               {row.packs.map((pack: Pack) => (
-                <PackCard key={pack.id} pack={pack} onPlay={onPlay} />
+                <PackCard
+                  key={pack.id}
+                  pack={pack}
+                  actionLabel={actionLabel}
+                  onPlay={onPlay}
+                />
               ))}
             </CardRow>
           ))

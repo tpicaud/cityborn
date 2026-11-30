@@ -1,6 +1,6 @@
 import { BrandScreen } from '@cityborn/design-system';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+import { KeyboardAvoidingArea } from '@/components/KeyboardAvoidingArea';
 
 type AuthScreenProps = {
   title: string;
@@ -14,10 +14,7 @@ export function AuthScreen({
   bottomSafeArea = false,
 }: AuthScreenProps) {
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <KeyboardAvoidingArea>
       <BrandScreen
         title={title}
         adaptiveDensity
@@ -25,6 +22,6 @@ export function AuthScreen({
       >
         {children}
       </BrandScreen>
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingArea>
   );
 }

@@ -6,5 +6,12 @@ type SoloLobbyProps = {
 };
 
 export function SoloLobby({ handlePlayPack }: SoloLobbyProps) {
-  return <PackCatalog onPlay={handlePlayPack} bottomSafeArea />;
+  return (
+    <PackCatalog
+      title="Solo"
+      actionLabel="Jouer"
+      onPlay={handlePlayPack}
+      bottomSafeArea
+    />
+  );
 }
