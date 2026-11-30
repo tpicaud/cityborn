@@ -4,10 +4,20 @@ import {
   type PasswordResetFlow,
   usePasswordResetFlow,
 } from '@cityborn/client/auth';
-import { Box, CircularProgress, TextField, Typography } from '@mui/material';
-import Link from 'next/link';
+import type { Navigation } from '@cityborn/client/platform';
+import {
+  BodyText,
+  Button,
+  FormFields,
+  TextButton,
+  TextField,
+} from '@cityborn/design-system';
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import Button from '@/components/ui/buttons/Button';
+import { Controller } from 'react-hook-form';
+import { Spinner, View } from 'tamagui';
+import { KeyboardSubmit } from '@/components/KeyboardSubmit';
+import { useNavigation } from '@/lib/navigation';
+import { AuthScreen } from './AuthScreen';
 import { RequestPasswordResetDialog } from './RequestPasswordResetDialog';
 
 type PasswordResetLink = {
@@ -34,28 +44,34 @@ export function ResetPasswordForm() {
     };
   }, []);
 
-  if (!link) return <CircularProgress aria-label="Chargement du lien" />;
-
   return (
-    <PasswordResetTokenForm
-      key={link.generation}
-      token={link.token}
-      onPasswordReset={() => {
-        const currentToken: string | null = new URLSearchParams(
-          window.location.hash.slice(1),
-        ).get('token');
-        if (
-          linkGeneration.current !== link.generation ||
-          currentToken !== link.token
-        )
-          return;
-        window.history.replaceState(
-          null,
-          '',
-          `${window.location.pathname}${window.location.search}`,
-        );
-      }}
-    />
+    <AuthScreen title="Nouveau mot de passe" bottomSafeArea>
+      {link ? (
+        <PasswordResetTokenForm
+          key={link.generation}
+          token={link.token}
+          onPasswordReset={() => {
+            const currentToken: string | null = new URLSearchParams(
+              window.location.hash.slice(1),
+            ).get('token');
+            if (
+              linkGeneration.current !== link.generation ||
+              currentToken !== link.token
+            )
+              return;
+            window.history.replaceState(
+              null,
+              '',
+              `${window.location.pathname}${window.location.search}`,
+            );
+          }}
+        />
+      ) : (
+        <View role="progressbar" aria-label="Chargement du lien">
+          <Spinner color="white" />
+        </View>
+      )}
+    </AuthScreen>
   );
 }
 
@@ -66,9 +82,10 @@ function PasswordResetTokenForm({
   token: string;
   onPasswordReset: () => void;
 }) {
+  const navigation: Navigation = useNavigation();
   const {
     form: {
-      register,
+      control,
       formState: { errors, isSubmitting },
     },
     status,
@@ -76,94 +93,92 @@ function PasswordResetTokenForm({
   }: PasswordResetFlow = usePasswordResetFlow({ token, onPasswordReset });
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-        width: '100%',
-        maxWidth: 300,
-      }}
-    >
-      <Typography variant="h5" component="h1" align="center">
-        Réinitialiser son mot de passe
-      </Typography>
-
+    <>
       {status === 'ready' && (
-        <Box
-          component="form"
-          sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
-          onSubmit={submit}
-        >
-          <TextField
-            id="reset-password"
-            fullWidth
-            type="password"
-            label="Nouveau mot de passe"
-            autoComplete="new-password"
-            {...register('password')}
-            error={!!errors.password}
-            helperText={
-              errors.password?.message ??
-              '6 à 32 caractères, au moins une majuscule et un chiffre.'
-            }
-          />
-          <TextField
-            id="reset-password-confirmation"
-            fullWidth
-            type="password"
-            label="Confirmer le mot de passe"
-            autoComplete="new-password"
-            {...register('confirmPassword')}
-            error={!!errors.confirmPassword}
-            helperText={errors.confirmPassword?.message}
-          />
-          <Button
-            variant="contained"
-            type="submit"
-            loading={isSubmitting}
-            disabled={isSubmitting}
-          >
-            Modifier mon mot de passe
-          </Button>
-        </Box>
+        <form onSubmit={submit}>
+          <FormFields>
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  inputRef={ref}
+                  placeholder="Nouveau mot de passe"
+                  autoComplete="new-password"
+                  error={errors.password?.message}
+                  disabled={isSubmitting}
+                  secureTextEntry
+                />
+              )}
+            />
+            <Controller
+              control={control}
+              name="confirmPassword"
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  inputRef={ref}
+                  placeholder="Confirme ton mot de passe"
+                  autoComplete="new-password"
+                  error={errors.confirmPassword?.message}
+                  disabled={isSubmitting}
+                  secureTextEntry
+                  returnKeyType="done"
+                />
+              )}
+            />
+            <Button
+              compact
+              label="Modifier mon mot de passe"
+              onPress={submit}
+              loading={isSubmitting}
+            />
+          </FormFields>
+          <KeyboardSubmit />
+        </form>
       )}
 
       {status === 'invalid' && (
         <>
-          <Typography role="alert" color="error" align="center">
+          <BodyText role="alert">
             Le lien de réinitialisation est invalide, expiré ou déjà utilisé.
-          </Typography>
+          </BodyText>
           <RequestPasswordResetDialog />
         </>
       )}
 
       {status === 'success' && (
-        <>
-          <Typography role="status" align="center">
-            Votre mot de passe a bien été modifié.
-          </Typography>
-          <Typography variant="body2" align="center">
-            Vous pouvez vous connecter avec votre nouveau mot de passe depuis
-            l’accueil du site ou dans l’application Cityborn sur votre mobile.
-          </Typography>
-          <Button component={Link} href="/" variant="contained">
-            Retour à l’accueil
-          </Button>
-        </>
+        <View gap="4" role="status">
+          <BodyText emphasized>Ton mot de passe a bien été modifié.</BodyText>
+          <BodyText>
+            Tu peux te connecter avec ton nouveau mot de passe depuis l’accueil
+            du site ou dans l’application Cityborn sur ton mobile.
+          </BodyText>
+          <Button
+            compact
+            label="Retour à l’accueil"
+            onPress={() => navigation.returnTo('/')}
+          />
+        </View>
       )}
 
       {status !== 'success' && (
-        <>
-          <Button component={Link} href="/">
-            Retour à l’accueil
-          </Button>
-          <Typography variant="body2" color="text.secondary" align="center">
-            Sur mobile, revenez dans l’application Cityborn après avoir modifié
-            votre mot de passe.
-          </Typography>
-        </>
+        <View gap="2">
+          <TextButton
+            label="Retour à l’accueil"
+            onPress={() => navigation.returnTo('/')}
+          />
+          <BodyText>
+            Sur mobile, reviens dans l’application Cityborn après avoir modifié
+            ton mot de passe.
+          </BodyText>
+        </View>
       )}
-    </Box>
+    </>
   );
 }

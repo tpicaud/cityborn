@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { NextFontWithVariable } from 'next/dist/compiled/@next/font';
 import localFont from 'next/font/local';
+import '@tamagui/core/reset.css';
 import './globals.css';
 import '../../public/tamagui.generated.css';
 import { AppProviders } from './providers';
@@ -39,23 +40,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`h-full ${fredoka.variable}`}>
+    <html lang="fr" className={fredoka.variable}>
       <head>
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Geist&family=Poppins:wght@400;700&display=swap"
-          rel="stylesheet"
         />
         <meta
           name="google-site-verification"
           content="gFNaiS_8H0_ADBty1p6PsNfeYmrO2Z9Cf2pZQOj6Pqs"
         />
       </head>
-      <body className="h-full antialiased font-sans">
-        <main className="min-h-screen h-full">
+      <body>
+        <main>
           <AppProviders>{children}</AppProviders>
         </main>
       </body>
