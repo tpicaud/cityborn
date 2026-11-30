@@ -1,8 +1,14 @@
-import type { FullGuessObject, FullPack, PackId } from '@cityborn/api';
+import type {
+  CatalogSection,
+  FullGuessObject,
+  FullPack,
+  PackId,
+} from '@cityborn/api';
 import { createGuess, guessObjectCenter } from '@cityborn/core';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { seedDatabase } from '../../prisma/seed/seed-database';
 import { verifyPassword } from '../../src/auth/password-hashing';
+import { PrismaCatalogSectionRepository } from '../../src/catalog-section/repositories/prisma-catalog-section.repository';
 import { PrismaGuessObjectRepository } from '../../src/guess-object/repositories/prisma-guess-object.repository';
 import { PrismaPackRepository } from '../../src/pack/repositories/prisma-pack.repository';
 import { PrismaClsModule } from '../../src/prisma/prisma-cls.module';
@@ -15,11 +21,20 @@ type SeededAccount = {
   password: string | null;
 };
 
-type SeededPackSummary = {
+type SeededTheme = {
+  id: string;
   name: string;
-  isPublished: boolean;
-  image: string | undefined;
-  personalities: string[];
+};
+
+type RecordCounts = {
+  userCount: number;
+  themeCount: number;
+  packCount: number;
+  guessObjectCount: number;
+  worldLocationCount: number;
+  geometryCount: number;
+  catalogSectionCount: number;
+  catalogSectionPackCount: number;
 };
 
 describe('seedDatabase', () => {
@@ -29,15 +44,53 @@ describe('seedDatabase', () => {
   let module: TestingModule;
   let packRepository: PrismaPackRepository;
   let guessObjectRepository: PrismaGuessObjectRepository;
+  let catalogSectionRepository: PrismaCatalogSectionRepository;
+
+  async function countRecords(): Promise<RecordCounts> {
+    const [
+      userCount,
+      themeCount,
+      packCount,
+      guessObjectCount,
+      worldLocationCount,
+      geometryCount,
+      catalogSectionCount,
+      catalogSectionPackCount,
+    ]: number[] = await Promise.all([
+      prisma.user.count(),
+      prisma.theme.count(),
+      prisma.pack.count(),
+      prisma.guessObject.count(),
+      prisma.worldLocation.count(),
+      prisma.worldLocationGeometry.count(),
+      prisma.catalogSection.count(),
+      prisma.catalogSectionPack.count(),
+    ]);
+    return {
+      userCount,
+      themeCount,
+      packCount,
+      guessObjectCount,
+      worldLocationCount,
+      geometryCount,
+      catalogSectionCount,
+      catalogSectionPackCount,
+    };
+  }
 
   beforeAll(async () => {
     module = await Test.createTestingModule({
       imports: [PrismaClsModule],
-      providers: [PrismaPackRepository, PrismaGuessObjectRepository],
+      providers: [
+        PrismaPackRepository,
+        PrismaGuessObjectRepository,
+        PrismaCatalogSectionRepository,
+      ],
     }).compile();
     await module.init();
     packRepository = module.get(PrismaPackRepository);
     guessObjectRepository = module.get(PrismaGuessObjectRepository);
+    catalogSectionRepository = module.get(PrismaCatalogSectionRepository);
   });
 
   afterAll(async () => {
@@ -73,97 +126,104 @@ describe('seedDatabase', () => {
     expect(passwordMatches).toEqual([true, true]);
   });
 
-  it('publishes two illustrated packs of two personalities in two themes', async () => {
+  it('gives each theme at least one published pack', async () => {
+    await seedDatabase(prisma);
+
+    const themes: SeededTheme[] = await prisma.theme.findMany({
+      select: { id: true, name: true },
+    });
+    const packs: FullPack[] = await packRepository.findFullBy({
+      isPublished: true,
+    });
+    const publishedThemeIds: Set<string> = new Set(
+      packs.map((pack: FullPack) => pack.themeId),
+    );
+    expect(themes).toHaveLength(5);
+    expect(
+      themes
+        .filter(({ id }: SeededTheme) => !publishedThemeIds.has(id))
+        .map(({ name }: SeededTheme) => name),
+    ).toEqual([]);
+  });
+
+  it('gives each published pack a personality, and some pack a single one', async () => {
     await seedDatabase(prisma);
 
     const packs: FullPack[] = await packRepository.findFullBy({
       isPublished: true,
     });
-    expect(new Set(packs.map((pack: FullPack) => pack.themeId)).size).toBe(2);
+    const personalityCounts: number[] = packs.map(
+      (pack: FullPack) => pack.guessObjects.length,
+    );
+    expect(Math.min(...personalityCounts)).toBe(1);
+  });
+
+  it('covers a published pack without image, an unpublished pack and a shared birthplace', async () => {
+    await seedDatabase(prisma);
+
+    const packs: FullPack[] = await packRepository.findFullBy({});
+    const birthplaceCount: number = await prisma.worldLocation.count();
+    const guessObjectCount: number = await prisma.guessObject.count();
     expect(
-      packs
-        .map(
-          (pack: FullPack): SeededPackSummary => ({
-            name: pack.name,
-            isPublished: pack.isPublished,
-            image: pack.image,
-            personalities: pack.guessObjects.map(({ name }) => name).sort(),
-          }),
-        )
-        .sort((left: SeededPackSummary, right: SeededPackSummary) =>
-          left.name.localeCompare(right.name),
-        ),
-    ).toEqual([
-      {
-        name: 'Cinéma',
-        isPublished: true,
-        image:
-          'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Bowl_of_Popcorn_%28Unsplash%29.jpg/960px-Bowl_of_Popcorn_%28Unsplash%29.jpg',
-        personalities: ['Leonardo DiCaprio', 'Marion Cotillard'],
-      },
-      {
-        name: 'Pop',
-        isPublished: true,
-        image:
-          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Smoke_and_light_beams_%28Unsplash%29.jpg/960px-Smoke_and_light_beams_%28Unsplash%29.jpg',
-        personalities: ['Adele', 'Lady Gaga'],
-      },
-    ]);
+      packs.some((pack: FullPack) => pack.isPublished && !pack.image),
+    ).toBe(true);
+    expect(packs.some((pack: FullPack) => !pack.isPublished)).toBe(true);
+    expect(birthplaceCount).toBeLessThan(guessObjectCount);
   });
 
   it('lets a guess at the birthplace center win for every personality', async () => {
     await seedDatabase(prisma);
-    const packs: FullPack[] = await packRepository.findFullBy({
-      isPublished: true,
-    });
+    const packs: FullPack[] = await packRepository.findFullBy({});
     const packIds: PackId[] = packs.map((pack: FullPack) => pack.id);
 
     const guessObjects: FullGuessObject[] =
       await guessObjectRepository.findFullBy({ packIds });
 
-    expect(guessObjects).toHaveLength(4);
+    expect(guessObjects).toHaveLength(await prisma.guessObject.count());
     expect(
-      guessObjects.map(
-        (guessObject: FullGuessObject) =>
-          createGuess(guessObject, guessObjectCenter(guessObject)).win,
-      ),
-    ).toEqual([true, true, true, true]);
+      guessObjects
+        .filter(
+          (guessObject: FullGuessObject) =>
+            !createGuess(guessObject, guessObjectCenter(guessObject)).win,
+        )
+        .map((guessObject: FullGuessObject) => guessObject.name),
+    ).toEqual([]);
   });
 
   it('keeps a single copy of each record when run twice', async () => {
     await seedDatabase(prisma);
+    const countsAfterFirstRun: RecordCounts = await countRecords();
 
     await seedDatabase(prisma);
 
-    const [
-      userCount,
-      themeCount,
-      packCount,
-      guessObjectCount,
-      worldLocationCount,
-      geometryCount,
-    ]: number[] = await Promise.all([
-      prisma.user.count(),
-      prisma.theme.count(),
-      prisma.pack.count(),
-      prisma.guessObject.count(),
-      prisma.worldLocation.count(),
-      prisma.worldLocationGeometry.count(),
-    ]);
-    expect({
-      userCount,
-      themeCount,
-      packCount,
-      guessObjectCount,
-      worldLocationCount,
-      geometryCount,
-    }).toEqual({
-      userCount: 2,
-      themeCount: 2,
-      packCount: 2,
-      guessObjectCount: 4,
-      worldLocationCount: 4,
-      geometryCount: 4,
+    expect(await countRecords()).toEqual(countsAfterFirstRun);
+  });
+
+  it('lists the home and theme sections that hold a published pack', async () => {
+    await seedDatabase(prisma);
+    const themes: SeededTheme[] = await prisma.theme.findMany({
+      select: { id: true, name: true },
     });
+    const themeNames: Map<string, string> = new Map(
+      themes.map(({ id, name }: SeededTheme) => [id, name]),
+    );
+
+    const sections: CatalogSection[] =
+      await catalogSectionRepository.findPlayable();
+
+    expect(
+      sections
+        .map(
+          ({ name, themeId }: CatalogSection) =>
+            `${themeId === null ? 'Accueil' : themeNames.get(themeId)} / ${name}`,
+        )
+        .sort(),
+    ).toEqual([
+      'Accueil / Parties rapides',
+      'Accueil / À la une',
+      'Musique / Les incontournables',
+      'Sport / Sports collectifs',
+      'Sport / Sports individuels',
+    ]);
   });
 });
