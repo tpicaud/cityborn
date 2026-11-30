@@ -52,7 +52,6 @@ const PopupFrame = styled(Dialog.Content, {
 
 const PopupTitle = styled(Dialog.Title, {
   m: '0',
-  px: '12',
   fontFamily: 'body',
   fontSize: '8',
   lineHeight: '8',
@@ -60,6 +59,11 @@ const PopupTitle = styled(Dialog.Title, {
   color: 'white',
   text: 'center',
   textTransform: 'uppercase',
+  variants: {
+    closable: {
+      true: { px: '12' },
+    },
+  } as const,
 });
 
 export function Popup({
@@ -84,7 +88,7 @@ export function Popup({
         <PopupOverlay key="overlay" />
         <ContentContainer>
           <PopupFrame key="content" tone={tone} aria-describedby={undefined}>
-            <PopupTitle>{title}</PopupTitle>
+            <PopupTitle closable={onClose !== undefined}>{title}</PopupTitle>
             {onClose && (
               <View position="absolute" t="3" r="3">
                 <IconButton icon="close" label="Fermer" onPress={onClose} />
