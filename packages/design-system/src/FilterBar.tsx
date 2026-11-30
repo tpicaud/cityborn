@@ -1,6 +1,12 @@
-import type { ReactNode } from 'react';
-import { ScrollView, View } from 'tamagui';
-import { edgeFadeMask } from './horizontalPaging/edgeFade';
+import {
+  createContext,
+  type ReactNode,
+  type RefObject,
+  use,
+  useRef,
+} from 'react';
+import { ScrollView, type TamaguiElement, View } from 'tamagui';
+import { edgeFadeMask, useEdgeFadeDepth } from './horizontalPaging/edgeFade';
 import { PagingArrows } from './horizontalPaging/PagingArrows';
 import {
   type HorizontalPaging,
@@ -12,9 +18,35 @@ type FilterBarProps = {
   children: ReactNode;
 };
 
+export type RevealFilterTag = (tag: TamaguiElement) => void;
+
+const RevealFilterTagContext = createContext<RevealFilterTag>(() => undefined);
+
+export function useRevealFilterTag(): RevealFilterTag {
+  return use(RevealFilterTagContext);
+}
+
 export function FilterBar({ label, children }: FilterBarProps) {
-  const { scrollViewRef, scrollViewProps, paging }: HorizontalPaging =
-    useHorizontalPaging();
+  const {
+    scrollViewRef,
+    scrollViewProps,
+    paging,
+    revealSpan,
+  }: HorizontalPaging = useHorizontalPaging();
+  const edgeFadeDepth: number = useEdgeFadeDepth();
+  const tagGroupRef: RefObject<TamaguiElement | null> =
+    useRef<TamaguiElement>(null);
+
+  const revealFilterTag: RevealFilterTag = (tag: TamaguiElement) =>
+    tagGroupRef.current?.measureInWindow((groupX: number) =>
+      tag.measureInWindow((tagX: number, _tagY: number, tagWidth: number) =>
+        revealSpan({
+          start: tagX - groupX,
+          end: tagX - groupX + tagWidth,
+          inset: edgeFadeDepth,
+        }),
+      ),
+    );
 
   return (
     <View position="relative">
@@ -27,13 +59,16 @@ export function FilterBar({ label, children }: FilterBarProps) {
         {...scrollViewProps}
       >
         <View
+          ref={tagGroupRef}
           role="group"
           aria-label={label}
           flexDirection="row"
           gap="1 md:2"
           px="4 md:10"
         >
-          {children}
+          <RevealFilterTagContext value={revealFilterTag}>
+            {children}
+          </RevealFilterTagContext>
         </View>
       </ScrollView>
       <PagingArrows
