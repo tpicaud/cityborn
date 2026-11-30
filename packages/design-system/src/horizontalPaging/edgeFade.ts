@@ -1,20 +1,38 @@
-import { type ScrollViewProps, useMedia } from 'tamagui';
+import {
+  getTokenValue,
+  type ScrollViewProps,
+  type Tokens,
+  useMedia,
+} from 'tamagui';
 import type { PagingState } from './useHorizontalPaging';
 
+type SpaceToken = `${Extract<keyof Tokens['space'], string | number>}`;
+
 type EdgeFadeLengths = {
-  transparentUntil: number;
-  opaqueFrom: number;
+  transparentUntil: SpaceToken;
+  opaqueFrom: SpaceToken;
 };
 
-const phoneEdgeFade: EdgeFadeLengths = { transparentUntil: 32, opaqueFrom: 72 };
+const phoneEdgeFade: EdgeFadeLengths = {
+  transparentUntil: '8',
+  opaqueFrom: '20',
+};
 
 const tabletEdgeFade: EdgeFadeLengths = {
-  transparentUntil: 72,
-  opaqueFrom: 144,
+  transparentUntil: '20',
+  opaqueFrom: '36',
 };
 
+function spaceLength(token: SpaceToken): number {
+  const length: unknown = getTokenValue(token, 'space');
+  if (typeof length !== 'number') {
+    throw new Error(`Unknown space token: ${token}`);
+  }
+  return length;
+}
+
 function edgeFadeGradient({
-  lengths: { transparentUntil, opaqueFrom },
+  lengths,
   fadeStart,
   fadeEnd,
 }: {
@@ -22,6 +40,8 @@ function edgeFadeGradient({
   fadeStart: boolean;
   fadeEnd: boolean;
 }): string {
+  const transparentUntil: number = spaceLength(lengths.transparentUntil);
+  const opaqueFrom: number = spaceLength(lengths.opaqueFrom);
   const startStops: string = fadeStart
     ? `transparent ${transparentUntil}px, black ${opaqueFrom}px`
     : 'black 0';
@@ -51,5 +71,5 @@ export function edgeFadeMask({
 
 export function useEdgeFadeDepth(): number {
   const { md }: ReturnType<typeof useMedia> = useMedia();
-  return (md ? tabletEdgeFade : phoneEdgeFade).opaqueFrom;
+  return spaceLength((md ? tabletEdgeFade : phoneEdgeFade).opaqueFrom);
 }
