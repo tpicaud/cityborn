@@ -1,7 +1,6 @@
 import '@tamagui/native/setup-safe-area';
 import { Stack } from 'expo-router';
 import 'react-native-reanimated';
-import '../global.css';
 import 'react-native-get-random-values';
 import { installFrenchZodErrorMap } from '@cityborn/api';
 import { ApiProvider, ErrorReporterProvider } from '@cityborn/client';
@@ -15,10 +14,8 @@ import { Platform, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TamaguiProvider } from 'tamagui';
 import { AssetImage } from '@/components/AssetImage';
+import { ErrorDialog } from '@/components/ErrorDialog';
 import ForceUpdateDialog from '@/components/ForceUpdateDialog';
-import CustomHeader from '@/components/ui/CustomHeader';
-import ErrorDialog from '@/components/ui/ErrorDialog';
-import { View } from '@/components/ui/native/NativeComponents';
 import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import BackendUnreachableDialog from '@/features/health/BackendUnreachableDialog';
 import { authApi } from '@/lib/api/auth';
@@ -77,29 +74,18 @@ function RootLayoutContent() {
       <ForceUpdateDialog />
       <BackendUnreachableDialog />
       <AuthBootstrap>
-        <View style={{ flex: 1, backgroundColor: '#fafafa' }}>
-          <StatusBar hidden={true} />
-          <Stack
-            screenOptions={{
-              contentStyle: { backgroundColor: 'transparent' },
-              animation: 'none',
-              header: (props) => <CustomHeader {...props} />,
-            }}
-          >
-            <Stack.Screen
-              name="(tabs)"
-              options={{
-                headerShown: false,
-                contentStyle: { backgroundColor: 'transparent' },
-              }}
-            />
-            <Stack.Screen
-              name="verify-email"
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen name="session/[mode]/[sessionID]" />
-          </Stack>
-        </View>
+        <StatusBar hidden={true} />
+        <Stack
+          screenOptions={{
+            contentStyle: { backgroundColor: 'transparent' },
+            animation: 'none',
+            headerShown: false,
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="verify-email" />
+          <Stack.Screen name="session/[mode]/[sessionID]" />
+        </Stack>
       </AuthBootstrap>
     </>
   );

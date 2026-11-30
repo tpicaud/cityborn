@@ -6,9 +6,9 @@ import {
   launchedPackIdFromSearchParams,
   sessionIdFromSessionPath,
 } from '@cityborn/client/session';
+import { LoadingScreen } from '@cityborn/design-system';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
-import LoadingDialog from '@/components/ui/loaders/LoadingDialog';
 import Session from '@/features/session/Session';
 import { useNavigation } from '@/lib/navigation';
 
@@ -23,7 +23,7 @@ function SessionRoute() {
     if (!sessionID) navigation.returnTo('/');
   }, [sessionID, navigation]);
 
-  if (!sessionID) return <LoadingDialog message="Chargement de la session" />;
+  if (!sessionID) return <LoadingScreen />;
 
   return (
     <Session
@@ -36,7 +36,7 @@ function SessionRoute() {
 
 export default function SessionPage() {
   return (
-    <Suspense fallback={<LoadingDialog message="Chargement de la session" />}>
+    <Suspense fallback={<LoadingScreen />}>
       <SessionRoute />
     </Suspense>
   );

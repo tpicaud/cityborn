@@ -5,9 +5,14 @@ import {
   type CurrentUserLoad,
   useCurrentUserLoad,
 } from '@cityborn/client/auth';
-import { LoadingScreen } from '@cityborn/design-system';
+import {
+  ActionPrompt,
+  Button,
+  LoadingScreen,
+  Screen,
+} from '@cityborn/design-system';
 import type { ReactNode } from 'react';
-import Button from '@/components/ui/buttons/Button';
+import { View } from 'tamagui';
 
 type AuthBootstrapProps = {
   children: ReactNode;
@@ -22,15 +27,13 @@ export function AuthBootstrap({ children }: AuthBootstrapProps) {
 
   if (currentUserState.status === 'failed') {
     return (
-      <div
-        role="alert"
-        className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center"
-      >
-        <p>{currentUserState.errorMessage}</p>
-        <Button variant="contained" onClick={retry}>
-          Réessayer
-        </Button>
-      </div>
+      <Screen bottomSafeArea>
+        <View role="alert">
+          <ActionPrompt prompt={currentUserState.errorMessage}>
+            <Button compact label="Réessayer" onPress={retry} />
+          </ActionPrompt>
+        </View>
+      </Screen>
     );
   }
 

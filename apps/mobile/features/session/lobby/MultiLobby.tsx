@@ -12,10 +12,7 @@ import {
   Screen,
   ShareButton,
 } from '@cityborn/design-system';
-import {
-  useNavigation as useExpoNavigation,
-  useFocusEffect,
-} from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { BackHandler, type NativeEventSubscription } from 'react-native';
 import { View } from 'tamagui';
@@ -48,23 +45,12 @@ export function MultiLobby({
   handleJoinSession,
   handleLeaveLobby,
 }: MultiLobbyProps) {
-  const expoNavigation = useExpoNavigation();
   const { invite, copyCode, result, codeCopied }: SessionInvitation =
     useSessionInvitation({ session, sharing });
   const lobbyPack: LobbyPack = useLobbyPack({
     gameConfig: session.gameConfig,
     selectPack: handleSelectPack,
   });
-
-  useFocusEffect(
-    useCallback(() => {
-      expoNavigation.setOptions({ headerShown: false });
-
-      return () => {
-        expoNavigation.setOptions({ headerShown: true });
-      };
-    }, [expoNavigation.setOptions]),
-  );
 
   useFocusEffect(
     useCallback(() => {
