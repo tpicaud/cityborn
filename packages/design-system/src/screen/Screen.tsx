@@ -24,14 +24,17 @@ const ScreenSafeArea = styled(View, {
   } as const,
 });
 
-const ScreenColumn = styled(View, {
+const ScreenBody = styled(View, {
   flex: 1,
+  gap: '4',
+  pt: '4 md:6',
+});
+
+const ScreenColumn = styled(View, {
   self: 'center',
   w: '100%',
   maxW: tabletMockupWidth,
-  gap: '4',
   px: '4 md:10',
-  pt: '4 md:6',
 });
 
 const BackSlot = styled(View, {
@@ -40,8 +43,7 @@ const BackSlot = styled(View, {
   ml: '-2',
 });
 
-const ScrollableContent = styled(View, {
-  px: '4 md:10',
+const ScrollableContent = styled(ScreenColumn, {
   pt: '1',
   pb: '6 md:10',
 });
@@ -68,33 +70,32 @@ export function Screen({
   return (
     <ScreenFrame>
       <ScreenSafeArea bottomSafeArea={bottomSafeArea}>
-        <ScreenColumn>
+        <ScreenBody>
           {hasHeader && (
-            <View>
+            <ScreenColumn>
               {onBack && (
                 <BackSlot>
                   <IconButton icon="back" label="Retour" onPress={onBack} />
                 </BackSlot>
               )}
               {title !== undefined && <ScreenTitle>{title}</ScreenTitle>}
-            </View>
+            </ScreenColumn>
           )}
           {scrollable ? (
             <ScrollView
               flex={1}
               minH="0"
-              mx="-4 md:-10"
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
               <ScrollableContent>{children}</ScrollableContent>
             </ScrollView>
           ) : (
-            <View flex={1} minH="0">
+            <ScreenColumn flex={1} minH="0">
               {children}
-            </View>
+            </ScreenColumn>
           )}
-        </ScreenColumn>
+        </ScreenBody>
       </ScreenSafeArea>
     </ScreenFrame>
   );
