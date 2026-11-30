@@ -66,7 +66,7 @@ const ArrowButton = styled(PressableFrame, {
 
 const RowCards = styled(View, {
   flexDirection: 'row',
-  items: 'flex-start',
+  items: 'stretch',
   gap: '2.5 md:6',
   px: '4 md:10',
   pt: '1',

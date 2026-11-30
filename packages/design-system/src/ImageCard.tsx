@@ -28,12 +28,22 @@ const ImageCardEdge = styled(View, {
   rounded: '6 md:10',
   backgroundImage: verticalGradient('card-edge'),
   boxShadow: 'card md:card-tablet',
+  variants: {
+    wide: {
+      false: { grow: 1 },
+    },
+  } as const,
 });
 
 const ImageCardFrame = styled(View, {
   overflow: 'hidden',
   rounded: '6 md:10',
   backgroundColor: 'card-fill',
+  variants: {
+    wide: {
+      false: { grow: 1 },
+    },
+  } as const,
 });
 
 const Visual = styled(View, {
@@ -88,6 +98,8 @@ const Body = styled(View, {
       },
       false: {
         position: 'relative',
+        grow: 1,
+        justify: 'space-between',
         gap: '4 md:11',
         mt: '-4 md:-11',
         pb: '1.5 md:3.5',
@@ -128,8 +140,8 @@ export function ImageCard({
   const AssetImage: ComponentType<AssetImageProps> = useAssetImage();
 
   return (
-    <ImageCardEdge>
-      <ImageCardFrame>
+    <ImageCardEdge wide={wide}>
+      <ImageCardFrame wide={wide}>
         <Visual wide={wide}>
           {imageUrl === undefined ? (
             <NeutralVisual wide={wide}>
