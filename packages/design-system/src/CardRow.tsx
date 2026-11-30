@@ -50,6 +50,7 @@ export function CardRow({ title, children }: CardRowProps) {
       <RowHeader>
         <RowTitle>{title}</RowTitle>
         <PagingArrows
+          placement="header"
           previousLabel={`Précédent dans ${title}`}
           nextLabel={`Suivant dans ${title}`}
           {...paging}

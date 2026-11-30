@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'tamagui';
+import { edgeFadeMask } from './horizontalPaging/edgeFade';
 import { PagingArrows } from './horizontalPaging/PagingArrows';
 import {
   type HorizontalPaging,
@@ -16,13 +17,12 @@ export function FilterBar({ label, children }: FilterBarProps) {
     useHorizontalPaging();
 
   return (
-    <View flexDirection="row" items="center" gap="2 md:4">
+    <View position="relative">
       <ScrollView
         ref={scrollViewRef}
         horizontal
-        flex={1}
-        ml="-4 md:-10"
-        mr="-4 md:-10 hoverable:0 md:hoverable:0"
+        mx="-4 md:-10"
+        maskImage={edgeFadeMask(paging)}
         showsHorizontalScrollIndicator={false}
         {...scrollViewProps}
       >
@@ -37,6 +37,7 @@ export function FilterBar({ label, children }: FilterBarProps) {
         </View>
       </ScrollView>
       <PagingArrows
+        placement="edges"
         previousLabel="Filtres précédents"
         nextLabel="Filtres suivants"
         {...paging}
