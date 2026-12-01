@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { styled, View } from 'tamagui';
-import { Caption } from './Caption';
-import { PressableFrame } from './PressableFrame';
-import { verticalGradient } from './palette';
+import { type ReactNode, type RefObject, useRef } from 'react';
+import { styled, type TamaguiElement, View } from 'tamagui';
+import { Caption } from '../Caption';
+import { PressableFrame } from '../PressableFrame';
+import { verticalGradient } from '../palette';
+import { type RevealFilterTag, useRevealFilterTag } from './FilterBar';
 
 type FilterTagProps = {
   label: string;
@@ -50,11 +51,25 @@ const FilterTagIcon = styled(View, {
 });
 
 export function FilterTag({ label, selected, onPress, icon }: FilterTagProps) {
+  const revealFilterTag: RevealFilterTag = useRevealFilterTag();
+  const tagRef: RefObject<TamaguiElement | null> = useRef<TamaguiElement>(null);
+
+  const reveal = (): void => {
+    if (tagRef.current) revealFilterTag(tagRef.current);
+  };
+
+  const select = (): void => {
+    reveal();
+    onPress();
+  };
+
   return (
     <FilterTagFrame
+      ref={tagRef}
       selected={selected}
       aria-pressed={selected}
-      onPress={onPress}
+      onFocus={reveal}
+      onPress={select}
     >
       <FilterTagLabel>{label}</FilterTagLabel>
       {icon !== undefined && <FilterTagIcon aria-hidden>{icon}</FilterTagIcon>}

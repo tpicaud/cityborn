@@ -47,6 +47,7 @@ const componentColors = {
   'field-placeholder': 'rgba(255, 255, 255, 0.24)',
   'tag-fill': 'rgba(0, 0, 0, 0.21)',
   'tag-border': 'rgba(255, 255, 255, 0.39)',
+  'paging-arrow-fill': 'rgba(1, 53, 72, 0.85)',
   'badge-fill': 'rgba(0, 0, 0, 0.45)',
   'badge-text': 'rgba(255, 255, 255, 0.68)',
   'progress-track': 'rgba(16, 42, 43, 0.61)',
