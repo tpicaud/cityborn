@@ -1,7 +1,6 @@
 import { Children, type ReactNode } from 'react';
 import { ScrollView, styled, Text, View } from 'tamagui';
-import { type EdgeFade, useEdgeFade } from './horizontalPaging/edgeFade';
-import { PagingArrows } from './horizontalPaging/PagingArrows';
+import { PagingArrow } from './horizontalPaging/PagingArrow';
 import {
   type HorizontalPaging,
   useHorizontalPaging,
@@ -43,29 +42,37 @@ const CardCell = styled(View, {
 });
 
 export function CardRow({ title, children }: CardRowProps) {
-  const { scrollViewRef, scrollViewProps, paging }: HorizontalPaging =
-    useHorizontalPaging();
-  const edgeFade: EdgeFade = useEdgeFade({ ...paging, underArrows: false });
+  const { scrollViewProps, paging }: HorizontalPaging = useHorizontalPaging({
+    arrowsOnEdges: false,
+  });
 
   return (
     <View gap="2 md:5">
       <RowHeader>
         <RowTitle>{title}</RowTitle>
-        <PagingArrows
-          placement="header"
-          previousLabel={`Précédent dans ${title}`}
-          nextLabel={`Suivant dans ${title}`}
-          {...paging}
-        />
+        <View display="none hoverable:flex" flexDirection="row" gap="2">
+          <PagingArrow
+            direction="previous"
+            label={`Précédent dans ${title}`}
+            placement="header"
+            enabled={paging.canScrollBack}
+            scrollByPage={paging.scrollByPage}
+          />
+          <PagingArrow
+            direction="next"
+            label={`Suivant dans ${title}`}
+            placement="header"
+            enabled={paging.canScrollForward}
+            scrollByPage={paging.scrollByPage}
+          />
+        </View>
       </RowHeader>
       <ScrollView
-        ref={scrollViewRef}
         horizontal
         role="region"
         aria-label={title}
         tabIndex={0}
         mx="-4 md:-10"
-        maskImage={edgeFade.maskImage}
         outlineColor="focus-visible:white"
         outlineStyle="focus-visible:solid"
         outlineWidth="focus-visible:0.5"
