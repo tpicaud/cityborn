@@ -1,5 +1,6 @@
 import {
   getTokenValue,
+  isWeb,
   type ScrollViewProps,
   type Tokens,
   useMedia,
@@ -13,14 +14,24 @@ type EdgeFadeLengths = {
   opaqueFrom: SpaceToken;
 };
 
-const phoneEdgeFade: EdgeFadeLengths = {
-  transparentUntil: '8',
-  opaqueFrom: '20',
+type EdgeFadeProfile = {
+  phone: EdgeFadeLengths;
+  tablet: EdgeFadeLengths;
 };
 
-const tabletEdgeFade: EdgeFadeLengths = {
-  transparentUntil: '20',
-  opaqueFrom: '36',
+const openEdgeFade: EdgeFadeProfile = {
+  phone: { transparentUntil: '0', opaqueFrom: '10' },
+  tablet: { transparentUntil: '0', opaqueFrom: '20' },
+};
+
+const arrowEdgeFade: EdgeFadeProfile = {
+  phone: { transparentUntil: '10', opaqueFrom: '20' },
+  tablet: { transparentUntil: '20', opaqueFrom: '36' },
+};
+
+export type EdgeFade = {
+  maskImage: ScrollViewProps['maskImage'];
+  depth: number;
 };
 
 function spaceLength(token: SpaceToken): number {
@@ -32,16 +43,16 @@ function spaceLength(token: SpaceToken): number {
 }
 
 function edgeFadeGradient({
-  lengths,
+  transparentUntil,
+  opaqueFrom,
   fadeStart,
   fadeEnd,
 }: {
-  lengths: EdgeFadeLengths;
+  transparentUntil: number;
+  opaqueFrom: number;
   fadeStart: boolean;
   fadeEnd: boolean;
 }): string {
-  const transparentUntil: number = spaceLength(lengths.transparentUntil);
-  const opaqueFrom: number = spaceLength(lengths.opaqueFrom);
   const startStops: string = fadeStart
     ? `transparent ${transparentUntil}px, black ${opaqueFrom}px`
     : 'black 0';
@@ -51,25 +62,31 @@ function edgeFadeGradient({
   return `linear-gradient(to right, ${startStops}, ${endStops})`;
 }
 
-export function edgeFadeMask({
+export function useEdgeFade({
   canScrollBack,
   canScrollForward,
-}: Pick<
-  PagingState,
-  'canScrollBack' | 'canScrollForward'
->): ScrollViewProps['maskImage'] {
-  if (!canScrollBack && !canScrollForward) return 'none';
-  const edges: { fadeStart: boolean; fadeEnd: boolean } = {
-    fadeStart: canScrollBack,
-    fadeEnd: canScrollForward,
-  };
-  return {
-    hoverable: edgeFadeGradient({ lengths: phoneEdgeFade, ...edges }),
-    'md:hoverable': edgeFadeGradient({ lengths: tabletEdgeFade, ...edges }),
-  };
-}
+  underArrows,
+}: Pick<PagingState, 'canScrollBack' | 'canScrollForward'> & {
+  underArrows: boolean;
+}): EdgeFade {
+  const { md, hoverable }: ReturnType<typeof useMedia> = useMedia();
+  const profile: EdgeFadeProfile =
+    underArrows && hoverable ? arrowEdgeFade : openEdgeFade;
+  const lengths: EdgeFadeLengths = md ? profile.tablet : profile.phone;
+  const transparentUntil: number = spaceLength(lengths.transparentUntil);
+  const opaqueFrom: number = spaceLength(lengths.opaqueFrom);
+  const fades: boolean = canScrollBack || canScrollForward;
+  const webMask: string = fades
+    ? edgeFadeGradient({
+        transparentUntil,
+        opaqueFrom,
+        fadeStart: canScrollBack,
+        fadeEnd: canScrollForward,
+      })
+    : 'none';
 
-export function useEdgeFadeDepth(): number {
-  const { md }: ReturnType<typeof useMedia> = useMedia();
-  return spaceLength((md ? tabletEdgeFade : phoneEdgeFade).opaqueFrom);
+  return {
+    maskImage: isWeb ? webMask : undefined,
+    depth: opaqueFrom,
+  };
 }
