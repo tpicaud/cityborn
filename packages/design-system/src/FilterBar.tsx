@@ -6,7 +6,7 @@ import {
   useRef,
 } from 'react';
 import { ScrollView, type TamaguiElement, View } from 'tamagui';
-import { edgeFadeMask, useEdgeFadeDepth } from './horizontalPaging/edgeFade';
+import { type EdgeFade, useEdgeFade } from './horizontalPaging/edgeFade';
 import { PagingArrows } from './horizontalPaging/PagingArrows';
 import {
   type HorizontalPaging,
@@ -33,7 +33,7 @@ export function FilterBar({ label, children }: FilterBarProps) {
     paging,
     revealSpan,
   }: HorizontalPaging = useHorizontalPaging();
-  const edgeFadeDepth: number = useEdgeFadeDepth();
+  const edgeFade: EdgeFade = useEdgeFade({ ...paging, underArrows: true });
   const tagGroupRef: RefObject<TamaguiElement | null> =
     useRef<TamaguiElement>(null);
 
@@ -43,7 +43,7 @@ export function FilterBar({ label, children }: FilterBarProps) {
         revealSpan({
           start: tagX - groupX,
           end: tagX - groupX + tagWidth,
-          inset: edgeFadeDepth,
+          inset: edgeFade.depth,
         }),
       ),
     );
@@ -54,7 +54,7 @@ export function FilterBar({ label, children }: FilterBarProps) {
         ref={scrollViewRef}
         horizontal
         mx="-4 md:-10"
-        maskImage={edgeFadeMask(paging)}
+        maskImage={edgeFade.maskImage}
         showsHorizontalScrollIndicator={false}
         {...scrollViewProps}
       >

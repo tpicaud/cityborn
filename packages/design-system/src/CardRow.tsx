@@ -1,5 +1,6 @@
 import { Children, type ReactNode } from 'react';
 import { ScrollView, styled, Text, View } from 'tamagui';
+import { type EdgeFade, useEdgeFade } from './horizontalPaging/edgeFade';
 import { PagingArrows } from './horizontalPaging/PagingArrows';
 import {
   type HorizontalPaging,
@@ -44,6 +45,7 @@ const CardCell = styled(View, {
 export function CardRow({ title, children }: CardRowProps) {
   const { scrollViewRef, scrollViewProps, paging }: HorizontalPaging =
     useHorizontalPaging();
+  const edgeFade: EdgeFade = useEdgeFade({ ...paging, underArrows: false });
 
   return (
     <View gap="2 md:5">
@@ -63,6 +65,7 @@ export function CardRow({ title, children }: CardRowProps) {
         aria-label={title}
         tabIndex={0}
         mx="-4 md:-10"
+        maskImage={edgeFade.maskImage}
         outlineColor="focus-visible:white"
         outlineStyle="focus-visible:solid"
         outlineWidth="focus-visible:0.5"
