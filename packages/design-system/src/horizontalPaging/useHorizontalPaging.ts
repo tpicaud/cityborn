@@ -1,5 +1,11 @@
 import { type RefObject, useRef, useState } from 'react';
-import type { GetRef, ScrollView, ScrollViewProps } from 'tamagui';
+import {
+  type GetRef,
+  type ScrollView,
+  type ScrollViewProps,
+  useMedia,
+} from 'tamagui';
+import { edgeFade } from './edgeFade';
 
 type RowExtent = {
   offset: number;
@@ -22,16 +28,17 @@ type PagedScrollViewProps = Pick<
   | 'onContentSizeChange'
   | 'onScroll'
   | 'onKeyDown'
->;
+  | 'maskImage'
+> & {
+  ref: RefObject<GetRef<typeof ScrollView> | null>;
+};
 
 type RevealedSpan = {
   start: number;
   end: number;
-  inset: number;
 };
 
 export type HorizontalPaging = {
-  scrollViewRef: RefObject<GetRef<typeof ScrollView> | null>;
   scrollViewProps: PagedScrollViewProps;
   paging: PagingState;
   revealSpan: (span: RevealedSpan) => void;
@@ -43,7 +50,11 @@ function clamp({ value, max }: { value: number; max: number }): number {
   return Math.min(Math.max(value, 0), max);
 }
 
-export function useHorizontalPaging(): HorizontalPaging {
+export function useHorizontalPaging({
+  arrowsOnEdges,
+}: {
+  arrowsOnEdges: boolean;
+}): HorizontalPaging {
   const scrollViewRef: RefObject<GetRef<typeof ScrollView> | null> =
     useRef<GetRef<typeof ScrollView>>(null);
   const extentRef: RefObject<RowExtent> = useRef<RowExtent>({
@@ -53,37 +64,49 @@ export function useHorizontalPaging(): HorizontalPaging {
   });
   const [canScrollBack, setCanScrollBack] = useState<boolean>(false);
   const [canScrollForward, setCanScrollForward] = useState<boolean>(false);
+  const { md, hoverable }: ReturnType<typeof useMedia> = useMedia();
+  const { maskImage, depth }: ReturnType<typeof edgeFade> = edgeFade({
+    canScrollBack,
+    canScrollForward,
+    arrowsOnEdges,
+    md,
+    hoverable,
+  });
 
   const maxOffset = (): number =>
     Math.max(0, extentRef.current.content - extentRef.current.viewport);
 
   const updateExtent = (change: Partial<RowExtent>): void => {
-    extentRef.current = { ...extentRef.current, ...change };
-    const max: number = maxOffset();
+    const extent: RowExtent = { ...extentRef.current, ...change };
+    const max: number = Math.max(0, extent.content - extent.viewport);
+    extentRef.current = {
+      ...extent,
+      offset: clamp({ value: extent.offset, max }),
+    };
     setCanScrollBack(extentRef.current.offset > 1);
     setCanScrollForward(extentRef.current.offset < max - 1);
   };
 
-  const scrollTo = (offset: number): void => {
-    const x: number = clamp({ value: offset, max: maxOffset() });
-    updateExtent({ offset: x });
-    scrollViewRef.current?.scrollTo({ x, animated: true });
-  };
+  const scrollTo = (offset: number): void =>
+    scrollViewRef.current?.scrollTo({
+      x: clamp({ value: offset, max: maxOffset() }),
+      animated: true,
+    });
 
-  const scrollByPage = (direction: ScrollDirection): void =>
+  const scrollByPage: PagingState['scrollByPage'] = (direction) =>
     scrollTo(
       extentRef.current.offset +
         direction * extentRef.current.viewport * pageRatio,
     );
 
-  const revealSpan = ({ start, end, inset }: RevealedSpan): void => {
+  const revealSpan: HorizontalPaging['revealSpan'] = ({ start, end }) => {
     const { offset, viewport }: RowExtent = extentRef.current;
-    if (start - inset < offset) {
-      scrollTo(start - inset);
+    if (start - depth < offset) {
+      scrollTo(start - depth);
       return;
     }
-    if (end + inset > offset + viewport) {
-      scrollTo(end + inset - viewport);
+    if (end + depth > offset + viewport) {
+      scrollTo(end + depth - viewport);
     }
   };
 
@@ -110,13 +133,14 @@ export function useHorizontalPaging(): HorizontalPaging {
   };
 
   return {
-    scrollViewRef,
     scrollViewProps: {
+      ref: scrollViewRef,
       scrollEventThrottle: 16,
       onLayout,
       onContentSizeChange,
       onScroll,
       onKeyDown,
+      maskImage,
     },
     paging: { canScrollBack, canScrollForward, scrollByPage },
     revealSpan,

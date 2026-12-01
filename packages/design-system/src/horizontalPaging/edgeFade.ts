@@ -3,9 +3,7 @@ import {
   isWeb,
   type ScrollViewProps,
   type Tokens,
-  useMedia,
 } from 'tamagui';
-import type { PagingState } from './useHorizontalPaging';
 
 type SpaceToken = `${Extract<keyof Tokens['space'], string | number>}`;
 
@@ -29,7 +27,7 @@ const arrowEdgeFade: EdgeFadeProfile = {
   tablet: { transparentUntil: '20', opaqueFrom: '36' },
 };
 
-export type EdgeFade = {
+type EdgeFade = {
   maskImage: ScrollViewProps['maskImage'];
   depth: number;
 };
@@ -62,16 +60,21 @@ function edgeFadeGradient({
   return `linear-gradient(to right, ${startStops}, ${endStops})`;
 }
 
-export function useEdgeFade({
+export function edgeFade({
   canScrollBack,
   canScrollForward,
-  underArrows,
-}: Pick<PagingState, 'canScrollBack' | 'canScrollForward'> & {
-  underArrows: boolean;
+  arrowsOnEdges,
+  md,
+  hoverable,
+}: {
+  canScrollBack: boolean;
+  canScrollForward: boolean;
+  arrowsOnEdges: boolean;
+  md: boolean;
+  hoverable: boolean;
 }): EdgeFade {
-  const { md, hoverable }: ReturnType<typeof useMedia> = useMedia();
   const profile: EdgeFadeProfile =
-    underArrows && hoverable ? arrowEdgeFade : openEdgeFade;
+    arrowsOnEdges && hoverable ? arrowEdgeFade : openEdgeFade;
   const lengths: EdgeFadeLengths = md ? profile.tablet : profile.phone;
   const transparentUntil: number = spaceLength(lengths.transparentUntil);
   const opaqueFrom: number = spaceLength(lengths.opaqueFrom);
