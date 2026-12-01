@@ -28,8 +28,9 @@ const ArrowButton = styled(PressableFrame, {
         backgroundColor: 'tag-fill',
       },
       edges: {
-        h: '100%',
-        aspectRatio: 1,
+        w: '6 md:10',
+        h: '6 md:10',
+        borderWidth: 0,
         backgroundColor: 'paging-arrow-fill',
       },
     },
@@ -43,6 +44,7 @@ const EdgeSlot = styled(View, {
   position: 'absolute',
   t: '0',
   b: '0',
+  justify: 'center',
   display: 'none hoverable:flex',
   variants: {
     direction: {
