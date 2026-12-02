@@ -130,7 +130,10 @@ export function usePackEditor({
   const queryClient: QueryClient = useQueryClient();
   const { reportError }: ErrorReporter = useErrorReporter();
   const guessObjectDraftEditor: GuessObjectDraftEditor =
-    useGuessObjectDraftEditor();
+    useGuessObjectDraftEditor({
+      onPersistedGuessObjectSelected: (guessObjectId: GuessObjectId) =>
+        addPersistedGuessObject(guessObjectId),
+    });
   const [pack, setPack] = useState<FullPack>(editedPack);
   const [loadedPack, setLoadedPack] = useState<FullPack>(editedPack);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -236,6 +239,17 @@ export function usePackEditor({
     }
   };
 
+  const addPersistedGuessObject = async (
+    guessObjectId: GuessObjectId,
+  ): Promise<void> => {
+    const packGuessObject: GuessObject | undefined = pack.guessObjects.find(
+      (guessObject: GuessObject) => guessObject.id === guessObjectId,
+    );
+    const guessObject: GuessObject | null =
+      packGuessObject ?? (await connectGuessObject(guessObjectId));
+    if (guessObject) guessObjectDraftEditor.showGuessObjectDraft(guessObject);
+  };
+
   const removeGuessObject = async (guessObject: GuessObject): Promise<void> => {
     const isInPack: boolean = pack.guessObjects.some(
       (packGuessObject: GuessObject) => packGuessObject.id === guessObject.id,
@@ -283,11 +297,7 @@ export function usePackEditor({
     },
     removeGuessObject,
     saveGuessObjectDraft,
-    addImportedGuessObject: async (guessObjectId: GuessObjectId) => {
-      const guessObject: GuessObject | null =
-        await connectGuessObject(guessObjectId);
-      if (guessObject) guessObjectDraftEditor.showGuessObjectDraft(guessObject);
-    },
+    addImportedGuessObject: addPersistedGuessObject,
     guessObjectDraftEditor,
   };
 }

@@ -6,6 +6,43 @@ import {
 } from '@cityborn/client/admin';
 import { type ChangeEventHandler, startTransition, useState } from 'react';
 
+function GuessObjectSearchGroup({
+  label,
+  searchResults,
+  onSelect,
+}: {
+  label: string;
+  searchResults: GuessObjectSearchResult[];
+  onSelect: (draft: GuessObjectSearchResult | undefined) => void;
+}) {
+  if (searchResults.length === 0) return null;
+
+  return (
+    <Ariakit.ComboboxGroup>
+      <Ariakit.ComboboxGroupLabel className="px-2 pt-2 pb-1 text-xs font-semibold uppercase text-gray-500">
+        {label}
+      </Ariakit.ComboboxGroupLabel>
+      {searchResults.map((draft) => (
+        <Ariakit.ComboboxItem
+          key={draft.id ?? draft.source?.external_id}
+          value={draft.name}
+          onClick={() => onSelect(draft)}
+          className="p-2 hover:bg-gray-300 hover:rounded-md hover:cursor-pointer"
+        >
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-gray-900">
+              {draft.name}
+            </span>
+            <span className="text-xs text-gray-500">
+              {draft.short_description}
+            </span>
+          </div>
+        </Ariakit.ComboboxItem>
+      ))}
+    </Ariakit.ComboboxGroup>
+  );
+}
+
 export function GuessObjectSearchInput({
   type = 'text',
   id,
@@ -30,8 +67,11 @@ export function GuessObjectSearchInput({
   popoverClassName?: string;
 }) {
   const [searchValue, setSearchValue] = useState('');
-  const { searchResults: matches, searchErrorMessage }: GuessObjectSearch =
+  const { searchSections, searchErrorMessage }: GuessObjectSearch =
     useGuessObjectSearch({ searchTerm: searchValue });
+  const hasSearchResults: boolean =
+    searchSections.persistedGuessObjects.length > 0 ||
+    searchSections.otherGuessObjects.length > 0;
 
   return (
     <Ariakit.ComboboxProvider
@@ -60,24 +100,19 @@ export function GuessObjectSearchInput({
           <div className="p-2 text-red-700 bg-white rounded-md shadow-md min-w-full">
             {searchErrorMessage}
           </div>
-        ) : matches.length ? (
-          matches.slice(0, 5).map((draft) => (
-            <Ariakit.ComboboxItem
-              key={draft.id ?? draft.source?.external_id}
-              value={draft.name}
-              onClick={() => onSelect(draft)}
-              className="p-2 hover:bg-gray-300 hover:rounded-md hover:cursor-pointer"
-            >
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-gray-900">
-                  {draft.name}
-                </span>
-                <span className="text-xs text-gray-500">
-                  {draft.short_description}
-                </span>
-              </div>
-            </Ariakit.ComboboxItem>
-          ))
+        ) : hasSearchResults ? (
+          <>
+            <GuessObjectSearchGroup
+              label="Déjà en base"
+              searchResults={searchSections.persistedGuessObjects}
+              onSelect={onSelect}
+            />
+            <GuessObjectSearchGroup
+              label="Autres résultats"
+              searchResults={searchSections.otherGuessObjects}
+              onSelect={onSelect}
+            />
+          </>
         ) : searchValue ? (
           <div className="p-2 text-gray-800 bg-white rounded-md shadow-md min-w-full">
             No results found

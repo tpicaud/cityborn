@@ -30,6 +30,12 @@ type GuessObjectDraftFields = Partial<
   >
 >;
 
+export type GuessObjectDraftEditorOptions = {
+  onPersistedGuessObjectSelected: (
+    guessObjectId: GuessObjectId,
+  ) => Promise<void>;
+};
+
 export type GuessObjectDraftEditor = {
   guessObjectDraft: GuessObjectDraft | undefined;
   isLoadingGuessObject: boolean;
@@ -54,7 +60,9 @@ const guessObjectLoadFailureMessage: string =
 const worldLocationLoadFailureMessage: string =
   'Erreur lors de la récupération de la localisation';
 
-export function useGuessObjectDraftEditor(): GuessObjectDraftEditor {
+export function useGuessObjectDraftEditor({
+  onPersistedGuessObjectSelected,
+}: GuessObjectDraftEditorOptions): GuessObjectDraftEditor {
   const { guessObjectApi, searchApi, worldLocationApi }: DomainApis =
     useDomainApis();
   const queryClient: QueryClient = useQueryClient();
@@ -121,9 +129,7 @@ export function useGuessObjectDraftEditor(): GuessObjectDraftEditor {
   ): Promise<void> => {
     if (!searchResult) return;
     if (searchResult.id) {
-      const existingGuessObject: FullGuessObject | null =
-        await fetchFullGuessObject(searchResult.id);
-      if (existingGuessObject) displayGuessObjectDraft(existingGuessObject);
+      await onPersistedGuessObjectSelected(searchResult.id);
       return;
     }
 
