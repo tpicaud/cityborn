@@ -21,7 +21,7 @@ import {
 } from '../../../domains/search/searchQueries';
 import {
   createGuessObjectSearchSections,
-  type GuessObjectSearchSections,
+  type GuessObjectSearchSection,
 } from './guessObjectSearchSections';
 
 type NameSearch<TSearchResult> = {
@@ -34,7 +34,7 @@ export type GuessObjectSearchOptions = {
 };
 
 export type GuessObjectSearch = {
-  searchSections: GuessObjectSearchSections;
+  searchSections: GuessObjectSearchSection[];
   searchErrorMessage: string | null;
 };
 

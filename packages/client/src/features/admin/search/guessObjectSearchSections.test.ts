@@ -6,8 +6,13 @@ import {
 } from '@cityborn/api';
 import {
   createGuessObjectSearchSections,
-  type GuessObjectSearchSections,
+  type GuessObjectSearchSection,
 } from './guessObjectSearchSections';
+
+type NamedSearchSection = {
+  label: string;
+  names: string[];
+};
 
 function buildSearchResults({
   persistedNames,
@@ -29,32 +34,31 @@ function buildSearchResults({
   return [...otherResults, ...persistedResults];
 }
 
-function toNames({
-  persistedGuessObjects,
-  otherGuessObjects,
-}: GuessObjectSearchSections): { persisted: string[]; others: string[] } {
-  return {
-    persisted: persistedGuessObjects.map(
-      ({ name }: GuessObjectSearchResult) => name,
-    ),
-    others: otherGuessObjects.map(({ name }: GuessObjectSearchResult) => name),
-  };
+function toNamedSearchSections(
+  searchSections: GuessObjectSearchSection[],
+): NamedSearchSection[] {
+  return searchSections.map(
+    ({ label, guessObjects }: GuessObjectSearchSection) => ({
+      label,
+      names: guessObjects.map(({ name }: GuessObjectSearchResult) => name),
+    }),
+  );
 }
 
 describe('createGuessObjectSearchSections', () => {
-  it('lists persisted guess objects apart from the other results', () => {
+  it('lists persisted guess objects under their own label before the other results', () => {
     const searchResults: GuessObjectSearchResult[] = buildSearchResults({
       persistedNames: ['50 Cent'],
       otherNames: ['50 Cent (album)', '50 Cents'],
     });
 
-    const searchSections: GuessObjectSearchSections =
+    const searchSections: GuessObjectSearchSection[] =
       createGuessObjectSearchSections(searchResults);
 
-    assert.deepEqual(toNames(searchSections), {
-      persisted: ['50 Cent'],
-      others: ['50 Cent (album)', '50 Cents'],
-    });
+    assert.deepEqual(toNamedSearchSections(searchSections), [
+      { label: 'Déjà en base', names: ['50 Cent'] },
+      { label: 'Autres résultats', names: ['50 Cent (album)', '50 Cents'] },
+    ]);
   });
 
   it('keeps five results at most, persisted ones first', () => {
@@ -63,27 +67,40 @@ describe('createGuessObjectSearchSections', () => {
       otherNames: ['E', 'F', 'G'],
     });
 
-    const searchSections: GuessObjectSearchSections =
+    const searchSections: GuessObjectSearchSection[] =
       createGuessObjectSearchSections(searchResults);
 
-    assert.deepEqual(toNames(searchSections), {
-      persisted: ['A', 'B', 'C', 'D'],
-      others: ['E'],
-    });
+    assert.deepEqual(toNamedSearchSections(searchSections), [
+      { label: 'Déjà en base', names: ['A', 'B', 'C', 'D'] },
+      { label: 'Autres résultats', names: ['E'] },
+    ]);
   });
 
-  it('fills the five results with persisted guess objects only', () => {
+  it('omits the other results section when persisted guess objects fill the five results', () => {
     const searchResults: GuessObjectSearchResult[] = buildSearchResults({
       persistedNames: ['A', 'B', 'C', 'D', 'E', 'F'],
       otherNames: ['G'],
     });
 
-    const searchSections: GuessObjectSearchSections =
+    const searchSections: GuessObjectSearchSection[] =
       createGuessObjectSearchSections(searchResults);
 
-    assert.deepEqual(toNames(searchSections), {
-      persisted: ['A', 'B', 'C', 'D', 'E'],
-      others: [],
+    assert.deepEqual(toNamedSearchSections(searchSections), [
+      { label: 'Déjà en base', names: ['A', 'B', 'C', 'D', 'E'] },
+    ]);
+  });
+
+  it('omits the persisted section when no guess object is in database', () => {
+    const searchResults: GuessObjectSearchResult[] = buildSearchResults({
+      persistedNames: [],
+      otherNames: ['50 Cent'],
     });
+
+    const searchSections: GuessObjectSearchSection[] =
+      createGuessObjectSearchSections(searchResults);
+
+    assert.deepEqual(toNamedSearchSections(searchSections), [
+      { label: 'Autres résultats', names: ['50 Cent'] },
+    ]);
   });
 });

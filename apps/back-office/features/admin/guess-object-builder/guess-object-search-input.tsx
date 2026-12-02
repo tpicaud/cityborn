@@ -15,8 +15,6 @@ function GuessObjectSearchGroup({
   searchResults: GuessObjectSearchResult[];
   onSelect: (draft: GuessObjectSearchResult | undefined) => void;
 }) {
-  if (searchResults.length === 0) return null;
-
   return (
     <Ariakit.ComboboxGroup>
       <Ariakit.ComboboxGroupLabel className="px-2 pt-2 pb-1 text-xs font-semibold uppercase text-gray-500">
@@ -69,9 +67,6 @@ export function GuessObjectSearchInput({
   const [searchValue, setSearchValue] = useState('');
   const { searchSections, searchErrorMessage }: GuessObjectSearch =
     useGuessObjectSearch({ searchTerm: searchValue });
-  const hasSearchResults: boolean =
-    searchSections.persistedGuessObjects.length > 0 ||
-    searchSections.otherGuessObjects.length > 0;
 
   return (
     <Ariakit.ComboboxProvider
@@ -100,19 +95,15 @@ export function GuessObjectSearchInput({
           <div className="p-2 text-red-700 bg-white rounded-md shadow-md min-w-full">
             {searchErrorMessage}
           </div>
-        ) : hasSearchResults ? (
-          <>
+        ) : searchSections.length > 0 ? (
+          searchSections.map(({ label, guessObjects }) => (
             <GuessObjectSearchGroup
-              label="Déjà en base"
-              searchResults={searchSections.persistedGuessObjects}
+              key={label}
+              label={label}
+              searchResults={guessObjects}
               onSelect={onSelect}
             />
-            <GuessObjectSearchGroup
-              label="Autres résultats"
-              searchResults={searchSections.otherGuessObjects}
-              onSelect={onSelect}
-            />
-          </>
+          ))
         ) : searchValue ? (
           <div className="p-2 text-gray-800 bg-white rounded-md shadow-md min-w-full">
             No results found
