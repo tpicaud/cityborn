@@ -85,54 +85,32 @@ describe('PrismaGuessObjectRepository', () => {
     });
   });
 
-  describe('findByNameAndWorldLocation', () => {
-    it('matches both the name and the world location', async () => {
+  describe('findByName', () => {
+    it('matches a name differing only by case', async () => {
       const location: WorldLocation = buildWorldLocation();
-      const otherLocation: WorldLocation = buildWorldLocation({
-        id: 'location-2',
-        source: { provider: 'nominatim', external_id: '7445' },
-      });
-      const guessObject: GuessObject = buildGuessObject();
-      await prisma.worldLocation.createMany({
-        data: [
-          {
-            id: location.id,
-            osm_type: location.osm_type,
-            external_id: location.source.external_id,
-            name: location.name,
-            display_name: location.display_name,
-            centroid: location.centroid,
-            source: location.source,
-          },
-          {
-            id: otherLocation.id,
-            osm_type: otherLocation.osm_type,
-            external_id: otherLocation.source.external_id,
-            name: otherLocation.name,
-            display_name: otherLocation.display_name,
-            centroid: otherLocation.centroid,
-            source: otherLocation.source,
-          },
-        ],
+      await prisma.worldLocation.create({
+        data: {
+          id: location.id,
+          osm_type: location.osm_type,
+          external_id: location.source.external_id,
+          name: location.name,
+          display_name: location.display_name,
+          centroid: location.centroid,
+          source: location.source,
+        },
       });
       const id: GuessObjectId = await guessObjectRepository.create({
-        name: guessObject.name,
+        name: '50 Cent',
         world_location_id: location.id,
       });
 
-      const matching: Pick<GuessObject, 'id'> | null =
-        await guessObjectRepository.findByNameAndWorldLocation(
-          guessObject.name,
-          location.id,
-        );
-      const elsewhere: Pick<GuessObject, 'id'> | null =
-        await guessObjectRepository.findByNameAndWorldLocation(
-          guessObject.name,
-          otherLocation.id,
-        );
+      const matching: GuessObjectId | null =
+        await guessObjectRepository.findByName('50 cENT');
+      const different: GuessObjectId | null =
+        await guessObjectRepository.findByName('50 Cents');
 
-      expect(matching).toEqual({ id });
-      expect(elsewhere).toBeNull();
+      expect(matching).toBe(id);
+      expect(different).toBeNull();
     });
   });
 

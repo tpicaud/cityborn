@@ -41,6 +41,7 @@ export const FullGuessObjectsSchema = z.array(FullGuessObjectSchema);
 export const CreateGuessObjectSchema = BaseGuessObjectSchema.omit({
   id: true,
 }).extend({
+  name: z.string().trim(),
   world_location_id: WorldLocationIdSchema,
 });
 
@@ -65,6 +66,7 @@ export const PatchGuessObjectSchema = BaseGuessObjectSchema.omit({
 })
   .partial()
   .extend({
+    name: z.string().trim().optional(),
     world_location_id: WorldLocationIdSchema.optional(),
   });
 
