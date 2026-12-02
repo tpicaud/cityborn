@@ -20,7 +20,6 @@ import { PackImagePreview } from '../pack-image-preview';
 import { ThemeBadge } from '../theme-badge';
 import { DeletePackPopup } from './delete-pack-popup';
 import { GuessObjectsList } from './guess-objects-list';
-import { ImportCSVPopup } from './import-csv-popup';
 import { PublishPackPopup } from './publish-pack-popup';
 
 type PackBuilderProps = {
@@ -40,7 +39,6 @@ export function PackBuilder({ editedPack, themes }: PackBuilderProps) {
     deletePack,
     removeGuessObject,
     saveGuessObjectDraft,
-    addImportedGuessObject,
     guessObjectDraftEditor,
   }: PackEditor = usePackEditor({
     editedPack,
@@ -184,7 +182,6 @@ export function PackBuilder({ editedPack, themes }: PackBuilderProps) {
               >
                 +
               </Button>
-              <ImportCSVPopup onGuessObjectImported={addImportedGuessObject} />
             </div>
 
             <div className="relative flex-1 min-h-0 rounded-xl border border-gray-300 overflow-hidden">

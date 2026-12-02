@@ -70,7 +70,6 @@ export type PackEditor = {
   deletePack: () => Promise<void>;
   removeGuessObject: (guessObject: GuessObject) => Promise<void>;
   saveGuessObjectDraft: () => Promise<void>;
-  addImportedGuessObject: (guessObjectId: GuessObjectId) => Promise<void>;
   guessObjectDraftEditor: GuessObjectDraftEditor;
 };
 
@@ -297,7 +296,6 @@ export function usePackEditor({
     },
     removeGuessObject,
     saveGuessObjectDraft,
-    addImportedGuessObject: addPersistedGuessObject,
     guessObjectDraftEditor,
   };
 }

@@ -27,9 +27,3 @@ export {
   useThemesManagement,
 } from './themes-editor/useThemesManagement';
 export type { GuessObjectDraftEditor } from './useGuessObjectDraftEditor';
-export {
-  type GuessObjectImport,
-  type GuessObjectImportOptions,
-  type ImportedGuessObject,
-  useGuessObjectImport,
-} from './useGuessObjectImport';
