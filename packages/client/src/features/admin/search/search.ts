@@ -14,11 +14,15 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { type DomainApis, useDomainApis } from '../../domains/apiProvider';
+import { type DomainApis, useDomainApis } from '../../../domains/apiProvider';
 import {
   guessObjectSearchQueryOptions,
   worldLocationSearchQueryOptions,
-} from '../../domains/search/searchQueries';
+} from '../../../domains/search/searchQueries';
+import {
+  createGuessObjectSearchSections,
+  type GuessObjectSearchSection,
+} from './guessObjectSearchSections';
 
 type NameSearch<TSearchResult> = {
   searchResults: TSearchResult[];
@@ -29,7 +33,10 @@ export type GuessObjectSearchOptions = {
   searchTerm: string;
 };
 
-export type GuessObjectSearch = NameSearch<GuessObjectSearchResult>;
+export type GuessObjectSearch = {
+  searchSections: GuessObjectSearchSection[];
+  searchErrorMessage: string | null;
+};
 
 export type WorldLocationSearchOptions = {
   searchTerm: string;
@@ -97,7 +104,10 @@ export function useGuessObjectSearch({
   searchTerm,
 }: GuessObjectSearchOptions): GuessObjectSearch {
   const { searchApi }: DomainApis = useDomainApis();
-  return useDebouncedSearch({
+  const {
+    searchResults,
+    searchErrorMessage,
+  }: NameSearch<GuessObjectSearchResult> = useDebouncedSearch({
     searchTerm,
     toSearchQueryOptions: (debouncedSearchTerm: string) =>
       guessObjectSearchQueryOptions({
@@ -105,6 +115,10 @@ export function useGuessObjectSearch({
         searchTerm: debouncedSearchTerm,
       }),
   });
+  return {
+    searchSections: createGuessObjectSearchSections(searchResults),
+    searchErrorMessage,
+  };
 }
 
 export function useWorldLocationSearch({

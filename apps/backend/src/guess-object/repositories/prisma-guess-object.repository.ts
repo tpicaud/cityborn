@@ -52,16 +52,13 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
     return rows.map((obj) => GuessObjectMapper.toFullGuessObject(obj));
   }
 
-  async findByNameAndWorldLocation(
-    name: string,
-    worldLocationId: WorldLocationId,
-  ): Promise<Pick<GuessObject, 'id'> | null> {
-    const existingGuessObject = await this.txHost.tx.guessObject.findFirst({
-      where: { name, world_location_id: worldLocationId },
-    });
-    return existingGuessObject
-      ? { id: GuessObjectIdSchema.parse(existingGuessObject.id) }
-      : null;
+  async findByName(name: string): Promise<GuessObjectId | null> {
+    const guessObject: { id: string } | null =
+      await this.txHost.tx.guessObject.findFirst({
+        where: { name: { equals: name, mode: 'insensitive' } },
+        select: { id: true },
+      });
+    return guessObject ? GuessObjectIdSchema.parse(guessObject.id) : null;
   }
 
   async create(createGuessObject: CreateGuessObject): Promise<GuessObjectId> {

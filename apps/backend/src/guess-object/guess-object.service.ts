@@ -67,13 +67,10 @@ export class GuessObjectService {
       });
     }
 
-    const existingGuessObject =
-      await this.guessObjectRepository.findByNameAndWorldLocation(
-        createGuessObject.name,
-        createGuessObject.world_location_id,
-      );
-    if (existingGuessObject) {
-      return existingGuessObject.id;
+    const existingGuessObjectId: GuessObjectId | null =
+      await this.guessObjectRepository.findByName(createGuessObject.name);
+    if (existingGuessObjectId) {
+      return existingGuessObjectId;
     }
 
     return this.guessObjectRepository.create(createGuessObject);

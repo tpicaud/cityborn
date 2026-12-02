@@ -133,7 +133,7 @@ describe('GuessObjectService.create', () => {
     });
   });
 
-  it('returns an existing object identifier', async () => {
+  it('returns the identifier of the object with the same name', async () => {
     const {
       guessObjectService,
       guessObjectRepository,
@@ -147,10 +147,14 @@ describe('GuessObjectService.create', () => {
     worldLocationService.get.mockResolvedValue({
       id: worldLocationId('location-1'),
     });
-    guessObjectRepository.findByNameAndWorldLocation.mockResolvedValue({ id });
+    guessObjectRepository.findByName.mockResolvedValue(id);
 
     await expect(guessObjectService.create(createData)).resolves.toBe(id);
+    expect(guessObjectRepository.findByName).toHaveBeenCalledWith(
+      'Eiffel Tower',
+    );
     expect(guessObjectRepository.create).not.toHaveBeenCalled();
+    expect(guessObjectRepository.update).not.toHaveBeenCalled();
   });
 
   it('creates a missing object with its source', async () => {
@@ -167,7 +171,7 @@ describe('GuessObjectService.create', () => {
     worldLocationService.get.mockResolvedValue({
       id: payload.world_location_id,
     });
-    guessObjectRepository.findByNameAndWorldLocation.mockResolvedValue(null);
+    guessObjectRepository.findByName.mockResolvedValue(null);
     guessObjectRepository.create.mockResolvedValue(guessObjectId('guess-1'));
 
     await guessObjectService.create(payload);
