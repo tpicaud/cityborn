@@ -14,11 +14,11 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { type DomainApis, useDomainApis } from '../../domains/apiProvider';
+import { type DomainApis, useDomainApis } from '../../../domains/apiProvider';
 import {
   guessObjectSearchQueryOptions,
   worldLocationSearchQueryOptions,
-} from '../../domains/search/searchQueries';
+} from '../../../domains/search/searchQueries';
 import {
   createGuessObjectSearchSections,
   type GuessObjectSearchSections,

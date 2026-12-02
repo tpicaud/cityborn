@@ -20,7 +20,7 @@ export {
   useWorldLocationSearch,
   type WorldLocationSearch,
   type WorldLocationSearchOptions,
-} from './search';
+} from './search/search';
 export { findThemeName } from './themeName';
 export {
   type ThemesManagement,
