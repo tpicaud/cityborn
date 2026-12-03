@@ -66,8 +66,23 @@
     },
     "cityborn-frontend#build": {
       "dependsOn": ["^build"],
-      "outputs": ["out/**", ".next/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".env.production.local"
+      ],
+      "outputs": [
+        "out/**",
+        ".next/**",
+        "public/.well-known/apple-app-site-association",
+        "public/.well-known/assetlinks.json"
+      ],
       "env": [
+        "CITYBORN_APP_LINKS_TARGET",
+        "CITYBORN_APPLE_APP_ID_PREFIX",
+        "CITYBORN_ANDROID_CERTIFICATE_SHA256",
         "NEXT_PUBLIC_GOOGLE_MAP_API_KEY",
         "NEXT_PUBLIC_GOOGLE_CLIENT_ID",
         "NEXT_PUBLIC_WEB_APP_URL",

@@ -77,6 +77,8 @@ jobs:
         run: vercel pull --yes --environment=${{ env.VERCEL_ENV }} --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Build Project
+        env:
+          CITYBORN_APP_LINKS_TARGET: ${{ inputs.environment }}
         run: vercel build ${{ env.VERCEL_PROD_FLAG }} --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy to Vercel

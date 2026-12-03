@@ -20,6 +20,8 @@ import { contractClient } from '@/lib/api/contractClient';
 import { appFocus } from '@/lib/appFocus';
 import { createSocketConnection } from '@/lib/socket';
 
+export const unstable_settings: { anchor: string } = { anchor: '(tabs)' };
+
 installFrenchZodErrorMap();
 
 export default function RootLayout() {
@@ -69,7 +71,10 @@ function RootLayoutContent() {
               />
               <Stack.Screen name="auth/sign-in" />
               <Stack.Screen name="auth/sign-up" />
-              <Stack.Screen name="session/[mode]/[sessionID]" />
+              <Stack.Screen
+                name="session/[mode]/[sessionID]"
+                dangerouslySingular={() => 'session'}
+              />
             </Stack>
           </View>
         </SafeAreaProvider>

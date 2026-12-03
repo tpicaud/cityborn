@@ -4,6 +4,11 @@ const { mobileBuildConfig } = require('./config/build');
 const IS_DEVELOPMENT = mobileBuildConfig.appVariant === 'development';
 const IS_PREVIEW = mobileBuildConfig.appVariant === 'preview';
 const IS_STAGING = mobileBuildConfig.appVariant === 'staging';
+const invitationHost = IS_STAGING
+  ? 'staging.cityborn.app'
+  : mobileBuildConfig.appVariant === 'production'
+    ? 'cityborn.app'
+    : undefined;
 
 const getUniqueIdentifier = () => {
   if (IS_DEVELOPMENT) return 'com.app.cityborn.dev';
@@ -32,6 +37,22 @@ export default {
 
     android: {
       package: getUniqueIdentifier(),
+      intentFilters: invitationHost
+        ? [
+            {
+              action: 'VIEW',
+              autoVerify: true,
+              category: ['BROWSABLE', 'DEFAULT'],
+              data: [
+                {
+                  scheme: 'https',
+                  host: invitationHost,
+                  pathPrefix: '/session/multi/',
+                },
+              ],
+            },
+          ]
+        : [],
       adaptiveIcon: {
         foregroundImage:
           './assets/stores/icons/android_adaptive_icon_foreground.png',
@@ -48,6 +69,7 @@ export default {
 
     ios: {
       bundleIdentifier: getUniqueIdentifier(),
+      associatedDomains: invitationHost ? [`applinks:${invitationHost}`] : [],
       supportsTablet: true,
       userInterfaceStyle: 'light',
       usesAppleSignIn: true,

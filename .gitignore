@@ -13,3 +13,6 @@ dist
 /.claude/worktrees/
 
 coverage
+
+/apps/frontend/public/.well-known/apple-app-site-association
+/apps/frontend/public/.well-known/assetlinks.json

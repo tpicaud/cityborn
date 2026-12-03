@@ -25,6 +25,7 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -130,7 +131,23 @@ export function useSessionController({
   const { sessionApi }: DomainApis = useDomainApis();
   const { user }: CurrentUser = useCurrentUser();
   const queryClient: QueryClient = useQueryClient();
-  const { reportError }: ErrorReporter = useErrorReporter();
+  const { reportError: reportProviderError }: ErrorReporter =
+    useErrorReporter();
+  const isMounted: RefObject<boolean> = useRef<boolean>(false);
+
+  useLayoutEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  const reportError: ErrorReporter['reportError'] = useCallback(
+    (...args) => {
+      if (isMounted.current) reportProviderError(...args);
+    },
+    [reportProviderError],
+  );
   const [snapshot, setSnapshot] = useState<SessionSnapshot>();
   const session: Session | undefined = snapshot?.session;
   const [isQuickPlayLaunchPending, setIsQuickPlayLaunchPending] =
@@ -159,6 +176,7 @@ export function useSessionController({
   const joinInProgress: RefObject<boolean> = useRef<boolean>(false);
 
   const leaveKickedSession: () => void = useCallback(() => {
+    if (!isMounted.current) return;
     joinedPlayer.current = null;
     reportError(new UserFacingError(kickedFromLobbyMessage));
     navigation.returnTo('/');
@@ -166,6 +184,7 @@ export function useSessionController({
 
   const restoreSession = useCallback(
     async (restoredChannel: SessionChannel) => {
+      if (!isMounted.current) return;
       const player: JoinedSessionPlayer | null = joinedPlayer.current;
       if (!player) return;
       try {
@@ -180,6 +199,7 @@ export function useSessionController({
           leaveKickedSession,
         });
       } catch (error: unknown) {
+        if (!isMounted.current) return;
         if (!isSessionEntryRejected(error)) throw error;
         reportError(error);
         navigation.returnTo('/');
@@ -203,10 +223,10 @@ export function useSessionController({
         const fetchedSession: Session = await queryClient.query(
           sessionQueryOptions({ sessionApi, sessionId: sessionID }),
         );
-        if (!isActive) return;
+        if (!isActive || !isMounted.current) return;
         setSnapshot({ session: fetchedSession, receivedAt: performance.now() });
       } catch (error: unknown) {
-        if (!isActive) return;
+        if (!isActive || !isMounted.current) return;
         reportError(
           error,
           'Impossible de charger la partie. Vérifiez votre connexion et réessayez.',
@@ -231,6 +251,7 @@ export function useSessionController({
   useEffect(
     () =>
       sessionChannel?.on(sessionWsServerEvent.update, (incoming: Session) => {
+        if (!isMounted.current) return;
         setSnapshot({ session: incoming, receivedAt: performance.now() });
       }),
     [sessionChannel],
@@ -252,7 +273,8 @@ export function useSessionController({
 
   const join = useCallback(
     async (playerID: PlayerId) => {
-      if (joinInProgress.current || joinedPlayer.current) return;
+      if (!isMounted.current || joinInProgress.current || joinedPlayer.current)
+        return;
       if (!session || !playerID)
         throw new Error(
           'Joining session failed: session or player not initialized',
@@ -267,10 +289,11 @@ export function useSessionController({
           playerID,
           userId: user?.id,
         });
+        if (!isMounted.current) return;
         joinedPlayer.current = admittedPlayer;
         setAdmission({ status: 'admitted', playerID: admittedPlayer.playerID });
       } catch (error: unknown) {
-        setAdmission({ status: 'rejected', error });
+        if (isMounted.current) setAdmission({ status: 'rejected', error });
       } finally {
         joinInProgress.current = false;
       }
@@ -296,15 +319,18 @@ export function useSessionController({
       playerID: automaticPlayerID,
       join,
       startGame: async () => {
-        if (!joinedPlayer.current) return;
+        if (!isMounted.current || !joinedPlayer.current) return;
         await startGame();
       },
     })
       .catch((error: unknown) => {
+        if (!isMounted.current) return;
         reportError(error);
         if (session.mode === SessionMode.SOLO) navigation.returnTo('/');
       })
-      .finally(() => setIsQuickPlayLaunchPending(false));
+      .finally(() => {
+        if (isMounted.current) setIsQuickPlayLaunchPending(false);
+      });
   }, [
     connectionStatus,
     session,
@@ -390,6 +416,7 @@ export function useSessionController({
 
   const leaveGame: () => Promise<void> = async () => {
     await emit(sessionWsEvent.leaveGame);
+    if (!isMounted.current) return;
     joinedPlayer.current = null;
     navigation.returnTo('/');
   };
