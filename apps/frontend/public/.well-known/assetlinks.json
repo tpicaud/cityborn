@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.app.cityborn",
+      "sha256_cert_fingerprints": [
+        "5A:15:A5:7F:86:10:A9:59:72:70:67:AE:D3:73:58:7F:68:D2:DF:90:E5:F7:CF:D8:10:85:61:65:E3:79:9B:4D"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.app.cityborn.staging",
+      "sha256_cert_fingerprints": [
+        "7F:3F:D3:B7:2A:36:E9:F2:64:48:42:88:EE:71:68:24:03:CB:A0:31:96:51:E5:66:5F:EF:EB:5E:8A:54:8C:17"
+      ]
+    }
+  }
+]

@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm build",
   "rewrites": [
     {
       "source": "/session/solo/:sessionId",
@@ -28,10 +27,6 @@
     {
       "source": "/.well-known/assetlinks.json",
       "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json"
-        },
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"

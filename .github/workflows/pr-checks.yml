@@ -12,9 +12,6 @@ jobs:
     env:
       TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
       TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
-      CITYBORN_APP_LINKS_TARGET: staging
-      CITYBORN_APPLE_APP_ID_PREFIX: TESTPREFIX
-      CITYBORN_ANDROID_CERTIFICATE_SHA256: 'AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA'
       NEXT_PUBLIC_GOOGLE_MAP_API_KEY: dummy-key
       NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: dummy-key
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: dummy-client-id
