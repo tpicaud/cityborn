@@ -20,7 +20,11 @@ import {
   guessObjectArea,
   guessObjectCenter,
 } from '@cityborn/core';
-import { AngledTag, brandColors } from '@cityborn/design-system';
+import {
+  AngledTag,
+  brandColors,
+  useDesktopScale,
+} from '@cityborn/design-system';
 import answerMarker from '@cityborn/design-system/assets/map/answer.png';
 import guessPin from '@cityborn/design-system/assets/map/guess-pin.png';
 import {
@@ -44,12 +48,21 @@ const guessPinTipTop: string = '-80.6%';
 const answerMarkerCenterTop: string = '-42.9%';
 const otherPlayersOpacity: number = 0.6;
 
-const zoomPadding: google.maps.Padding = {
+const zoomPadding: Required<google.maps.Padding> = {
   top: 120,
   right: 60,
   bottom: 240,
   left: 60,
 };
+
+function scaledZoomPadding(scale: number): google.maps.Padding {
+  return {
+    top: zoomPadding.top * scale,
+    right: zoomPadding.right * scale,
+    bottom: zoomPadding.bottom * scale,
+    left: zoomPadding.left * scale,
+  };
+}
 
 export type RoundMapProps = {
   googleMapsApiKey: string;
@@ -223,6 +236,7 @@ function LocalRoute({ guess, answer }: { guess: Guess; answer: Coord }) {
 
 function ZoomToBounds({ answer, guess }: { answer: Coord; guess?: Coord }) {
   const map: google.maps.Map | null = useMap();
+  const desktopScale: number = useDesktopScale();
   const { lat: answerLat, lng: answerLng }: Coord = answer;
   const guessLat: number | undefined = guess?.lat;
   const guessLng: number | undefined = guess?.lng;
@@ -236,10 +250,10 @@ function ZoomToBounds({ answer, guess }: { answer: Coord; guess?: Coord }) {
     }
 
     const timeoutId: ReturnType<typeof setTimeout> = setTimeout(() => {
-      map.fitBounds(bounds, zoomPadding);
+      map.fitBounds(bounds, scaledZoomPadding(desktopScale));
     }, 100);
     return () => clearTimeout(timeoutId);
-  }, [answerLat, answerLng, guessLat, guessLng, map]);
+  }, [answerLat, answerLng, guessLat, guessLng, map, desktopScale]);
 
   return null;
 }

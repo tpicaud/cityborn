@@ -3,7 +3,11 @@
 import { installFrenchZodErrorMap } from '@cityborn/api';
 import { ApiProvider, ErrorReporterProvider } from '@cityborn/client';
 import { WsProvider } from '@cityborn/client/ws';
-import { AssetImageProvider, tamaguiConfig } from '@cityborn/design-system';
+import {
+  AssetImageProvider,
+  desktopScaleStyle,
+  tamaguiConfig,
+} from '@cityborn/design-system';
 import type { ReactNode } from 'react';
 import { TamaguiProvider } from 'tamagui';
 import { AssetImage } from '@/components/AssetImage';
@@ -22,6 +26,9 @@ type AppProvidersProps = {
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <AssetImageProvider image={AssetImage}>
+      <style href="desktop-scale" precedence="default">
+        {desktopScaleStyle}
+      </style>
       <TamaguiProvider config={tamaguiConfig} defaultTheme="dark">
         <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
           <ApiProvider contractClient={contractClient} authApi={authApi}>
