@@ -7,6 +7,7 @@ const validEnvironment: NodeJS.ProcessEnv = {
   APP_ID: 'cityborn-app',
   DATABASE_URL: 'postgresql://localhost:5432/cityborn',
   REDIS_URL: 'redis://localhost:6379/0',
+  UPSTASH_BLOB_TOKEN: 'blob-token',
   BREVO_API_KEY: 'brevo-key',
   BREVO_SENDER_EMAIL: 'noreply@cityborn.test',
 };
@@ -24,6 +25,7 @@ describe('parseBackendConfig', () => {
       backOfficeOrigin: 'http://localhost:3001',
       frontendUrl: 'http://localhost:3000',
     });
+    expect(config.blob).toEqual({ token: 'blob-token' });
     expect(config.mail.senderName).toBe('Cityborn');
     expect(config.logger.level).toBe('info');
   });

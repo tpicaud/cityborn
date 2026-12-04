@@ -38,7 +38,8 @@
         "BACK_OFFICE_ORIGIN",
         "APP_ID",
         "GOOGLE_CLIENT_ID",
-        "REDIS_URL"
+        "REDIS_URL",
+        "UPSTASH_BLOB_TOKEN"
       ]
     },
     "cityborn-backend#start": {
@@ -62,7 +63,8 @@
         "BACK_OFFICE_ORIGIN",
         "APP_ID",
         "GOOGLE_CLIENT_ID",
-        "REDIS_URL"
+        "REDIS_URL",
+        "UPSTASH_BLOB_TOKEN"
       ]
     },
     "cityborn-frontend#build": {
