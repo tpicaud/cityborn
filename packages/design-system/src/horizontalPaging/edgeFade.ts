@@ -66,18 +66,21 @@ export function edgeFade({
   arrowsOnEdges,
   md,
   hoverable,
+  desktopScale,
 }: {
   canScrollBack: boolean;
   canScrollForward: boolean;
   arrowsOnEdges: boolean;
   md: boolean;
   hoverable: boolean;
+  desktopScale: number;
 }): EdgeFade {
   const profile: EdgeFadeProfile =
     arrowsOnEdges && hoverable ? arrowEdgeFade : openEdgeFade;
   const lengths: EdgeFadeLengths = md ? profile.tablet : profile.phone;
-  const transparentUntil: number = spaceLength(lengths.transparentUntil);
-  const opaqueFrom: number = spaceLength(lengths.opaqueFrom);
+  const transparentUntil: number =
+    spaceLength(lengths.transparentUntil) * desktopScale;
+  const opaqueFrom: number = spaceLength(lengths.opaqueFrom) * desktopScale;
   const fades: boolean = canScrollBack || canScrollForward;
   const webMask: string = fades
     ? edgeFadeGradient({
