@@ -11,6 +11,5 @@ export type StoredSession = {
 export interface SessionRepository {
   find(id: SessionId): Promise<StoredSession | null>;
   save(storedSession: StoredSession): Promise<void>;
-  delete(id: SessionId): Promise<void>;
   listActiveIds(): Promise<SessionId[]>;
 }

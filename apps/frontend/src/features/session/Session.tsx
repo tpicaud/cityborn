@@ -75,7 +75,7 @@ export default function Session({ sessionID, launchedPackId }: SessionProps) {
       )}
 
       <PlayerDepartureNotice
-        messages={sessionController.playerDepartureMessages}
+        departedPlayerIDs={sessionController.departedPlayerIDs}
       />
 
       {sessionController.connectionStatus === 'reconnecting' && (

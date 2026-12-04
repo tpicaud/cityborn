@@ -227,8 +227,8 @@ export class SessionService {
   }: {
     playerID: PlayerId;
     sessionID: SessionId;
-  }): Promise<Session | null> {
-    return await this.withSessionLock(sessionID, async (storedSession) => {
+  }): Promise<Session> {
+    return await this.updateSession(sessionID, async (storedSession) => {
       const { session }: StoredSession = storedSession;
       this.assertInLobby(session);
       this.assertPlayerInSession({ session, playerID });
@@ -238,13 +238,6 @@ export class SessionService {
       );
       this.reassignHostAfterRemoval(session, playerID);
       delete storedSession.reconnectTokenHashes[playerID];
-
-      if (session.players.length === 0) {
-        await this.sessionRepository.delete(sessionID);
-        return null;
-      }
-
-      await this.saveSession(storedSession);
       return session;
     });
   }
@@ -628,21 +621,16 @@ export class SessionService {
     sessionID: SessionId,
     update: (storedSession: StoredSession) => Promise<Result>,
   ): Promise<Result> {
-    return await this.withSessionLock(sessionID, async (storedSession) => {
-      const result: Result = await update(storedSession);
-      await this.saveSession(storedSession);
-      return result;
-    });
-  }
-
-  private async withSessionLock<Result>(
-    sessionID: SessionId,
-    operation: (storedSession: StoredSession) => Promise<Result>,
-  ): Promise<Result> {
     return await this.lockService.withLock(
       this.getLockResource(sessionID),
       this.LOCK_TTL,
-      async () => operation(await this.requireStoredSession(sessionID)),
+      async () => {
+        const storedSession: StoredSession =
+          await this.requireStoredSession(sessionID);
+        const result: Result = await update(storedSession);
+        await this.saveSession(storedSession);
+        return result;
+      },
     );
   }
 

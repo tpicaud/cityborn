@@ -83,21 +83,28 @@ describe('announcesHostHandover', () => {
     assert.equal(announced, true);
   });
 
-  it('announces nothing to another player or to a host alone', () => {
-    const announcements: boolean[] = [
-      announcesHostHandover({
-        session: buildSession({ hostID: 'host' }),
-        localPlayerID: bob,
-      }),
-      announcesHostHandover({
-        session: buildSession({
-          hostID: 'host',
-          players: [buildPlayer({ username: 'host' })],
-        }),
-        localPlayerID: host,
-      }),
-    ];
+  it('announces nothing to a player who is not the host', () => {
+    const session: Session = buildSession({ hostID: 'host' });
 
-    assert.deepEqual(announcements, [false, false]);
+    const announced: boolean = announcesHostHandover({
+      session,
+      localPlayerID: bob,
+    });
+
+    assert.equal(announced, false);
+  });
+
+  it('announces nothing to a host alone in the lobby', () => {
+    const session: Session = buildSession({
+      hostID: 'host',
+      players: [buildPlayer({ username: 'host' })],
+    });
+
+    const announced: boolean = announcesHostHandover({
+      session,
+      localPlayerID: host,
+    });
+
+    assert.equal(announced, false);
   });
 });
