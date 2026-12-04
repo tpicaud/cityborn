@@ -33,6 +33,7 @@ const backendEnvironmentSchema = z
     APP_ID: z.string().trim().min(1),
     DATABASE_URL: z.string().url(),
     REDIS_URL: z.string().url(),
+    UPSTASH_BLOB_TOKEN: z.string().trim().min(1),
     BREVO_API_KEY: z.string().trim().min(1),
     BREVO_SENDER_EMAIL: z.string().email(),
     BREVO_SENDER_NAME: z.string().trim().min(1).default('Cityborn'),
@@ -76,6 +77,9 @@ export interface BackendConfig {
   };
   redis: {
     url: string;
+  };
+  blob: {
+    token: string;
   };
   mail: {
     apiKey: string;
@@ -124,6 +128,9 @@ export function parseBackendConfig(
     },
     redis: {
       url: parsedEnvironment.REDIS_URL,
+    },
+    blob: {
+      token: parsedEnvironment.UPSTASH_BLOB_TOKEN,
     },
     mail: {
       apiKey: parsedEnvironment.BREVO_API_KEY,

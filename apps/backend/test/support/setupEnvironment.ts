@@ -20,6 +20,7 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = testDatabaseUrl;
 process.env.DIRECT_URL = testDatabaseUrl;
 process.env.REDIS_URL = testRedisUrl;
+process.env.UPSTASH_BLOB_TOKEN = 'test-blob-token';
 process.env.CORS_ORIGIN = 'http://localhost:3000';
 process.env.BACK_OFFICE_ORIGIN = 'http://localhost:3001';
 process.env.FRONTEND_URL = 'http://localhost:3000';
