@@ -37,23 +37,25 @@ Par gravité décroissante :
 2. Un finding resté ouvert au verdict, ou ouvert sur plusieurs tours.
 3. Un finding corrigé en review : le dev l'a raté.
 4. Un finding rejeté par le correcteur : le reviewer a fait du bruit.
-5. Un sous-agent `blocked`, ou une décision du dev défaite en review ou en recette.
-6. Une recherche longue, un appel d'outil coûteux ou une information hors de portée dans un transcript.
+5. Un check ou une règle qui a bloqué ou détourné un changement correct : le garde-fou a fait du bruit.
+6. Un sous-agent `blocked`, ou une décision du dev défaite en review ou en recette.
+7. Une recherche longue, un appel d'outil coûteux ou une information hors de portée dans un transcript.
 
 ## Propositions
 
 - Chaque proposition cite son **moment** : l'étape (dev, review ou correcteur du tour n, recette) et l'ID de finding, le sha ou l'extrait de transcript qui la justifie. Une proposition sans moment est écartée.
-- Chaque proposition prend sa destination dans le tableau, en testant d'abord si la règle en cause est **mécanique** : motif syntaxique, API interdite, forme d'import, emplacement de fichier.
-- Avant de proposer un check, lire ce que lancent `pnpm verify` et la CI : un check existant mais débranché ou contourné fait la proposition.
+- Chaque proposition prend sa destination dans le tableau, en testant d'abord si la règle en cause est **mécanique** (motif syntaxique, API interdite, forme d'import, emplacement de fichier) : un check peut échouer, une phrase jamais.
+- Avant de proposer un check, lire ce que lancent `pnpm verify` et la CI : un check existant mais débranché, contourné ou inopérant fait la proposition, plutôt qu'un nouveau.
 - Avant de proposer une règle, lire sa destination : une règle existante qui couvre le cas se clarifie ou devient un check.
 - `AGENTS.md`, chargé dans chaque session, reçoit seulement des retraits et des pointeurs.
 
 | Constat | Destination |
 |---|---|
-| Règle **mécanique** enfreinte, même déjà écrite en prose | un check lancé par `pnpm verify` (règle biome ou grit, test, script), et la phrase en prose retirée |
+| Règle **mécanique** enfreinte, même déjà écrite en prose | un check lancé par `pnpm verify`, sur le support le moins cher parmi règle biome ou grit, test et script, et la phrase en prose retirée |
+| Check ou règle qui bloque ou détourne un changement correct | son assouplissement ou son retrait |
 | Défaut de **jugement** transverse raté en review | la checklist de `review-pr` |
 | Règle de **jugement** d'un périmètre manquante, floue ou contredite | le skill `conventions-*` de ce périmètre |
 | Issue ambiguë, incomplète ou trop large | `manage-issue` |
 | Consigne, transmission ou boucle qui égare un sous-agent | `deliver-issue` |
-| Recherche longue d'un fichier ou d'une règle | un pointeur dans le document que l'agent lisait déjà |
+| Recherche longue d'un fichier ou d'une règle, changement couplé oublié dans un autre fichier | un pointeur dans le document que l'agent lisait déjà |
 | Appel d'outil coûteux, information hors de portée | un script du repo ou un accès en lecture |
