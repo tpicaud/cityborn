@@ -39,6 +39,7 @@ export const sessionWsChannel = {
     reconnect: { payload: SessionReconnectionSchema },
     updateHost: { payload: z.object({ newHostID: PlayerIdSchema }) },
     kickPlayer: { payload: z.object({ kickedPlayerID: PlayerIdSchema }) },
+    leaveLobby: {},
     updateGameConfig: { payload: z.object({ gameConfig: GameConfigSchema }) },
     startGame: {},
     /**
@@ -65,6 +66,7 @@ export const sessionWsEvent = {
   reconnect: wsEventName(sessionWsChannel, 'reconnect'),
   updateHost: wsEventName(sessionWsChannel, 'updateHost'),
   kickPlayer: wsEventName(sessionWsChannel, 'kickPlayer'),
+  leaveLobby: wsEventName(sessionWsChannel, 'leaveLobby'),
   updateGameConfig: wsEventName(sessionWsChannel, 'updateGameConfig'),
   startGame: wsEventName(sessionWsChannel, 'startGame'),
   guess: wsEventName(sessionWsChannel, 'guess'),

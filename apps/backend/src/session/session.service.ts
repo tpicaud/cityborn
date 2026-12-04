@@ -139,11 +139,7 @@ export class SessionService {
           message: `Solo session already has its player`,
         });
 
-      if (session.currentGame)
-        throw new ForbiddenException({
-          code: ErrorCode.SESSION_ALREADY_IN_GAME,
-          message: `Session already in game`,
-        });
+      this.assertInLobby(session);
 
       const playerExists = session.players.some(
         (player) => player.username === playerID,
@@ -221,6 +217,34 @@ export class SessionService {
         (player) => player.username !== kickedPlayerID,
       );
       delete storedSession.reconnectTokenHashes[kickedPlayerID];
+      return session;
+    });
+  }
+
+  async leaveLobby({
+    playerID,
+    sessionID,
+  }: {
+    playerID: PlayerId;
+    sessionID: SessionId;
+  }): Promise<Session | null> {
+    return await this.withSessionLock(sessionID, async (storedSession) => {
+      const { session }: StoredSession = storedSession;
+      this.assertInLobby(session);
+      this.assertPlayerInSession({ session, playerID });
+
+      session.players = session.players.filter(
+        (player) => player.username !== playerID,
+      );
+      this.reassignHostAfterRemoval(session, playerID);
+      delete storedSession.reconnectTokenHashes[playerID];
+
+      if (session.players.length === 0) {
+        await this.sessionRepository.delete(sessionID);
+        return null;
+      }
+
+      await this.saveSession(storedSession);
       return session;
     });
   }
@@ -604,16 +628,21 @@ export class SessionService {
     sessionID: SessionId,
     update: (storedSession: StoredSession) => Promise<Result>,
   ): Promise<Result> {
+    return await this.withSessionLock(sessionID, async (storedSession) => {
+      const result: Result = await update(storedSession);
+      await this.saveSession(storedSession);
+      return result;
+    });
+  }
+
+  private async withSessionLock<Result>(
+    sessionID: SessionId,
+    operation: (storedSession: StoredSession) => Promise<Result>,
+  ): Promise<Result> {
     return await this.lockService.withLock(
       this.getLockResource(sessionID),
       this.LOCK_TTL,
-      async () => {
-        const storedSession: StoredSession =
-          await this.requireStoredSession(sessionID);
-        const result: Result = await update(storedSession);
-        await this.saveSession(storedSession);
-        return result;
-      },
+      async () => operation(await this.requireStoredSession(sessionID)),
     );
   }
 
@@ -779,16 +808,20 @@ export class SessionService {
     session: Session;
     playerID: PlayerId;
   }): void {
-    if (session.currentGame)
-      throw new ForbiddenException({
-        code: ErrorCode.SESSION_ALREADY_IN_GAME,
-        message: `Session already in game`,
-      });
+    this.assertInLobby(session);
 
     if (session.hostID !== playerID)
       throw new ForbiddenException({
         code: ErrorCode.SESSION_FORBIDDEN_HOST,
         message: `Player is not the host`,
+      });
+  }
+
+  private assertInLobby(session: Session): void {
+    if (session.currentGame)
+      throw new ForbiddenException({
+        code: ErrorCode.SESSION_ALREADY_IN_GAME,
+        message: `Session already in game`,
       });
   }
 

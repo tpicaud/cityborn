@@ -188,6 +188,18 @@ export class SessionGateway
     this.broadcastSession(session);
   }
 
+  @WsMessage(sessionWsChannel, 'leaveLobby')
+  async leaveLobby(@ConnectedSocket() socket: AppSocket): Promise<void> {
+    const { playerID, sessionID }: SocketPlayer = this.resolvePlayer(socket);
+    const session: Session | null = await this.sessionService.leaveLobby({
+      playerID,
+      sessionID,
+    });
+    socket.data.player = null;
+    await socket.leave(sessionID);
+    if (session) this.broadcastSession(session);
+  }
+
   @WsMessage(sessionWsChannel, 'updateGameConfig')
   async updateGameConfig(
     @ConnectedSocket() socket: AppSocket,

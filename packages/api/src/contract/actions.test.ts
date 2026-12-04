@@ -211,6 +211,7 @@ describe('resolveWsAction', () => {
       'session.reconnect',
       'session.updateHost',
       'session.kickPlayer',
+      'session.leaveLobby',
       'session.updateGameConfig',
       'session.startGame',
       'session.guess',
