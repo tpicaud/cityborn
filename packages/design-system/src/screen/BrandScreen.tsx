@@ -29,7 +29,11 @@ const Logo = styled(View, {
   h: 'brand-logo-height md:brand-logo-height-tablet',
   variants: {
     density: {
-      compact: { mt: '2', w: '24', h: '24' },
+      compact: {
+        mt: '2 desktop:10',
+        w: '24 desktop:40',
+        h: '24 desktop:40',
+      },
       spacious: { mt: '6 md:10', w: '32 md:40', h: '32 md:40' },
     },
   } satisfies Record<string, Record<string, ViewProps>>,
@@ -39,7 +43,7 @@ const Separator = styled(View, {
   mt: '11 md:16',
   variants: {
     density: {
-      compact: { mt: '3' },
+      compact: { mt: '3 desktop:8' },
       spacious: { mt: '6 md:8' },
     },
   } satisfies Record<string, Record<string, ViewProps>>,
@@ -56,7 +60,7 @@ const Headline = styled(View, {
   mt: '8 md:14',
   variants: {
     density: {
-      compact: { mt: '3' },
+      compact: { mt: '3 desktop:6' },
       spacious: { mt: '3 md:6' },
     },
   } satisfies Record<string, Record<string, ViewProps>>,
@@ -91,9 +95,9 @@ const Actions = styled(View, {
   variants: {
     density: {
       compact: {
-        mt: '4',
+        mt: '4 desktop:8',
         px: '5 md:0',
-        gap: '3',
+        gap: '3 desktop:10',
       },
       spacious: {
         mt: '6 md:8',
