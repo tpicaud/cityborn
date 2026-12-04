@@ -1,5 +1,5 @@
 ---
-name: debrief-delivery
+name: retro
 description: "Rétro d'une livraison deliver-issue : propose les checks, règles et consignes qui auraient évité ses difficultés."
 disable-model-invocation: true
 ---
@@ -47,14 +47,15 @@ Par gravité décroissante :
 - Chaque proposition prend sa destination dans le tableau, en testant d'abord si la règle en cause est **mécanique** (motif syntaxique, API interdite, forme d'import, emplacement de fichier) : un check peut échouer, une phrase jamais.
 - Avant de proposer un check, lire ce que lancent `pnpm verify` et la CI : un check existant mais débranché, contourné ou inopérant fait la proposition, plutôt qu'un nouveau.
 - Avant de proposer une règle, lire sa destination : une règle existante qui couvre le cas se clarifie ou devient un check.
-- `AGENTS.md`, chargé dans chaque session, reçoit seulement des retraits et des pointeurs.
+- Une règle de jugement va là où le dev et le reviewer la lisent tous les deux.
 
 | Constat | Destination |
 |---|---|
 | Règle **mécanique** enfreinte, même déjà écrite en prose | un check lancé par `pnpm verify`, sur le support le moins cher parmi règle biome ou grit, test et script, et la phrase en prose retirée |
 | Check ou règle qui bloque ou détourne un changement correct | son assouplissement ou son retrait |
-| Défaut de **jugement** transverse raté en review | la checklist de `review-pr` |
+| Règle de **jugement** transverse manquante, floue ou contredite | `AGENTS.md` |
 | Règle de **jugement** d'un périmètre manquante, floue ou contredite | le skill `conventions-*` de ce périmètre |
+| Règle existante que le reviewer n'a pas appliquée | la checklist ou les étapes de `review-pr` |
 | Issue ambiguë, incomplète ou trop large | `manage-issue` |
 | Consigne, transmission ou boucle qui égare un sous-agent | `deliver-issue` |
 | Recherche longue d'un fichier ou d'une règle, changement couplé oublié dans un autre fichier | un pointeur dans le document que l'agent lisait déjà |
