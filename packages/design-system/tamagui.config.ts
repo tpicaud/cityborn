@@ -3,6 +3,7 @@ import { createV6Config } from '@tamagui/config/v6';
 import { createTamagui } from 'tamagui';
 import { palette } from './src/palette';
 import { shadows, textShadows } from './src/shadows';
+import { sizes } from './src/sizes';
 import { fonts } from './src/typography';
 
 const v6Config = createV6Config(palette);
@@ -12,7 +13,10 @@ export const tamaguiConfig = createTamagui({
   fonts,
   tokens: {
     ...v6Config.tokens,
-    space: { ...v6Config.tokens.space, '0.75': 3 },
+    space: { ...v6Config.tokens.space, '0.75': 3, '1.25': 5 },
+    size: { ...v6Config.tokens.size, ...sizes },
+    width: { ...v6Config.tokens.width, ...sizes },
+    maxWidth: { ...v6Config.tokens.maxWidth, ...sizes },
     borderWidth: {
       ...v6Config.tokens.borderWidth,
       '1.5': 1.5,

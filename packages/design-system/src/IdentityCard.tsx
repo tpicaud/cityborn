@@ -6,10 +6,6 @@ import { Panel } from './Panel';
 import { PressableFrame } from './PressableFrame';
 import { verticalGradient } from './palette';
 
-const phoneGlobeSize: number = 220;
-
-const tabletGlobeSize: number = 424;
-
 type IdentityCardProps = {
   title: string;
   subtitle: string;
@@ -31,8 +27,8 @@ const Globe = styled(View, {
   position: 'absolute',
   t: '-4 md:-8',
   r: '-20 md:-40',
-  w: `${phoneGlobeSize}px md:${tabletGlobeSize}px`,
-  h: `${phoneGlobeSize}px md:${tabletGlobeSize}px`,
+  w: 'identity-globe md:identity-globe-tablet',
+  h: 'identity-globe md:identity-globe-tablet',
   rotate: '5.69deg',
   opacity: 0.05,
   pointerEvents: 'none',
