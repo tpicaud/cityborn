@@ -39,7 +39,7 @@ import type {
 } from './repositories/session.repository';
 import {
   type JoinedSession,
-  type LeaveGameResult,
+  type LeftSession,
   SessionService,
 } from './session.service';
 import { sessionPresenceTiming } from './session-presence-timing';
@@ -591,102 +591,6 @@ describe('SessionService lobby operations', () => {
     });
   });
 
-  describe('leaveLobby', () => {
-    it('removes the leaving player and revokes its reconnect token', async () => {
-      const session: Session = buildSession({
-        players: [
-          buildPlayer({ username: 'host' }),
-          buildPlayer({ username: 'bob', isGuest: true }),
-          buildPlayer({ username: 'carol' }),
-        ],
-      });
-      const {
-        sessionService,
-        sessionRepository,
-      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
-      sessionRepository.find.mockResolvedValue({
-        session,
-        reconnectTokenHashes: {
-          [playerId('bob')]: 'bob-hash',
-          [playerId('carol')]: 'carol-hash',
-        },
-        roundDeadline: null,
-      });
-
-      const result: Session = await sessionService.leaveLobby({
-        playerID: playerId('bob'),
-        sessionID: session.id,
-      });
-
-      expect(result.players.map((player) => player.username)).toEqual([
-        playerId('host'),
-        playerId('carol'),
-      ]);
-      expect(result.hostID).toBe(playerId('host'));
-      expect(sessionRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          reconnectTokenHashes: { carol: 'carol-hash' },
-        }),
-      );
-    });
-
-    it('hands the host role to the earliest connected player when the host leaves', async () => {
-      const session: Session = buildSession({
-        players: [
-          buildPlayer({ username: 'host' }),
-          buildPlayer({ username: 'bob', connected: false }),
-          buildPlayer({ username: 'carol' }),
-          buildPlayer({ username: 'dave' }),
-        ],
-      });
-      const { sessionService }: ReturnType<typeof buildSessionService> =
-        buildSessionService(session);
-
-      const result: Session = await sessionService.leaveLobby({
-        playerID: playerId('host'),
-        sessionID: session.id,
-      });
-
-      expect(result.hostID).toBe(playerId('carol'));
-    });
-
-    it('rejects a player who is not in the session', async () => {
-      const session: Session = buildSession();
-      const { sessionService }: ReturnType<typeof buildSessionService> =
-        buildSessionService(session);
-
-      await expect(
-        sessionService.leaveLobby({
-          playerID: playerId('mallory'),
-          sessionID: session.id,
-        }),
-      ).rejects.toMatchObject({
-        response: { code: ErrorCode.SESSION_PLAYER_NOT_FOUND },
-      });
-    });
-
-    it('rejects leaving once the game has started', async () => {
-      const session: Session = buildSession({
-        status: SessionStatus.IN_GAME,
-        currentGame: buildGame(),
-      });
-      const {
-        sessionService,
-        sessionRepository,
-      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
-
-      await expect(
-        sessionService.leaveLobby({
-          playerID: playerId('bob'),
-          sessionID: session.id,
-        }),
-      ).rejects.toMatchObject({
-        response: { code: ErrorCode.SESSION_ALREADY_IN_GAME },
-      });
-      expect(sessionRepository.save).not.toHaveBeenCalled();
-    });
-  });
-
   describe('updateGameConfig', () => {
     it('updates the game configuration for the host', async () => {
       const session: Session = buildSession();
@@ -1103,7 +1007,7 @@ describe('SessionService game operations', () => {
     });
   });
 
-  describe('leaveGame', () => {
+  describe('leave', () => {
     it('removes the player from the session and from its game', async () => {
       const game: Game = buildGame();
       const remainingGame: Game = buildGame({ id: game.id });
@@ -1122,7 +1026,7 @@ describe('SessionService game operations', () => {
       }: ReturnType<typeof buildSessionService> = buildSessionService(session);
       gameService.abandonGame.mockResolvedValue(remainingGame);
 
-      const leaveGameResult: LeaveGameResult = await sessionService.leaveGame({
+      const leftSession: LeftSession = await sessionService.leave({
         playerID: playerId('alice'),
         sessionID: session.id,
         visitorId: 'visitor-1',
@@ -1137,9 +1041,9 @@ describe('SessionService game operations', () => {
         visitorId: 'visitor-1',
       });
       expect(
-        leaveGameResult.session.players.map((player) => player.username),
+        leftSession.session.players.map((player) => player.username),
       ).toEqual([playerId('host'), playerId('bob')]);
-      expect(leaveGameResult.session.currentGame).toBe(remainingGame);
+      expect(leftSession.session.currentGame).toBe(remainingGame);
     });
 
     it('gives the host role to the earliest connected player', async () => {
@@ -1156,12 +1060,12 @@ describe('SessionService game operations', () => {
       const { sessionService }: ReturnType<typeof buildSessionService> =
         buildSessionService(session);
 
-      const leaveGameResult: LeaveGameResult = await sessionService.leaveGame({
+      const leftSession: LeftSession = await sessionService.leave({
         playerID: playerId('host'),
         sessionID: session.id,
       });
 
-      expect(leaveGameResult.session.hostID).toBe(playerId('bob'));
+      expect(leftSession.session.hostID).toBe(playerId('bob'));
     });
 
     it('revokes the reconnect token of the leaving player', async () => {
@@ -1179,7 +1083,7 @@ describe('SessionService game operations', () => {
         roundDeadline: null,
       });
 
-      await sessionService.leaveGame({
+      await sessionService.leave({
         playerID: playerId('bob'),
         sessionID: session.id,
       });
@@ -1208,7 +1112,7 @@ describe('SessionService game operations', () => {
       gameService.abandonGame.mockRejectedValue(new Error('reveal failed'));
 
       await expect(
-        sessionService.leaveGame({
+        sessionService.leave({
           playerID: playerId('bob'),
           sessionID: session.id,
         }),
@@ -1229,18 +1133,18 @@ describe('SessionService game operations', () => {
         sessionRepository,
       }: ReturnType<typeof buildSessionService> = buildSessionService(session);
 
-      const leaveGameResult: LeaveGameResult = await sessionService.leaveGame({
+      const leftSession: LeftSession = await sessionService.leave({
         playerID: playerId('host'),
         sessionID: session.id,
       });
 
-      expect(leaveGameResult).toMatchObject({
+      expect(leftSession).toMatchObject({
         session: {
           status: SessionStatus.IN_LOBBY,
           currentGame: undefined,
           players: [],
         },
-        gameId: 'game-1',
+        abandonedGameId: 'game-1',
       });
       expect(sessionRepository.save).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1252,19 +1156,28 @@ describe('SessionService game operations', () => {
       );
     });
 
-    it('rejects leaving a session without a game in progress', async () => {
-      const session: Session = buildSession();
-      const { sessionService }: ReturnType<typeof buildSessionService> =
-        buildSessionService(session);
-
-      await expect(
-        sessionService.leaveGame({
-          playerID: playerId('bob'),
-          sessionID: session.id,
-        }),
-      ).rejects.toMatchObject({
-        response: { code: ErrorCode.SESSION_NO_CURRENT_GAME },
+    it('removes the player from a lobby without abandoning any game', async () => {
+      const session: Session = buildSession({
+        players: [
+          buildPlayer({ username: 'host' }),
+          buildPlayer({ username: 'bob' }),
+        ],
       });
+      const {
+        sessionService,
+        gameService,
+      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+
+      const leftSession: LeftSession = await sessionService.leave({
+        playerID: playerId('bob'),
+        sessionID: session.id,
+      });
+
+      expect(leftSession).toMatchObject({
+        session: { players: [{ username: 'host' }] },
+        abandonedGameId: undefined,
+      });
+      expect(gameService.abandonGame).not.toHaveBeenCalled();
     });
 
     it('rejects a player who is not in the session', async () => {
@@ -1273,7 +1186,7 @@ describe('SessionService game operations', () => {
         buildSessionService(session);
 
       await expect(
-        sessionService.leaveGame({
+        sessionService.leave({
           playerID: playerId('mallory'),
           sessionID: session.id,
         }),
