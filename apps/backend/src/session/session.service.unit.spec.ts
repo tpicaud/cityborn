@@ -58,6 +58,9 @@ function buildSessionService(session: Session | null) {
   sessionRepository.save.mockImplementation(async (storedSession) => {
     sessionRepository.find.mockResolvedValue(storedSession);
   });
+  sessionRepository.delete.mockImplementation(async () => {
+    sessionRepository.find.mockResolvedValue(null);
+  });
   const lockService: DeepMocked<LockService> = createMock<LockService>({
     withLock: async (_resource, _ttl, callback) => callback(),
   });
@@ -588,6 +591,152 @@ describe('SessionService lobby operations', () => {
       ).rejects.toMatchObject({
         response: { code: ErrorCode.SESSION_ALREADY_IN_GAME },
       });
+    });
+  });
+
+  describe('leaveLobby', () => {
+    it('removes the leaving player and revokes its reconnect token', async () => {
+      const session: Session = buildSession({
+        players: [
+          buildPlayer({ username: 'host' }),
+          buildPlayer({ username: 'bob', isGuest: true }),
+          buildPlayer({ username: 'carol' }),
+        ],
+      });
+      const {
+        sessionService,
+        sessionRepository,
+      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+      sessionRepository.find.mockResolvedValue({
+        session,
+        reconnectTokenHashes: {
+          [playerId('bob')]: 'bob-hash',
+          [playerId('carol')]: 'carol-hash',
+        },
+        roundDeadline: null,
+      });
+
+      const result: Session | null = await sessionService.leaveLobby({
+        playerID: playerId('bob'),
+        sessionID: session.id,
+      });
+
+      expect(result?.players.map((player) => player.username)).toEqual([
+        playerId('host'),
+        playerId('carol'),
+      ]);
+      expect(result?.hostID).toBe(playerId('host'));
+      expect(sessionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reconnectTokenHashes: { carol: 'carol-hash' },
+        }),
+      );
+    });
+
+    it('hands the host role to the earliest connected player when the host leaves', async () => {
+      const session: Session = buildSession({
+        players: [
+          buildPlayer({ username: 'host' }),
+          buildPlayer({ username: 'bob', connected: false }),
+          buildPlayer({ username: 'carol' }),
+          buildPlayer({ username: 'dave' }),
+        ],
+      });
+      const {
+        sessionService,
+        gameService,
+      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+      gameService.createGame.mockResolvedValue(buildGame());
+      gameService.beginGame.mockReturnValue(buildGame());
+      gameService.toLightGame.mockReturnValue(buildGame());
+      const leftSession: Session | null = await sessionService.leaveLobby({
+        playerID: playerId('host'),
+        sessionID: session.id,
+      });
+
+      const startedSession: Session = await sessionService.startGame(
+        playerId('carol'),
+        session.id,
+      );
+
+      expect(leftSession?.hostID).toBe(playerId('carol'));
+      expect(startedSession.status).toBe(SessionStatus.IN_GAME);
+    });
+
+    it('deletes the session when the last player leaves', async () => {
+      const session: Session = buildSession({
+        players: [buildPlayer({ username: 'host' })],
+      });
+      const {
+        sessionService,
+        sessionRepository,
+      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+
+      const result: Session | null = await sessionService.leaveLobby({
+        playerID: playerId('host'),
+        sessionID: session.id,
+      });
+
+      expect(result).toBeNull();
+      expect(sessionRepository.delete).toHaveBeenCalledWith(session.id);
+      expect(sessionRepository.save).not.toHaveBeenCalled();
+      await expect(sessionService.getById(session.id)).rejects.toMatchObject({
+        response: { code: ErrorCode.SESSION_NOT_FOUND },
+      });
+    });
+
+    it('lets the leaving player join the lobby again', async () => {
+      const session: Session = buildSession();
+      const { sessionService }: ReturnType<typeof buildSessionService> =
+        buildSessionService(session);
+      await sessionService.leaveLobby({
+        playerID: playerId('bob'),
+        sessionID: session.id,
+      });
+
+      const { session: rejoinedSession }: JoinedSession =
+        await sessionService.join(session.id, playerId('bob'));
+
+      expect(rejoinedSession.players.map((player) => player.username)).toEqual([
+        playerId('host'),
+        playerId('bob'),
+      ]);
+    });
+
+    it('rejects a player who is not in the session', async () => {
+      const session: Session = buildSession();
+      const { sessionService }: ReturnType<typeof buildSessionService> =
+        buildSessionService(session);
+
+      await expect(
+        sessionService.leaveLobby({
+          playerID: playerId('mallory'),
+          sessionID: session.id,
+        }),
+      ).rejects.toMatchObject({
+        response: { code: ErrorCode.SESSION_PLAYER_NOT_FOUND },
+      });
+    });
+
+    it('rejects leaving once the game has started', async () => {
+      const session: Session = buildSession({
+        status: SessionStatus.IN_GAME,
+        currentGame: buildGame(),
+      });
+      const {
+        sessionService,
+        sessionRepository,
+      }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+
+      await expect(
+        sessionService.leaveLobby({
+          playerID: playerId('bob'),
+          sessionID: session.id,
+        }),
+      ).rejects.toMatchObject({
+        response: { code: ErrorCode.SESSION_ALREADY_IN_GAME },
+      });
+      expect(sessionRepository.save).not.toHaveBeenCalled();
     });
   });
 

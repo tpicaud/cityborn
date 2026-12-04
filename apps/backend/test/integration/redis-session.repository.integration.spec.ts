@@ -146,6 +146,22 @@ describe('RedisSessionRepository', () => {
     });
   });
 
+  describe('delete', () => {
+    it('removes the session and its index entry', async () => {
+      const session: Session = buildSession();
+      await sessionRepository.save({
+        session,
+        reconnectTokenHashes: {},
+        roundDeadline: null,
+      });
+
+      await sessionRepository.delete(session.id);
+
+      expect(await sessionRepository.find(session.id)).toBeNull();
+      expect(await sessionRepository.listActiveIds()).toEqual([]);
+    });
+  });
+
   describe('listActiveIds', () => {
     it('lists the saved sessions and prunes the expired ones from the index', async () => {
       const activeSession: Session = buildSession({
