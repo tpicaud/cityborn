@@ -2,8 +2,10 @@
 
 import type { Pack, PlayerId, Session } from '@cityborn/api';
 import {
+  type LobbyLeave,
   type LobbyPack,
   type SessionInvitation,
+  useLobbyLeave,
   useLobbyPack,
   useSessionInvitation,
 } from '@cityborn/client/session';
@@ -15,9 +17,11 @@ import {
   ShareButton,
 } from '@cityborn/design-system';
 import { View } from 'tamagui';
+import { useBackInterception } from '@/lib/navigation';
 import { sharing } from '@/lib/sharing/sharing';
 import { PackCatalog } from '../PackCatalog';
 import { CurrentPack } from './CurrentPack';
+import { LobbyLeaveDialog } from './LobbyLeaveDialog';
 import { LobbyPlayers } from './LobbyPlayers';
 import { PlayerNameDialog } from './PlayerNameDialog';
 
@@ -50,6 +54,15 @@ export function MultiLobby({
     gameConfig: session.gameConfig,
     selectPack: handleSelectPack,
   });
+  const lobbyLeave: LobbyLeave = useLobbyLeave({
+    session,
+    localPlayerID,
+    leaveLobby: handleLeaveLobby,
+  });
+
+  useBackInterception(
+    lobbyPack.isChoosing ? lobbyPack.closeChoice : lobbyLeave.requestLeave,
+  );
 
   if (lobbyPack.isChoosing)
     return (
@@ -63,7 +76,12 @@ export function MultiLobby({
     );
 
   return (
-    <Screen title="Multi" onBack={handleLeaveLobby} bottomSafeArea scrollable>
+    <Screen
+      title="Multi"
+      onBack={lobbyLeave.requestLeave}
+      bottomSafeArea
+      scrollable
+    >
       <View gap="3 md:5">
         <View
           flexDirection="row"
@@ -106,6 +124,12 @@ export function MultiLobby({
         isOpen={!localPlayerID}
         onJoin={handleJoinSession}
         onClose={handleLeaveLobby}
+      />
+      <LobbyLeaveDialog
+        isOpen={lobbyLeave.isConfirmationOpen}
+        announcesHostHandover={lobbyLeave.announcesHostHandover}
+        onCancel={lobbyLeave.cancelLeave}
+        onConfirm={lobbyLeave.confirmLeave}
       />
     </Screen>
   );

@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildPlayer, type PlayerId, PlayerIdSchema } from '@cityborn/api';
-import { departedPlayerIDs } from './usePlayerDepartures';
+import {
+  buildPlayer,
+  type PlayerId,
+  PlayerIdSchema,
+  SessionStatus,
+} from '@cityborn/api';
+import {
+  departedPlayerIDs,
+  formatPlayerDeparture,
+} from './usePlayerDepartures';
 
 const alice: PlayerId = PlayerIdSchema.parse('alice');
 
@@ -28,5 +36,25 @@ describe('departedPlayerIDs', () => {
     });
 
     assert.deepEqual(departures, []);
+  });
+});
+
+describe('formatPlayerDeparture', () => {
+  it('announces a player leaving the lobby', () => {
+    const message: string = formatPlayerDeparture({
+      playerID: alice,
+      status: SessionStatus.IN_LOBBY,
+    });
+
+    assert.equal(message, 'alice a quitté le lobby');
+  });
+
+  it('announces a player leaving a game in progress', () => {
+    const message: string = formatPlayerDeparture({
+      playerID: alice,
+      status: SessionStatus.IN_GAME,
+    });
+
+    assert.equal(message, 'alice a quitté la partie');
   });
 });

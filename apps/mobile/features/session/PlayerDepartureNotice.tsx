@@ -1,18 +1,11 @@
-import type { PlayerId } from '@cityborn/api';
 import { Notice } from '@cityborn/design-system';
 
 type PlayerDepartureNoticeProps = {
-  departedPlayerIDs: PlayerId[];
+  messages: string[];
 };
 
 export function PlayerDepartureNotice({
-  departedPlayerIDs,
+  messages,
 }: PlayerDepartureNoticeProps) {
-  return (
-    <Notice
-      messages={departedPlayerIDs.map(
-        (playerID: PlayerId): string => `${playerID} a quitté la partie`,
-      )}
-    />
-  );
+  return <Notice messages={messages} />;
 }

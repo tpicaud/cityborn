@@ -87,7 +87,7 @@ export type SessionController = {
   exitGame: () => Promise<void>;
   leaveLobby: () => Promise<void>;
   leaveGame: () => Promise<void>;
-  departedPlayerIDs: PlayerId[];
+  playerDepartureMessages: string[];
 };
 
 const kickedFromLobbyMessage: string =
@@ -154,6 +154,19 @@ export async function enterSession({
   if (session.quickPlay) await startGame();
 }
 
+export async function leaveJoinedLobby({
+  hasJoined,
+  leave,
+  returnToSocial,
+}: {
+  hasJoined: boolean;
+  leave: () => Promise<void>;
+  returnToSocial: () => void;
+}): Promise<void> {
+  if (hasJoined) await leave();
+  returnToSocial();
+}
+
 export async function reconnectJoinedPlayer({
   reconnect,
   leaveKickedSession,
@@ -201,7 +214,7 @@ export function useSessionController({
   const [snapshot, setSnapshot] = useState<SessionSnapshot>();
   const session: Session | undefined = snapshot?.session;
   const [isLaunchPending, setIsLaunchPending] = useState<boolean>(true);
-  const departedPlayerIDs: PlayerId[] = usePlayerDepartures(session?.players);
+  const playerDepartureMessages: string[] = usePlayerDepartures(session);
   const [admission, setAdmission] = useState<SessionAdmission>({
     status: 'idle',
   });
@@ -476,7 +489,14 @@ export function useSessionController({
   };
 
   const leaveLobby: () => Promise<void> = async () => {
-    navigation.returnTo('/social');
+    await leaveJoinedLobby({
+      hasJoined: joinedPlayer.current !== null,
+      leave: async () => {
+        await emit(sessionWsEvent.leaveLobby);
+        joinedPlayer.current = null;
+      },
+      returnToSocial: () => navigation.returnTo('/social'),
+    });
   };
 
   const leaveGame: () => Promise<void> = async () => {
@@ -509,6 +529,6 @@ export function useSessionController({
     exitGame: reportActionErrors({ action: exitGame, reportError }),
     leaveLobby: reportActionErrors({ action: leaveLobby, reportError }),
     leaveGame: reportActionErrors({ action: leaveGame, reportError }),
-    departedPlayerIDs,
+    playerDepartureMessages,
   };
 }
