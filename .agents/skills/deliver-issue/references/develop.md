@@ -21,10 +21,10 @@ Terminé quand chaque référence de l'issue est vérifiée dans le repo et que 
 
 ## Vérifier
 
-1. Prouver chaque critère d'acceptation par un test ou une commande, sans lancer l'app ; un critère marqué « (vérification manuelle) » va dans « À vérifier en recette ».
+1. Prouver chaque critère d'acceptation par un test ou une commande, sans lancer l'app ; un critère marqué « (vérification manuelle) » reste hors du rapport.
 2. Reporter chaque autre critère non prouvé dans « Critères non satisfaits ».
 
-Terminé quand chaque critère a sa preuve ou sa place dans le rapport.
+Terminé quand chaque critère sans « (vérification manuelle) » a sa preuve ou sa place dans « Critères non satisfaits ».
 
 ## Livrer
 

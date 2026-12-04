@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro"
+  short_description: "Rétro d'une livraison deliver-issue"
+policy:
+  allow_implicit_invocation: false
