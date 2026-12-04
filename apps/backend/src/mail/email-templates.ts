@@ -5,15 +5,12 @@ import type {
   SendMailOptions,
 } from './providers/mail.provider';
 
-const logoFilename: string = 'logo-transparent.png';
+const logoFilename: string = 'email-logo.png';
 const logoContentId: string = logoFilename;
-const bundledLogoPath: string = resolve(
-  __dirname,
-  '../../frontend/assets/logo-transparent.png',
-);
-const logoPath: string = existsSync(bundledLogoPath)
-  ? bundledLogoPath
-  : resolve(__dirname, '../../../frontend/assets/logo-transparent.png');
+const sourceLogoPath: string = resolve(__dirname, logoFilename);
+const logoPath: string = existsSync(sourceLogoPath)
+  ? sourceLogoPath
+  : resolve(__dirname, '../src/mail', logoFilename);
 
 type EmailTemplateHeaderParams = {
   preheader: string;
@@ -54,7 +51,7 @@ const buildEmailTemplateHeader = ({
               <td align="center" style="padding:32px 16px;">
                 <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%; max-width:600px; background-color:#ffffff; border-radius:20px; overflow:hidden; box-shadow:0 12px 32px rgba(0, 87, 87, 0.12);">
                   <tr>
-                    <td align="center" style="padding:30px 32px 28px; background-color:#008988; background-image:linear-gradient(135deg, #008988 0%, #00bcbc 100%);">
+                    <td align="center" style="padding:30px 32px 28px; background-color:#006DA4; background-image:linear-gradient(180deg, #006DA4 0%, #003D7A 100%);">
                       <img src="cid:${logoContentId}" width="82" height="82" alt="Logo Cityborn" style="display:block; width:82px; height:82px; border:0; border-radius:18px;">
                       <div style="padding-top:12px; color:#ffffff; font-size:24px; line-height:30px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;">
                         Cityborn

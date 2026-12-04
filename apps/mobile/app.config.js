@@ -56,7 +56,8 @@ export default {
       adaptiveIcon: {
         foregroundImage:
           './assets/stores/icons/android_adaptive_icon_foreground.png',
-        backgroundColor: '#42A6A3',
+        backgroundImage:
+          './assets/stores/icons/android_adaptive_icon_background.png',
       },
       predictiveBackGestureEnabled: false,
       userInterfaceStyle: 'light',
@@ -128,7 +129,7 @@ export default {
           image: './assets/stores/icons/universal_splash_icon.png',
           resizeMode: 'contain',
           imageWidth: 200,
-          backgroundColor: '#008988',
+          backgroundColor: '#00558F',
         },
       ],
       [
