@@ -107,6 +107,33 @@ describe('SearchService.searchGuessObjectByExternalId', () => {
       geometry: { type: 'Point', coordinates: [2.3522, 48.8566] },
     });
   });
+
+  it('returns the Wikidata draft without location when the location is not found', async () => {
+    const {
+      searchService,
+      guessObjectService,
+      wikidataService,
+      worldLocationService,
+      nominatimService,
+    }: ReturnType<typeof buildSearchService> = buildSearchService();
+    guessObjectService.findFullBy.mockResolvedValue([]);
+    wikidataService.findById.mockResolvedValue({
+      id: 'Q6078',
+      label: 'Dr. Dre',
+      image: 'https://commons.wikimedia.org/dr-dre.jpg',
+      world_location_id: '112057',
+      osm_type: 'relation',
+    });
+    worldLocationService.findByExternalIdentifier.mockResolvedValue(null);
+    nominatimService.findByOsmId.mockResolvedValue(null);
+
+    const result: GuessObjectSearchResult =
+      await searchService.searchGuessObjectByExternalId('Q6078');
+
+    expect(result.name).toBe('Dr. Dre');
+    expect(result.image).toBe('https://commons.wikimedia.org/dr-dre.jpg');
+    expect(result.world_location).toBeUndefined();
+  });
 });
 
 describe('SearchService.searchGuessObjectByName', () => {
