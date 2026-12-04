@@ -15,6 +15,7 @@ import {
   enterSession,
   findLaunchedPack,
   launchesGameOnEntry,
+  leaveJoinedLobby,
   reconnectJoinedPlayer,
 } from './useSessionController';
 
@@ -154,6 +155,57 @@ describe('enterSession', () => {
     );
 
     assert.deepEqual(actions, []);
+  });
+});
+
+describe('leaveJoinedLobby', () => {
+  it('returns to the social tab once the server has released the place', async () => {
+    const actions: string[] = [];
+
+    await leaveJoinedLobby({
+      hasJoined: true,
+      leave: async () => {
+        actions.push('leave');
+      },
+      returnToSocial: () => {
+        actions.push('returnToSocial');
+      },
+    });
+
+    assert.deepEqual(actions, ['leave', 'returnToSocial']);
+  });
+
+  it('keeps the player in the lobby when leaving fails', async () => {
+    const actions: string[] = [];
+
+    await assert.rejects(
+      leaveJoinedLobby({
+        hasJoined: true,
+        leave: () => Promise.reject(new Error('Socket is not connected')),
+        returnToSocial: () => {
+          actions.push('returnToSocial');
+        },
+      }),
+      new Error('Socket is not connected'),
+    );
+
+    assert.deepEqual(actions, []);
+  });
+
+  it('returns to the social tab without leaving when the player has not joined', async () => {
+    const actions: string[] = [];
+
+    await leaveJoinedLobby({
+      hasJoined: false,
+      leave: async () => {
+        actions.push('leave');
+      },
+      returnToSocial: () => {
+        actions.push('returnToSocial');
+      },
+    });
+
+    assert.deepEqual(actions, ['returnToSocial']);
   });
 });
 

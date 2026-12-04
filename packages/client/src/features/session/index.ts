@@ -5,6 +5,11 @@ export {
   useSessionInvitation,
 } from './invitation/useSessionInvitation';
 export {
+  type LobbyLeave,
+  type LobbyLeaveOptions,
+  useLobbyLeave,
+} from './lobby-leave/useLobbyLeave';
+export {
   type LobbyPack,
   type LobbyPackOptions,
   useLobbyPack,
