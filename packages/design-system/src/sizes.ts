@@ -1,9 +1,9 @@
 export const sizes = {
   'tablet-mockup': 1024,
-  'brand-logo-width': 156,
-  'brand-logo-height': 162,
-  'brand-logo-width-tablet': 244,
-  'brand-logo-height-tablet': 253,
+  'brand-logo-width': 175,
+  'brand-logo-height': 144,
+  'brand-logo-width-tablet': 274,
+  'brand-logo-height-tablet': 225,
   'brand-actions-tablet': 560,
   'hud-action-tablet': 636,
   'trophy-card': 371,
