@@ -1,19 +1,24 @@
 export { createGameDisplay, type GameDisplay } from './gameDisplay';
-export { createGameResults } from './gameResult';
 export {
-  canSubmitGuess,
+  createGameResults,
+  type GameResults,
+} from './gameResult';
+export type { RoundAction } from './roundAction';
+export {
   createRoundResult,
   currentGuessObject,
   currentRevealedGuessObject,
   formatDistanceInKm,
+  formatRoundOutcome,
   type RoundGuessOutcome,
   type RoundResult,
 } from './roundResult';
 export {
-  type RoundTimer,
-  type RoundTimerOptions,
-  useRoundTimer,
+  type RoundTimeLeft,
+  type RoundTimeLeftOptions,
+  useRoundTimeLeft,
 } from './roundTimer';
+export { createRouteLabel, type RouteLabel } from './routeLabel';
 export {
   type GameOptionsMenu,
   type GameOptionsMenuOptions,

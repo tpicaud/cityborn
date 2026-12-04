@@ -50,14 +50,14 @@ type SessionRoom = ReturnType<AppServer['to']>;
 
 const socketID: string = 'socket-1';
 
-describe('SessionGateway.leaveGame', () => {
+describe('SessionGateway.leave', () => {
   it('detaches the socket from the session before broadcasting it to the remaining players', async () => {
     const session: Session = buildSession();
     const sessionService: DeepMocked<SessionService> =
       createMock<SessionService>();
-    sessionService.leaveGame.mockResolvedValue({
+    sessionService.leave.mockResolvedValue({
       session,
-      gameId: GameIdSchema.parse('game-1'),
+      abandonedGameId: GameIdSchema.parse('game-1'),
     });
     const gateway: SessionGateway = new SessionGateway(
       sessionService,
@@ -81,7 +81,7 @@ describe('SessionGateway.leaveGame', () => {
       actions.push('leave');
     });
 
-    await gateway.leaveGame(socket, undefined);
+    await gateway.leave(socket, undefined);
 
     expect(socket.data.player).toBeNull();
     expect(socket.leave).toHaveBeenCalledWith(session.id);
@@ -96,9 +96,9 @@ describe('SessionGateway.leaveGame', () => {
     const session: Session = buildSession({ currentGame: undefined });
     const sessionService: DeepMocked<SessionService> =
       createMock<SessionService>();
-    sessionService.leaveGame.mockResolvedValue({
+    sessionService.leave.mockResolvedValue({
       session,
-      gameId: GameIdSchema.parse('game-1'),
+      abandonedGameId: GameIdSchema.parse('game-1'),
     });
     const wideEventService: DeepMocked<WideEventService> =
       createMock<WideEventService>();
@@ -114,11 +114,39 @@ describe('SessionGateway.leaveGame', () => {
       rooms: new Set([session.id]),
     });
 
-    await gateway.leaveGame(socket, undefined);
+    await gateway.leave(socket, undefined);
 
     expect(wideEventService.enrichBusinessContext).toHaveBeenCalledWith({
       gameId: 'game-1',
     });
+  });
+
+  it('keeps the socket in the session when leaving is rejected', async () => {
+    const session: Session = buildSession();
+    const sessionService: DeepMocked<SessionService> =
+      createMock<SessionService>();
+    sessionService.leave.mockRejectedValue(new Error('player not found'));
+    const gateway: SessionGateway = new SessionGateway(
+      sessionService,
+      createMock<WideEventService>(),
+      createMock<WsWideEventLifecycle>(),
+      sessionPresenceTiming,
+    );
+    gateway.io = createMock<AppServer>();
+    const socket: DeepMocked<AppSocket> = createMock<AppSocket>({
+      data: { player: { sessionID: session.id, playerID: 'bob' } },
+      rooms: new Set([session.id]),
+    });
+
+    await expect(gateway.leave(socket, undefined)).rejects.toThrow(
+      'player not found',
+    );
+
+    expect(socket.data.player).toEqual({
+      sessionID: session.id,
+      playerID: 'bob',
+    });
+    expect(socket.leave).not.toHaveBeenCalled();
   });
 });
 

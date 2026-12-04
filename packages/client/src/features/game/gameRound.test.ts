@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createRoundTiming, synchronizeRoundTiming } from './gameRound';
+import { GameStatus } from '@cityborn/api';
+import {
+  createRoundTiming,
+  shouldShowRoundOverlay,
+  synchronizeRoundTiming,
+} from './gameRound';
 
 describe('createRoundTiming', () => {
   it('resumes an active round using the time remaining on the server', () => {
@@ -94,5 +99,34 @@ describe('synchronizeRoundTiming', () => {
     );
 
     assert.equal(timing, current);
+  });
+});
+
+describe('shouldShowRoundOverlay', () => {
+  it('hides the round during the start countdown', () => {
+    const showsOverlay: boolean = shouldShowRoundOverlay({
+      countdown: 2,
+      gameStatus: GameStatus.IN_GAME,
+    });
+
+    assert.equal(showsOverlay, false);
+  });
+
+  it('shows the round once guessing starts', () => {
+    const showsOverlay: boolean = shouldShowRoundOverlay({
+      countdown: 0,
+      gameStatus: GameStatus.IN_GAME,
+    });
+
+    assert.equal(showsOverlay, true);
+  });
+
+  it('hides the round once the game shows its final results', () => {
+    const showsOverlay: boolean = shouldShowRoundOverlay({
+      countdown: 0,
+      gameStatus: GameStatus.IN_RESULTS,
+    });
+
+    assert.equal(showsOverlay, false);
   });
 });

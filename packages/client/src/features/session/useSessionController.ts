@@ -2,7 +2,9 @@
 
 import type {
   Coord,
-  GameConfigChanges,
+  GameConfigPack,
+  Pack,
+  PackId,
   PlayerId,
   Session,
   SessionId,
@@ -12,9 +14,9 @@ import {
   applyGameConfigChanges,
   ErrorCode,
   GameStatus,
+  getFriendlyErrorMessage,
   isApiError,
   SessionMode,
-  SessionStatus,
   type sessionWsChannel,
   sessionWsEvent,
   sessionWsServerEvent,
@@ -31,6 +33,7 @@ import {
 } from 'react';
 import { type DomainApis, useDomainApis } from '../../domains/apiProvider';
 import { invalidateGameRecords } from '../../domains/game-record/gameRecordQueries';
+import { publishedPacksQueryOptions } from '../../domains/pack/packQueries';
 import type { SessionChannel } from '../../domains/session/sessionApi';
 import { sessionQueryOptions } from '../../domains/session/sessionQueries';
 import { useSessionChannel } from '../../domains/session/useSessionChannel';
@@ -54,12 +57,13 @@ import { createGuessSubmission } from './guessSubmission';
 import { requireOpenedSessionChannel } from './openedSessionChannel';
 import { reportActionErrors } from './reportedAction';
 import { presetPlayerID } from './sessionPlayers';
-import { isHostOf, withStatus } from './sessionState';
+import { isHostOf } from './sessionState';
 import { usePlayerDepartures } from './usePlayerDepartures';
 
 export type SessionControllerOptions = {
   sessionID: SessionId;
   navigation: Navigation;
+  launchedPackId?: PackId;
 };
 
 export type SessionController = {
@@ -68,19 +72,20 @@ export type SessionController = {
   localPlayerID: PlayerId | undefined;
   isAdmitting: boolean;
   isHost: boolean;
-  isLaunchingQuickPlay: boolean;
+  isLaunchingGame: boolean;
   connectionStatus: WsConnectionStatus;
   retryConnection: () => void;
   join: (playerID: PlayerId) => Promise<void>;
   updateHost: (newHostID: PlayerId) => Promise<void>;
   kickPlayer: (kickedPlayerID: PlayerId) => Promise<void>;
-  updateGameConfig: (changes: GameConfigChanges) => Promise<void>;
+  selectPack: (pack: Pack) => Promise<void>;
   startGame: () => Promise<void>;
+  playPack: (pack: Pack) => Promise<void>;
   guess: (coordinates: Coord | undefined) => Promise<void>;
   nextRound: () => Promise<void>;
-  endGame: () => Promise<void>;
   playAgain: () => Promise<void>;
   exitGame: () => Promise<void>;
+  leaveLobby: () => Promise<void>;
   leaveGame: () => Promise<void>;
   departedPlayerIDs: PlayerId[];
 };
@@ -93,19 +98,73 @@ type SessionSnapshot = {
   receivedAt: number;
 };
 
+function toGameConfigPack(pack: Pack): GameConfigPack {
+  return {
+    id: pack.id,
+    name: pack.name,
+    isPublished: pack.isPublished,
+    description: pack.description,
+  };
+}
+
+export function findLaunchedPack({
+  packs,
+  packId,
+}: {
+  packs: Pack[];
+  packId: PackId;
+}): Pack {
+  const pack: Pack | undefined = packs.find(
+    (publishedPack: Pack) => publishedPack.id === packId,
+  );
+  if (!pack)
+    throw new UserFacingError(
+      getFriendlyErrorMessage({ code: ErrorCode.PACK_NOT_FOUND }),
+    );
+  return pack;
+}
+
+export function launchesGameOnEntry({
+  session,
+  launchedPackId,
+}: {
+  session: Pick<Session, 'quickPlay'>;
+  launchedPackId: PackId | undefined;
+}): boolean {
+  return session.quickPlay || launchedPackId !== undefined;
+}
+
 export async function enterSession({
   session,
   playerID,
+  launchedPackId,
   join,
   startGame,
+  playLaunchedPack,
 }: {
   session: Pick<Session, 'quickPlay'>;
   playerID: PlayerId;
+  launchedPackId: PackId | undefined;
   join: (playerID: PlayerId) => Promise<void>;
   startGame: () => Promise<void>;
+  playLaunchedPack: (packId: PackId) => Promise<void>;
 }): Promise<void> {
   await join(playerID);
+  if (launchedPackId !== undefined) return playLaunchedPack(launchedPackId);
   if (session.quickPlay) await startGame();
+}
+
+export async function leaveJoinedLobby({
+  hasJoined,
+  leave,
+  returnToSocial,
+}: {
+  hasJoined: boolean;
+  leave: () => Promise<void>;
+  returnToSocial: () => void;
+}): Promise<void> {
+  if (hasJoined) await leave();
+  returnToSocial();
 }
 
 export async function reconnectJoinedPlayer({
@@ -127,8 +186,9 @@ export async function reconnectJoinedPlayer({
 export function useSessionController({
   sessionID,
   navigation,
+  launchedPackId,
 }: SessionControllerOptions): SessionController {
-  const { sessionApi }: DomainApis = useDomainApis();
+  const { sessionApi, packApi }: DomainApis = useDomainApis();
   const { user }: CurrentUser = useCurrentUser();
   const queryClient: QueryClient = useQueryClient();
   const { reportError: reportProviderError }: ErrorReporter =
@@ -153,8 +213,7 @@ export function useSessionController({
   }, [navigation]);
   const [snapshot, setSnapshot] = useState<SessionSnapshot>();
   const session: Session | undefined = snapshot?.session;
-  const [isQuickPlayLaunchPending, setIsQuickPlayLaunchPending] =
-    useState<boolean>(true);
+  const [isLaunchPending, setIsLaunchPending] = useState<boolean>(true);
   const departedPlayerIDs: PlayerId[] = usePlayerDepartures(session?.players);
   const [admission, setAdmission] = useState<SessionAdmission>({
     status: 'idle',
@@ -298,9 +357,41 @@ export function useSessionController({
     [session, emit, user?.id],
   );
 
-  const startGame: SessionController['startGame'] = useCallback(async () => {
+  const startGame: () => Promise<void> = useCallback(async () => {
     await emit(sessionWsEvent.startGame);
   }, [emit]);
+
+  const selectPack: SessionController['selectPack'] = useCallback(
+    async (pack: Pack) => {
+      if (!session)
+        throw new Error('Selecting pack failed: session not initialized');
+      await emit(sessionWsEvent.updateGameConfig, {
+        gameConfig: applyGameConfigChanges({
+          gameConfig: session.gameConfig,
+          changes: { packs: [toGameConfigPack(pack)] },
+        }),
+      });
+    },
+    [session, emit],
+  );
+
+  const playPack: SessionController['playPack'] = useCallback(
+    async (pack: Pack) => {
+      await selectPack(pack);
+      await startGame();
+    },
+    [selectPack, startGame],
+  );
+
+  const playLaunchedPack: (packId: PackId) => Promise<void> = useCallback(
+    async (packId: PackId) => {
+      const packs: Pack[] = await queryClient.query(
+        publishedPacksQueryOptions(packApi),
+      );
+      await playPack(findLaunchedPack({ packs, packId }));
+    },
+    [queryClient, packApi, playPack],
+  );
 
   useEffect(() => {
     if (
@@ -314,25 +405,35 @@ export function useSessionController({
     enterSession({
       session,
       playerID: automaticPlayerID,
+      launchedPackId,
       join,
       startGame: async () => {
         if (!joinedPlayer.current) return;
         await startGame();
       },
+      playLaunchedPack: async (packId: PackId) => {
+        if (!joinedPlayer.current) return;
+        await playLaunchedPack(packId);
+      },
     })
       .catch((error: unknown) => {
         reportError(error);
-        if (session.mode === SessionMode.SOLO) navigateHome();
+        if (session.mode === SessionMode.SOLO && isMounted.current)
+          navigation.returnTo(
+            launchedPackId === undefined ? '/' : '/collection',
+          );
       })
-      .finally(() => setIsQuickPlayLaunchPending(false));
+      .finally(() => setIsLaunchPending(false));
   }, [
     connectionStatus,
     session,
     automaticPlayerID,
+    launchedPackId,
     join,
     startGame,
+    playLaunchedPack,
     reportError,
-    navigateHome,
+    navigation,
   ]);
 
   useEffect(() => {
@@ -367,16 +468,6 @@ export function useSessionController({
     await emit(sessionWsEvent.kickPlayer, { kickedPlayerID });
   };
 
-  const updateGameConfig = async (changes: GameConfigChanges) => {
-    const current = requireSession('Updating game config');
-    await emit(sessionWsEvent.updateGameConfig, {
-      gameConfig: applyGameConfigChanges({
-        gameConfig: current.gameConfig,
-        changes,
-      }),
-    });
-  };
-
   const guess = async (coordinates: Coord | undefined) => {
     await emit(sessionWsEvent.submitGuess, {
       guess: createGuessSubmission(coordinates),
@@ -385,17 +476,6 @@ export function useSessionController({
 
   const nextRound = async () => {
     await emit(sessionWsEvent.nextRound);
-  };
-
-  const endGame = async () => {
-    const current = requireGame('Ending game');
-    setSnapshot(
-      (previous) =>
-        previous && {
-          ...previous,
-          session: withStatus(current, SessionStatus.IN_LOBBY),
-        },
-    );
   };
 
   const playAgain = async () => {
@@ -408,8 +488,19 @@ export function useSessionController({
     navigateHome();
   };
 
+  const leaveLobby: () => Promise<void> = async () => {
+    await leaveJoinedLobby({
+      hasJoined: joinedPlayer.current !== null,
+      leave: async () => {
+        await emit(sessionWsEvent.leave);
+        joinedPlayer.current = null;
+      },
+      returnToSocial: () => navigation.returnTo('/social'),
+    });
+  };
+
   const leaveGame: () => Promise<void> = async () => {
-    await emit(sessionWsEvent.leaveGame);
+    await emit(sessionWsEvent.leave);
     joinedPlayer.current = null;
     navigateHome();
   };
@@ -420,23 +511,23 @@ export function useSessionController({
     localPlayerID,
     isAdmitting,
     isHost: isHostOf(session, localPlayerID),
-    isLaunchingQuickPlay:
-      isQuickPlayLaunchPending && session?.quickPlay === true,
+    isLaunchingGame:
+      isLaunchPending &&
+      session !== undefined &&
+      launchesGameOnEntry({ session, launchedPackId }),
     connectionStatus,
     retryConnection,
     join,
     updateHost: reportActionErrors({ action: updateHost, reportError }),
     kickPlayer: reportActionErrors({ action: kickPlayer, reportError }),
-    updateGameConfig: reportActionErrors({
-      action: updateGameConfig,
-      reportError,
-    }),
+    selectPack: reportActionErrors({ action: selectPack, reportError }),
     startGame: reportActionErrors({ action: startGame, reportError }),
+    playPack: reportActionErrors({ action: playPack, reportError }),
     guess: reportActionErrors({ action: guess, reportError }),
     nextRound: reportActionErrors({ action: nextRound, reportError }),
-    endGame: reportActionErrors({ action: endGame, reportError }),
     playAgain: reportActionErrors({ action: playAgain, reportError }),
     exitGame: reportActionErrors({ action: exitGame, reportError }),
+    leaveLobby: reportActionErrors({ action: leaveLobby, reportError }),
     leaveGame: reportActionErrors({ action: leaveGame, reportError }),
     departedPlayerIDs,
   };

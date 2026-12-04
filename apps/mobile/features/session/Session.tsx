@@ -1,45 +1,45 @@
-import { type SessionId, SessionMode, SessionStatus } from '@cityborn/api';
+import {
+  type PackId,
+  type SessionId,
+  SessionMode,
+  SessionStatus,
+} from '@cityborn/api';
 import type { Navigation } from '@cityborn/client/platform';
 import {
   type SessionController,
   useSessionController,
 } from '@cityborn/client/session';
-import LoaderIcon from '@/components/ui/LoaderIcon';
-import { Text, View } from '@/components/ui/native/NativeComponents';
+import { LoadingScreen } from '@cityborn/design-system';
+import { View } from 'tamagui';
 import { Game } from '@/features/game/Game';
 import { useNavigation } from '@/lib/navigation';
 import { ConnectionLostDialog } from './ConnectionLostDialog';
 import { MultiLobby } from './lobby/MultiLobby';
 import { SoloLobby } from './lobby/SoloLobby';
 import { PlayerDepartureNotice } from './PlayerDepartureNotice';
+import { ReconnectingDialog } from './ReconnectingDialog';
 
 type SessionProps = {
   sessionID: SessionId;
+  launchedPackId: PackId | undefined;
 };
 
-export default function Session({ sessionID }: SessionProps) {
+export default function Session({ sessionID, launchedPackId }: SessionProps) {
   const navigation: Navigation = useNavigation();
   const sessionController: SessionController = useSessionController({
     sessionID,
     navigation,
+    launchedPackId,
   });
 
   if (!sessionController.session) {
-    return (
-      <View className="flex-1 items-center justify-center">
-        <LoaderIcon />
-        <Text className="text-center">Chargement de la session</Text>
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   return (
-    <View className="flex-1">
+    <View flex={1}>
       {sessionController.isAdmitting ? (
-        <View className="flex-1 items-center justify-center">
-          <LoaderIcon />
-          <Text>Connexion à la partie</Text>
-        </View>
+        <LoadingScreen />
       ) : sessionController.localPlayerID &&
         sessionController.session.status === SessionStatus.IN_GAME &&
         sessionController.session.currentGame ? (
@@ -51,32 +51,27 @@ export default function Session({ sessionID }: SessionProps) {
           gameReceivedAt={sessionController.sessionReceivedAt}
           handleGuess={sessionController.guess}
           handleNextRound={sessionController.nextRound}
-          handleEndGame={sessionController.endGame}
           handlePlayAgain={sessionController.playAgain}
           handleExitGame={sessionController.exitGame}
           handleLeaveGame={sessionController.leaveGame}
         />
-      ) : sessionController.isLaunchingQuickPlay ? (
-        <View className="flex-1 items-center justify-center">
-          <LoaderIcon />
-          <Text className="text-center">Lancement de la partie</Text>
-        </View>
+      ) : sessionController.isLaunchingGame ? (
+        <LoadingScreen />
       ) : sessionController.session.mode === SessionMode.SOLO ? (
         <SoloLobby
-          isHost={sessionController.isHost}
-          session={sessionController.session}
-          handleUpdateGameConfig={sessionController.updateGameConfig}
-          handleStartGame={sessionController.startGame}
+          handlePlayPack={sessionController.playPack}
+          handleExitLobby={sessionController.exitGame}
         />
       ) : (
         <MultiLobby
           localPlayerID={sessionController.localPlayerID}
           isHost={sessionController.isHost}
           session={sessionController.session}
-          handleUpdateGameConfig={sessionController.updateGameConfig}
+          handleSelectPack={sessionController.selectPack}
           handleStartGame={sessionController.startGame}
           handleKickPlayer={sessionController.kickPlayer}
           handleJoinSession={sessionController.join}
+          handleLeaveLobby={sessionController.leaveLobby}
         />
       )}
 
@@ -85,12 +80,7 @@ export default function Session({ sessionID }: SessionProps) {
       />
 
       {sessionController.connectionStatus === 'reconnecting' && (
-        <View className="absolute inset-0 items-center justify-center bg-black/30">
-          <View className="items-center gap-4 py-8 px-6 bg-background rounded-xl">
-            <LoaderIcon />
-            <Text className="text-center">Reconnexion...</Text>
-          </View>
-        </View>
+        <ReconnectingDialog />
       )}
 
       {sessionController.connectionStatus === 'closed' && (

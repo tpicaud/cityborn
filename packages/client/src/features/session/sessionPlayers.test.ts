@@ -2,42 +2,83 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   buildPlayer,
+  buildSession,
   type PlayerId,
   PlayerIdSchema,
+  type Session,
   SessionMode,
-  type SessionPlayer,
 } from '@cityborn/api';
-import { presetPlayerID, sortPlayersConnectedFirst } from './sessionPlayers';
+import {
+  createLobbyPlayers,
+  formatPlayerCount,
+  type LobbyPlayer,
+  presetPlayerID,
+} from './sessionPlayers';
 
-describe('sortPlayersConnectedFirst', () => {
-  it('lists disconnected players after the other players', () => {
-    const players: SessionPlayer[] = [
-      buildPlayer({ username: 'alice', connected: false }),
-      buildPlayer({ username: 'bob', connected: true }),
-      { ...buildPlayer({ username: 'carol' }), connected: undefined },
-      buildPlayer({ username: 'dave', connected: false }),
-    ];
+describe('createLobbyPlayers', () => {
+  it('lists the host first and disconnected players last', () => {
+    const session: Session = buildSession({
+      hostID: 'host',
+      players: [
+        buildPlayer({ username: 'alice', connected: false }),
+        buildPlayer({ username: 'bob', connected: true }),
+        { ...buildPlayer({ username: 'carol' }), connected: undefined },
+        buildPlayer({ username: 'host', connected: false }),
+      ],
+    });
 
-    const sortedPlayers: SessionPlayer[] = sortPlayersConnectedFirst(players);
+    const lobbyPlayers: LobbyPlayer[] = createLobbyPlayers({
+      session,
+      localPlayerID: undefined,
+    });
 
     assert.deepEqual(
-      sortedPlayers.map(({ username }: SessionPlayer): string => username),
-      ['bob', 'carol', 'alice', 'dave'],
+      lobbyPlayers.map(
+        ({ playerID, isHost, connectionStatus }: LobbyPlayer) => ({
+          playerID,
+          isHost,
+          connectionStatus,
+        }),
+      ),
+      [
+        { playerID: 'host', isHost: true, connectionStatus: 'disconnected' },
+        { playerID: 'bob', isHost: false, connectionStatus: 'connected' },
+        { playerID: 'carol', isHost: false, connectionStatus: 'unknown' },
+        { playerID: 'alice', isHost: false, connectionStatus: 'disconnected' },
+      ],
     );
   });
 
-  it('leaves the given players untouched', () => {
-    const players: SessionPlayer[] = [
-      buildPlayer({ username: 'alice', connected: false }),
-      buildPlayer({ username: 'bob', connected: true }),
-    ];
+  it('lets the host kick every other player', () => {
+    const session: Session = buildSession({
+      hostID: 'host',
+      players: [
+        buildPlayer({ username: 'host' }),
+        buildPlayer({ username: 'bob' }),
+      ],
+    });
 
-    sortPlayersConnectedFirst(players);
-
-    assert.deepEqual(
-      players.map(({ username }: SessionPlayer): string => username),
-      ['alice', 'bob'],
+    const kickablePlayers: boolean[][] = [
+      PlayerIdSchema.parse('host'),
+      PlayerIdSchema.parse('bob'),
+    ].map((localPlayerID: PlayerId) =>
+      createLobbyPlayers({ session, localPlayerID }).map(
+        ({ isKickable }: LobbyPlayer) => isKickable,
+      ),
     );
+
+    assert.deepEqual(kickablePlayers, [
+      [false, true],
+      [false, false],
+    ]);
+  });
+});
+
+describe('formatPlayerCount', () => {
+  it('agrees the player count with its number', () => {
+    const playerCounts: string[] = [1, 2].map(formatPlayerCount);
+
+    assert.deepEqual(playerCounts, ['1 joueur', '2 joueurs']);
   });
 });
 

@@ -1,5 +1,8 @@
 export type NavigationPath =
   | '/'
+  | '/collection'
+  | '/social'
+  | '/profile'
   | `/session/solo/${string}`
   | `/session/multi/${string}`;
 

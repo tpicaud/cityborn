@@ -1,36 +1,44 @@
 'use client';
 
-import { type SessionId, SessionStatus } from '@cityborn/api';
+import {
+  type PackId,
+  type SessionId,
+  SessionMode,
+  SessionStatus,
+} from '@cityborn/api';
 import type { Navigation } from '@cityborn/client/platform';
 import {
   type SessionController,
   useSessionController,
 } from '@cityborn/client/session';
-import LoadingDialog from '@/components/ui/loaders/LoadingDialog';
+import { LoadingScreen } from '@cityborn/design-system';
 import { Game } from '@/features/game/Game';
-import { Lobby } from '@/features/session/Lobby';
 import { useNavigation } from '@/lib/navigation';
 import { ConnectionLostDialog } from './ConnectionLostDialog';
+import { MultiLobby } from './lobby/MultiLobby';
+import { SoloLobby } from './lobby/SoloLobby';
 import { PlayerDepartureNotice } from './PlayerDepartureNotice';
+import { ReconnectingDialog } from './ReconnectingDialog';
 
 type SessionProps = {
   sessionID: SessionId;
+  launchedPackId: PackId | undefined;
 };
 
-export default function Session({ sessionID }: SessionProps) {
+export default function Session({ sessionID, launchedPackId }: SessionProps) {
   const navigation: Navigation = useNavigation();
   const sessionController: SessionController = useSessionController({
     sessionID,
     navigation,
+    launchedPackId,
   });
 
-  if (!sessionController.session)
-    return <LoadingDialog message="Chargement de la session" />;
+  if (!sessionController.session) return <LoadingScreen />;
 
   return (
     <>
       {sessionController.isAdmitting ? (
-        <LoadingDialog message="Connexion à la partie" />
+        <LoadingScreen />
       ) : sessionController.localPlayerID &&
         sessionController.session.status === SessionStatus.IN_GAME &&
         sessionController.session.currentGame ? (
@@ -38,27 +46,31 @@ export default function Session({ sessionID }: SessionProps) {
           localPlayerID={sessionController.localPlayerID}
           isHost={sessionController.isHost}
           isConnectionReady={sessionController.connectionStatus === 'connected'}
-          session={sessionController.session}
           game={sessionController.session.currentGame}
           gameReceivedAt={sessionController.sessionReceivedAt}
           handleGuess={sessionController.guess}
           handleNextRound={sessionController.nextRound}
-          handleEndGame={sessionController.endGame}
           handlePlayAgain={sessionController.playAgain}
           handleExitGame={sessionController.exitGame}
           handleLeaveGame={sessionController.leaveGame}
         />
-      ) : sessionController.isLaunchingQuickPlay ? (
-        <LoadingDialog message="Lancement de la partie" />
+      ) : sessionController.isLaunchingGame ? (
+        <LoadingScreen />
+      ) : sessionController.session.mode === SessionMode.SOLO ? (
+        <SoloLobby
+          handlePlayPack={sessionController.playPack}
+          handleExitLobby={sessionController.exitGame}
+        />
       ) : (
-        <Lobby
+        <MultiLobby
           localPlayerID={sessionController.localPlayerID}
           isHost={sessionController.isHost}
           session={sessionController.session}
-          handleUpdateGameConfig={sessionController.updateGameConfig}
+          handleSelectPack={sessionController.selectPack}
           handleStartGame={sessionController.startGame}
           handleKickPlayer={sessionController.kickPlayer}
           handleJoinSession={sessionController.join}
+          handleLeaveLobby={sessionController.leaveLobby}
         />
       )}
 
@@ -67,7 +79,7 @@ export default function Session({ sessionID }: SessionProps) {
       />
 
       {sessionController.connectionStatus === 'reconnecting' && (
-        <LoadingDialog message="Reconnexion..." />
+        <ReconnectingDialog />
       )}
 
       {sessionController.connectionStatus === 'closed' && (

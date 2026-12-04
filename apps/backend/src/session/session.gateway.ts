@@ -41,7 +41,7 @@ import { WideEventService } from '../common/wide-event/wide-event.service';
 import { WsWideEventLifecycle } from '../common/wide-event/ws-wide-event.lifecycle';
 import {
   type JoinedSession,
-  type LeaveGameResult,
+  type LeftSession,
   SessionService,
 } from './session.service';
 import {
@@ -283,22 +283,31 @@ export class SessionGateway
     this.broadcastSession(session);
   }
 
+  @WsMessage(sessionWsChannel, 'leave')
+  async leave(
+    @ConnectedSocket() socket: AppSocket,
+    @CurrentVisitorId() visitorId: VisitorId | undefined,
+  ): Promise<void> {
+    const { playerID, sessionID }: SocketPlayer = this.resolvePlayer(socket);
+    const { session, abandonedGameId }: LeftSession =
+      await this.sessionService.leave({
+        playerID,
+        sessionID,
+        visitorId,
+      });
+    if (abandonedGameId)
+      this.wideEventService.enrichBusinessContext({ gameId: abandonedGameId });
+    socket.data.player = null;
+    await socket.leave(sessionID);
+    this.broadcastSession(session);
+  }
+
   @WsMessage(sessionWsChannel, 'leaveGame')
   async leaveGame(
     @ConnectedSocket() socket: AppSocket,
     @CurrentVisitorId() visitorId: VisitorId | undefined,
   ): Promise<void> {
-    const { playerID, sessionID }: SocketPlayer = this.resolvePlayer(socket);
-    const { session, gameId }: LeaveGameResult =
-      await this.sessionService.leaveGame({
-        playerID,
-        sessionID,
-        visitorId,
-      });
-    this.wideEventService.enrichBusinessContext({ gameId });
-    socket.data.player = null;
-    await socket.leave(sessionID);
-    this.broadcastSession(session);
+    await this.leave(socket, visitorId);
   }
 
   //////////////////////

@@ -52,7 +52,13 @@ export const sessionWsChannel = {
     },
     nextRound: {},
     playAgain: {},
-    leaveGame: {},
+    leave: {},
+    /**
+     * @deprecated Utiliser `leave` à la place. Conservé pour les builds mobile
+     * publiées avant que le départ du lobby et de la partie soit commun.
+     * @deprecatedSince 2026-12-04
+     */
+    leaveGame: { deprecated: true },
   },
   serverToClient: {
     update: { payload: SessionSchema },
@@ -71,6 +77,7 @@ export const sessionWsEvent = {
   submitGuess: wsEventName(sessionWsChannel, 'submitGuess'),
   nextRound: wsEventName(sessionWsChannel, 'nextRound'),
   playAgain: wsEventName(sessionWsChannel, 'playAgain'),
+  leave: wsEventName(sessionWsChannel, 'leave'),
   leaveGame: wsEventName(sessionWsChannel, 'leaveGame'),
 } satisfies WsClientEventNames<typeof sessionWsChannel>;
 

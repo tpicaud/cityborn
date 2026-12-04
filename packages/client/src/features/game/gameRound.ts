@@ -1,3 +1,4 @@
+import { GameStatus } from '@cityborn/api';
 import { roundCountdownInSeconds } from '@cityborn/core';
 
 type RoundTiming = {
@@ -56,4 +57,14 @@ export function synchronizeRoundTiming({
   )
     return incoming;
   return current;
+}
+
+export function shouldShowRoundOverlay({
+  countdown,
+  gameStatus,
+}: {
+  countdown: number;
+  gameStatus: GameStatus;
+}): boolean {
+  return countdown === 0 && gameStatus !== GameStatus.IN_RESULTS;
 }

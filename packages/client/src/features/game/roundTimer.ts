@@ -4,18 +4,20 @@ import { roundCountdownInSeconds } from '@cityborn/core';
 import { useEffect, useState } from 'react';
 
 const roundTimerTickInMilliseconds: number = 10;
-const runningOutThresholdInSeconds: number = 5;
+const warningThresholdInSeconds: number = 12;
+const criticalThresholdInSeconds: number = 6;
 
-export type RoundTimerOptions = {
+export type RoundTimeLeftOptions = {
   totalTimeInSeconds: number;
   endsAt: number;
 };
 
-export type RoundTimer = {
-  formattedTimeLeft: string;
-  progressPercentage: number;
-  isRunningOut: boolean;
-  isTimeUp: boolean;
+export type TimeLeftUrgency = 'calm' | 'warning' | 'critical';
+
+export type RoundTimeLeft = {
+  secondsLeft: number;
+  remainingShare: number;
+  urgency: TimeLeftUrgency;
 };
 
 type RemainingSecondsOptions = {
@@ -32,17 +34,33 @@ export function remainingSeconds({
   return Math.max(0, Math.min(durationInSeconds, (endsAt - now) / 1000));
 }
 
-export function formatTimeLeft(timeLeftInSeconds: number): string {
-  const wholeSecondsLeft: number = Math.ceil(timeLeftInSeconds);
-  const minutes: number = Math.floor(wholeSecondsLeft / 60);
-  const seconds: number = wholeSecondsLeft % 60;
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+export function createRoundTimeLeft({
+  timeLeftInSeconds,
+  totalTimeInSeconds,
+}: {
+  timeLeftInSeconds: number;
+  totalTimeInSeconds: number;
+}): RoundTimeLeft {
+  const secondsLeft: number = Math.ceil(timeLeftInSeconds);
+  const urgency: TimeLeftUrgency =
+    secondsLeft <= criticalThresholdInSeconds
+      ? 'critical'
+      : secondsLeft <= warningThresholdInSeconds
+        ? 'warning'
+        : 'calm';
+
+  return {
+    secondsLeft,
+    remainingShare:
+      totalTimeInSeconds > 0 ? timeLeftInSeconds / totalTimeInSeconds : 0,
+    urgency,
+  };
 }
 
-export function useRoundTimer({
+export function useRoundTimeLeft({
   totalTimeInSeconds,
   endsAt,
-}: RoundTimerOptions): RoundTimer {
+}: RoundTimeLeftOptions): RoundTimeLeft {
   const [now, setNow] = useState<number>(() => performance.now());
   const timeLeftInSeconds: number = remainingSeconds({
     now,
@@ -64,15 +82,7 @@ export function useRoundTimer({
     return () => clearInterval(intervalId);
   }, [endsAt]);
 
-  return {
-    formattedTimeLeft: formatTimeLeft(timeLeftInSeconds),
-    progressPercentage:
-      totalTimeInSeconds > 0
-        ? (timeLeftInSeconds / totalTimeInSeconds) * 100
-        : 0,
-    isRunningOut: timeLeftInSeconds <= runningOutThresholdInSeconds,
-    isTimeUp: timeLeftInSeconds === 0,
-  };
+  return createRoundTimeLeft({ timeLeftInSeconds, totalTimeInSeconds });
 }
 
 export function useRoundCountdown(

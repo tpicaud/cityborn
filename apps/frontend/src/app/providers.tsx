@@ -3,9 +3,15 @@
 import { installFrenchZodErrorMap } from '@cityborn/api';
 import { ApiProvider, ErrorReporterProvider } from '@cityborn/client';
 import { WsProvider } from '@cityborn/client/ws';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
+import {
+  AssetImageProvider,
+  desktopScaleStyle,
+  tamaguiConfig,
+} from '@cityborn/design-system';
 import type { ReactNode } from 'react';
-import { ErrorDialog } from '@/components/ui/dialogs/ErrorDialog';
+import { TamaguiProvider } from 'tamagui';
+import { AssetImage } from '@/components/AssetImage';
+import { ErrorDialog } from '@/components/ErrorDialog';
 import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import { authApi } from '@/lib/api/auth';
 import { contractClient } from '@/lib/api/contractClient';
@@ -19,14 +25,19 @@ type AppProvidersProps = {
 
 export function AppProviders({ children }: AppProvidersProps) {
   return (
-    <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-      <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
-        <ApiProvider contractClient={contractClient} authApi={authApi}>
-          <WsProvider createSocket={createSocketConnection}>
-            <AuthBootstrap>{children}</AuthBootstrap>
-          </WsProvider>
-        </ApiProvider>
-      </ErrorReporterProvider>
-    </AppRouterCacheProvider>
+    <AssetImageProvider image={AssetImage}>
+      <style href="desktop-scale" precedence="default">
+        {desktopScaleStyle}
+      </style>
+      <TamaguiProvider config={tamaguiConfig} defaultTheme="dark">
+        <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
+          <ApiProvider contractClient={contractClient} authApi={authApi}>
+            <WsProvider createSocket={createSocketConnection}>
+              <AuthBootstrap>{children}</AuthBootstrap>
+            </WsProvider>
+          </ApiProvider>
+        </ErrorReporterProvider>
+      </TamaguiProvider>
+    </AssetImageProvider>
   );
 }

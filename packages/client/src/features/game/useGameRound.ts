@@ -13,8 +13,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import { createRoundTiming, synchronizeRoundTiming } from './gameRound';
-import { canSubmitGuess } from './roundResult';
+import {
+  createRoundTiming,
+  shouldShowRoundOverlay,
+  synchronizeRoundTiming,
+} from './gameRound';
+import {
+  canPlaceGuess,
+  createRoundAction,
+  type RoundAction,
+} from './roundAction';
 import { useRoundCountdown } from './roundTimer';
 import type { GameComponentProps, MapProps } from './viewContracts';
 
@@ -26,15 +34,19 @@ export type GameRoundOptions = {
   gameReceivedAt?: number;
   localPlayerID: PlayerId;
   isConnectionReady?: boolean;
+  isHost: boolean;
   handleGuess: GameComponentProps['handleGuess'];
+  handleNextRound: GameComponentProps['handleNextRound'];
 };
 
 export type GameRound = {
   mapProps: MapProps;
   countdown: number;
   endsAt: number;
-  canGuess: boolean;
-  submitPreGuess: () => Promise<void>;
+  roundAction: RoundAction | undefined;
+  showOverlay: boolean;
+  showTimer: boolean;
+  handleRoundAction: () => Promise<void>;
 };
 
 type LocalRound = {
@@ -48,7 +60,9 @@ export function useGameRound({
   gameReceivedAt,
   localPlayerID,
   isConnectionReady = true,
+  isHost,
   handleGuess,
+  handleNextRound,
 }: GameRoundOptions): GameRound {
   const round: Game['state']['currentRound'] = game.state.currentRound;
   const roundKey: string = `${game.id}:${round?.guessObjectId ?? ''}`;
@@ -118,24 +132,51 @@ export function useGameRound({
   const canGuess: boolean =
     isConnectionReady &&
     countdown === 0 &&
-    canSubmitGuess(game, localPlayerID, localRound.preGuess);
+    localRound.preGuess !== undefined &&
+    canPlaceGuess({ game, localPlayerID });
+  const proposedRoundAction: RoundAction | undefined = createRoundAction({
+    game,
+    localPlayerID,
+    isHost,
+    preGuess: localRound.preGuess,
+  });
+  const roundAction: RoundAction | undefined =
+    proposedRoundAction?.kind === 'guess'
+      ? { ...proposedRoundAction, isEnabled: canGuess }
+      : proposedRoundAction;
+
+  const showOverlay: boolean = shouldShowRoundOverlay({
+    countdown,
+    gameStatus: game.status,
+  });
 
   return {
     mapProps: {
       center: DEFAULT_MAP_CENTER,
       zoom: DEFAULT_MAP_ZOOM,
-      preGuess: localRound.preGuess,
+      preGuess: isGuessing ? localRound.preGuess : undefined,
       localPlayerID,
       game,
       handlePreGuess: (coordinates: Coord) => {
-        if (!isGuessing || countdown > 0 || performance.now() >= endsAt) return;
+        if (
+          countdown > 0 ||
+          performance.now() >= endsAt ||
+          !canPlaceGuess({ game, localPlayerID })
+        )
+          return;
         setLocalRound({ ...localRound, preGuess: coordinates });
       },
     },
     countdown,
     endsAt,
-    canGuess,
-    submitPreGuess: async () => {
+    roundAction,
+    showOverlay,
+    showTimer: showOverlay && canPlaceGuess({ game, localPlayerID }),
+    handleRoundAction: async () => {
+      if (roundAction?.kind === 'nextRound') {
+        await handleNextRound();
+        return;
+      }
       if (!canGuess) return;
       await handleGuess(localRound.preGuess);
     },

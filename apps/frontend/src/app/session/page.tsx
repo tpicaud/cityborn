@@ -1,23 +1,43 @@
 'use client';
 
-import type { SessionId } from '@cityborn/api';
+import type { PackId, SessionId } from '@cityborn/api';
 import type { Navigation } from '@cityborn/client/platform';
-import { sessionIdFromSessionPath } from '@cityborn/client/session';
-import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
-import LoadingDialog from '@/components/ui/loaders/LoadingDialog';
+import {
+  launchedPackIdFromSearchParams,
+  sessionIdFromSessionPath,
+} from '@cityborn/client/session';
+import { LoadingScreen } from '@cityborn/design-system';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect } from 'react';
 import Session from '@/features/session/Session';
 import { useNavigation } from '@/lib/navigation';
 
-export default function SessionPage() {
+function SessionRoute() {
   const navigation: Navigation = useNavigation();
   const sessionID: SessionId | null = sessionIdFromSessionPath(usePathname());
+  const launchedPackId: PackId | undefined = launchedPackIdFromSearchParams(
+    Object.fromEntries(useSearchParams()),
+  );
 
   useEffect(() => {
     if (!sessionID) navigation.returnTo('/');
   }, [sessionID, navigation]);
 
-  if (!sessionID) return <LoadingDialog message="Chargement de la session" />;
+  if (!sessionID) return <LoadingScreen />;
 
-  return <Session key={sessionID} sessionID={sessionID} />;
+  return (
+    <Session
+      key={sessionID}
+      sessionID={sessionID}
+      launchedPackId={launchedPackId}
+    />
+  );
+}
+
+export default function SessionPage() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <SessionRoute />
+    </Suspense>
+  );
 }

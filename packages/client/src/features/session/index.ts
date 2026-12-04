@@ -1,8 +1,19 @@
+export type { CatalogRow } from './catalogRows';
 export {
   type SessionInvitation,
   type SessionInvitationOptions,
   useSessionInvitation,
 } from './invitation/useSessionInvitation';
+export {
+  type LobbyLeave,
+  type LobbyLeaveOptions,
+  useLobbyLeave,
+} from './lobby-leave/useLobbyLeave';
+export {
+  type LobbyPack,
+  type LobbyPackOptions,
+  useLobbyPack,
+} from './lobby-pack/useLobbyPack';
 export {
   type PackImageFallback,
   type PackImageFallbackOptions,
@@ -15,17 +26,16 @@ export {
   type SessionLauncherOptions,
   useSessionLauncher,
 } from './sessionLauncher';
-export { sessionIdFromSessionPath } from './sessionPath';
 export {
+  launchedPackIdFromSearchParams,
+  sessionIdFromSessionPath,
+} from './sessionPath';
+export {
+  createLobbyPlayers,
+  formatPlayerCount,
+  type LobbyPlayer,
   type PlayerConnectionStatus,
-  playerConnectionStatus,
-  sortPlayersConnectedFirst,
 } from './sessionPlayers';
-export {
-  type PackSelection,
-  type PackSelectionOptions,
-  usePackSelection,
-} from './usePackSelection';
 export {
   type PlayerKick,
   type PlayerKickOptions,
@@ -36,3 +46,8 @@ export {
   type SessionControllerOptions,
   useSessionController,
 } from './useSessionController';
+export {
+  type ThemeFilteredPacks,
+  type ThemeFilteredPacksOptions,
+  useThemeFilteredPacks,
+} from './useThemeFilteredPacks';
