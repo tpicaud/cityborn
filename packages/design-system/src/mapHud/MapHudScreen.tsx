@@ -2,10 +2,6 @@ import type { ReactNode } from 'react';
 import { styled, View } from 'tamagui';
 import { IconButton } from '../IconButton';
 
-const tabletMockupWidth: number = 1024;
-
-const tabletActionWidth: number = 636;
-
 type MapHudScreenProps = {
   map: ReactNode;
   gauge?: ReactNode;
@@ -68,7 +64,7 @@ const OptionsSlot = styled(View, {
 const BottomBar = styled(View, {
   self: 'center',
   w: '100%',
-  maxW: tabletMockupWidth,
+  maxW: 'tablet-mockup',
   gap: '3 md:10',
   pb: '2 md:4',
   pointerEvents: 'box-none',
@@ -77,7 +73,7 @@ const BottomBar = styled(View, {
 const ActionSlot = styled(View, {
   self: 'center',
   w: '100%',
-  maxW: tabletActionWidth,
+  maxW: 'hud-action-tablet',
   px: '3.5 md:0',
   pointerEvents: 'auto',
 });
