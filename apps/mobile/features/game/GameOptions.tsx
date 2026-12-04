@@ -1,30 +1,11 @@
 import type { GameOptionsMenu } from '@cityborn/client/game';
 import { BodyText, Button, Popup } from '@cityborn/design-system';
-import { useNavigation } from 'expo-router';
-import {
-  type NavigationProp,
-  usePreventRemove,
-} from 'expo-router/react-navigation';
 import { View } from 'tamagui';
+import { useBackInterception } from '@/lib/navigation';
 
 type GameOptionsProps = {
   optionsMenu: GameOptionsMenu;
 };
-
-const BACK_ACTION_TYPES: string[] = ['GO_BACK', 'POP'];
-
-function useBackInterception(onBack: () => void): void {
-  const navigation: NavigationProp<ReactNavigation.RootParamList> =
-    useNavigation();
-
-  usePreventRemove(true, ({ data }) => {
-    if (BACK_ACTION_TYPES.includes(data.action.type)) {
-      onBack();
-      return;
-    }
-    navigation.dispatch(data.action);
-  });
-}
 
 export function GameOptions({ optionsMenu }: GameOptionsProps) {
   useBackInterception(optionsMenu.open);

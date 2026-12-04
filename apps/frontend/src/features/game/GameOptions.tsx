@@ -2,27 +2,15 @@
 
 import type { GameOptionsMenu } from '@cityborn/client/game';
 import { BodyText, Button, Popup } from '@cityborn/design-system';
-import { useEffect } from 'react';
 import { View } from 'tamagui';
+import { useBackInterception } from '@/lib/navigation';
 
 type GameOptionsProps = {
   optionsMenu: GameOptionsMenu;
 };
 
-function useBrowserBackInterception(onBack: () => void): void {
-  useEffect(() => {
-    window.history.pushState(window.history.state, '', window.location.href);
-    const handlePopState: () => void = () => {
-      window.history.pushState(window.history.state, '', window.location.href);
-      onBack();
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [onBack]);
-}
-
 export function GameOptions({ optionsMenu }: GameOptionsProps) {
-  useBrowserBackInterception(optionsMenu.open);
+  useBackInterception(optionsMenu.open);
 
   return (
     <>
