@@ -5,7 +5,7 @@ import {
   SessionSchema,
 } from '@cityborn/api';
 import { Inject, Injectable } from '@nestjs/common';
-import type { ChainableCommander, Redis } from 'ioredis';
+import type Redis from 'ioredis';
 import { z } from 'zod';
 import { REDIS_CLIENT } from '../../redis/redis.module';
 import type { SessionRepository, StoredSession } from './session.repository';
@@ -36,35 +36,29 @@ export class RedisSessionRepository implements SessionRepository {
   }
 
   async save(storedSession: StoredSession): Promise<void> {
-    await this.runTransaction(
-      this.redisClient
-        .multi()
-        .set(
-          `${SESSION_KEY_PREFIX}${storedSession.session.id}`,
-          JSON.stringify({
-            ...storedSession,
-            reconnectTokenHashes: Object.entries(
-              storedSession.reconnectTokenHashes,
-            ),
-          }),
-          'EX',
-          SESSION_TTL_SECONDS,
-        )
-        .zadd(
-          SESSION_EXPIRATIONS_KEY,
-          Date.now() + SESSION_TTL_SECONDS * 1000,
-          storedSession.session.id,
-        ),
-    );
-  }
-
-  async delete(id: SessionId): Promise<void> {
-    await this.runTransaction(
-      this.redisClient
-        .multi()
-        .del(`${SESSION_KEY_PREFIX}${id}`)
-        .zrem(SESSION_EXPIRATIONS_KEY, id),
-    );
+    const results: [Error | null, unknown][] | null = await this.redisClient
+      .multi()
+      .set(
+        `${SESSION_KEY_PREFIX}${storedSession.session.id}`,
+        JSON.stringify({
+          ...storedSession,
+          reconnectTokenHashes: Object.entries(
+            storedSession.reconnectTokenHashes,
+          ),
+        }),
+        'EX',
+        SESSION_TTL_SECONDS,
+      )
+      .zadd(
+        SESSION_EXPIRATIONS_KEY,
+        Date.now() + SESSION_TTL_SECONDS * 1000,
+        storedSession.session.id,
+      )
+      .exec();
+    if (results === null) throw new Error('Session save transaction aborted');
+    const commandError: Error | null =
+      results.map(([error]) => error).find((error) => error !== null) ?? null;
+    if (commandError) throw commandError;
   }
 
   async listActiveIds(): Promise<SessionId[]> {
@@ -79,13 +73,5 @@ export class RedisSessionRepository implements SessionRepository {
       -1,
     );
     return sessionIds.map((sessionId) => SessionIdSchema.parse(sessionId));
-  }
-
-  private async runTransaction(transaction: ChainableCommander): Promise<void> {
-    const results: [Error | null, unknown][] | null = await transaction.exec();
-    if (results === null) throw new Error('Session transaction aborted');
-    const commandError: Error | null =
-      results.map(([error]) => error).find((error) => error !== null) ?? null;
-    if (commandError) throw commandError;
   }
 }

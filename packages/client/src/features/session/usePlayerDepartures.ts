@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  type PlayerId,
-  type Session,
-  type SessionPlayer,
-  SessionStatus,
-} from '@cityborn/api';
+import type { PlayerId, SessionPlayer } from '@cityborn/api';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
 const PLAYER_DEPARTURE_NOTICE_MS: number = 4000;
@@ -25,50 +20,35 @@ export function departedPlayerIDs({
     );
 }
 
-export function formatPlayerDeparture({
-  playerID,
-  status,
-}: {
-  playerID: PlayerId;
-  status: SessionStatus;
-}): string {
-  return status === SessionStatus.IN_LOBBY
-    ? `${playerID} a quitté le lobby`
-    : `${playerID} a quitté la partie`;
-}
-
-export function usePlayerDepartures(session: Session | undefined): string[] {
+export function usePlayerDepartures(
+  players: SessionPlayer[] | undefined,
+): PlayerId[] {
   const previousPlayers: RefObject<SessionPlayer[] | undefined> = useRef<
     SessionPlayer[] | undefined
   >(undefined);
-  const [departureMessages, setDepartureMessages] = useState<string[]>([]);
+  const [announcedPlayerIDs, setAnnouncedPlayerIDs] = useState<PlayerId[]>([]);
 
   useEffect(() => {
     const comparedPlayers: SessionPlayer[] | undefined =
       previousPlayers.current;
-    previousPlayers.current = session?.players;
-    if (!comparedPlayers || !session) return;
+    previousPlayers.current = players;
+    if (!comparedPlayers || !players) return;
 
     const departures: PlayerId[] = departedPlayerIDs({
       previousPlayers: comparedPlayers,
-      players: session.players,
+      players,
     });
-    if (departures.length > 0)
-      setDepartureMessages(
-        departures.map((playerID: PlayerId) =>
-          formatPlayerDeparture({ playerID, status: session.status }),
-        ),
-      );
-  }, [session]);
+    if (departures.length > 0) setAnnouncedPlayerIDs(departures);
+  }, [players]);
 
   useEffect(() => {
-    if (departureMessages.length === 0) return;
+    if (announcedPlayerIDs.length === 0) return;
     const timeout: ReturnType<typeof setTimeout> = setTimeout(
-      () => setDepartureMessages([]),
+      () => setAnnouncedPlayerIDs([]),
       PLAYER_DEPARTURE_NOTICE_MS,
     );
     return () => clearTimeout(timeout);
-  }, [departureMessages]);
+  }, [announcedPlayerIDs]);
 
-  return departureMessages;
+  return announcedPlayerIDs;
 }

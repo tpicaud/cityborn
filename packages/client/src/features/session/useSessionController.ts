@@ -87,7 +87,7 @@ export type SessionController = {
   exitGame: () => Promise<void>;
   leaveLobby: () => Promise<void>;
   leaveGame: () => Promise<void>;
-  playerDepartureMessages: string[];
+  departedPlayerIDs: PlayerId[];
 };
 
 const kickedFromLobbyMessage: string =
@@ -214,7 +214,7 @@ export function useSessionController({
   const [snapshot, setSnapshot] = useState<SessionSnapshot>();
   const session: Session | undefined = snapshot?.session;
   const [isLaunchPending, setIsLaunchPending] = useState<boolean>(true);
-  const playerDepartureMessages: string[] = usePlayerDepartures(session);
+  const departedPlayerIDs: PlayerId[] = usePlayerDepartures(session?.players);
   const [admission, setAdmission] = useState<SessionAdmission>({
     status: 'idle',
   });
@@ -529,6 +529,6 @@ export function useSessionController({
     exitGame: reportActionErrors({ action: exitGame, reportError }),
     leaveLobby: reportActionErrors({ action: leaveLobby, reportError }),
     leaveGame: reportActionErrors({ action: leaveGame, reportError }),
-    playerDepartureMessages,
+    departedPlayerIDs,
   };
 }
