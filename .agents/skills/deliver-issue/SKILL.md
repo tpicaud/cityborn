@@ -7,6 +7,17 @@ description: "Issue GitHub Cityborn à développer, corriger ou délivrer : dev,
 
 Tu es l'**orchestrateur** : chaque étape tourne dans un sous-agent au contexte neuf, et ton contexte ne garde que l'issue et les rapports. Le diff et le code restent dans les sous-agents, pour que chaque étape démarre avec toute son attention.
 
+## Vérifier le grilling
+
+Avant toute préparation, lire la Nature et les labels de l'issue :
+
+```sh
+gh api graphql -F n=<numéro> -f query='query($n:Int!){repository(owner:"tpicaud",name:"cityborn"){issue(number:$n){labels(first:50){nodes{name}} projectItems(first:10){nodes{fieldValueByName(name:"Nature"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}}}' \
+  --jq '.data.repository.issue | {nature: [.projectItems.nodes[].fieldValueByName.name // empty], grillee: any(.labels.nodes[]; .name == "Grillée")}'
+```
+
+Une issue de Nature `DEV` sans `Grillée` arrête la livraison ici : répondre qu'elle doit d'abord être grillée avec `/grill-with-docs`.
+
 ## Préparer le worktree
 
 Appliquer [la préparation](references/prepare.md) avant tout sous-agent, quelle que soit l'origine du checkout.

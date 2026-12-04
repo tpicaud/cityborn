@@ -7,6 +7,18 @@
       "skillPath": "skills/axiom-building-dashboards/SKILL.md",
       "computedHash": "95ee9f8622749b1c4ec3d3093e5450cca5dc9e15900ce3d6a1e8bb9dc86a8fdc"
     },
+    "domain-modeling": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
+      "computedHash": "6dbd300c37a2af209be0a30d415153d9a22aedd196766b73652bc044f667353b"
+    },
+    "grill-with-docs": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+      "computedHash": "35e62aa423aaeab6a414bcac273f56dfb17802ef2334b41b6a3b00f28196c8cf"
+    },
     "grilling": {
       "source": "mattpocock/skills",
       "sourceType": "github",
