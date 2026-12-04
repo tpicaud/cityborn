@@ -4,13 +4,52 @@ import type { Navigation, NavigationPath } from '@cityborn/client/platform';
 import { useRouter } from 'next/navigation';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
 
+const backInterceptionMarker = 'backInterception';
+
+let isLeavingBackInterception: boolean = false;
+
+function currentHistoryState(): object {
+  const state: unknown = window.history.state;
+  return typeof state === 'object' && state !== null ? state : {};
+}
+
+function isOnBackInterceptionEntry(): boolean {
+  return Object.hasOwn(currentHistoryState(), backInterceptionMarker);
+}
+
+function pushBackInterceptionEntry(): void {
+  window.history.pushState(
+    { ...currentHistoryState(), [backInterceptionMarker]: true },
+    '',
+    window.location.href,
+  );
+}
+
+function leaveBackInterceptionEntry(): Promise<void> {
+  if (!isOnBackInterceptionEntry()) return Promise.resolve();
+  isLeavingBackInterception = true;
+  return new Promise<void>((resolve: () => void) => {
+    window.addEventListener(
+      'popstate',
+      () => {
+        isLeavingBackInterception = false;
+        resolve();
+      },
+      { once: true },
+    );
+    window.history.back();
+  });
+}
+
 export function useNavigation(): Navigation {
   const router = useRouter();
 
   return useMemo(
     () => ({
       push: (path: NavigationPath) => router.push(path),
-      returnTo: (path: NavigationPath) => router.replace(path),
+      returnTo: (path: NavigationPath) => {
+        leaveBackInterceptionEntry().then(() => router.replace(path));
+      },
       back: () => router.back(),
     }),
     [router],
@@ -25,9 +64,10 @@ export function useBackInterception(onBack: () => void): void {
   }, [onBack]);
 
   useEffect(() => {
-    window.history.pushState(window.history.state, '', window.location.href);
+    if (!isOnBackInterceptionEntry()) pushBackInterceptionEntry();
     const handlePopState: () => void = () => {
-      window.history.pushState(window.history.state, '', window.location.href);
+      if (isLeavingBackInterception) return;
+      pushBackInterceptionEntry();
       latestOnBack.current();
     };
     window.addEventListener('popstate', handlePopState);
