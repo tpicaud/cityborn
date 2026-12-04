@@ -1156,27 +1156,45 @@ describe('SessionService game operations', () => {
       );
     });
 
-    it('removes the player from a lobby without abandoning any game', async () => {
+    it('removes the host from a lobby without abandoning any game', async () => {
       const session: Session = buildSession({
         players: [
           buildPlayer({ username: 'host' }),
-          buildPlayer({ username: 'bob' }),
+          buildPlayer({ username: 'bob', connected: false }),
+          buildPlayer({ username: 'carol' }),
         ],
       });
       const {
         sessionService,
+        sessionRepository,
         gameService,
       }: ReturnType<typeof buildSessionService> = buildSessionService(session);
+      sessionRepository.find.mockResolvedValue({
+        session,
+        reconnectTokenHashes: {
+          [playerId('host')]: 'host-hash',
+          [playerId('carol')]: 'carol-hash',
+        },
+        roundDeadline: null,
+      });
 
       const leftSession: LeftSession = await sessionService.leave({
-        playerID: playerId('bob'),
+        playerID: playerId('host'),
         sessionID: session.id,
       });
 
       expect(leftSession).toMatchObject({
-        session: { players: [{ username: 'host' }] },
+        session: {
+          hostID: 'carol',
+          players: [{ username: 'bob' }, { username: 'carol' }],
+        },
         abandonedGameId: undefined,
       });
+      expect(sessionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reconnectTokenHashes: { carol: 'carol-hash' },
+        }),
+      );
       expect(gameService.abandonGame).not.toHaveBeenCalled();
     });
 

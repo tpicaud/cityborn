@@ -180,7 +180,17 @@ export class SessionService {
     newHostID: PlayerId,
   ): Promise<Session> {
     return await this.updateSession(sessionID, async ({ session }) => {
-      this.assertHostInLobby({ session, playerID });
+      if (session.currentGame)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_ALREADY_IN_GAME,
+          message: `Session already in game`,
+        });
+
+      if (session.hostID !== playerID)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_FORBIDDEN_HOST,
+          message: `Player is not the host`,
+        });
 
       const newHost = session.players.find(
         (player) => player.username === newHostID && player.connected,
@@ -207,7 +217,17 @@ export class SessionService {
   }): Promise<Session> {
     return await this.updateSession(sessionID, async (storedSession) => {
       const { session }: StoredSession = storedSession;
-      this.assertHostInLobby({ session, playerID });
+      if (session.currentGame)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_ALREADY_IN_GAME,
+          message: `Session already in game`,
+        });
+
+      if (session.hostID !== playerID)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_FORBIDDEN_HOST,
+          message: `Player is not the host`,
+        });
 
       if (kickedPlayerID === playerID)
         throw new ForbiddenException({
@@ -215,7 +235,11 @@ export class SessionService {
           message: `Host cannot kick themselves`,
         });
 
-      this.assertPlayerInSession({ session, playerID: kickedPlayerID });
+      if (!session.players.some((player) => player.username === kickedPlayerID))
+        throw new NotFoundException({
+          code: ErrorCode.SESSION_PLAYER_NOT_FOUND,
+          message: `Player not found in session`,
+        });
 
       session.players = session.players.filter(
         (player) => player.username !== kickedPlayerID,
@@ -231,7 +255,17 @@ export class SessionService {
     gameConfig: GameConfig,
   ): Promise<Session> {
     return await this.updateSession(sessionID, async ({ session }) => {
-      this.assertHostInLobby({ session, playerID });
+      if (session.currentGame)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_ALREADY_IN_GAME,
+          message: `Session already in game`,
+        });
+
+      if (session.hostID !== playerID)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_FORBIDDEN_HOST,
+          message: `Player is not the host`,
+        });
 
       session.gameConfig = gameConfig;
       session.quickPlay = false;
@@ -246,7 +280,17 @@ export class SessionService {
   ): Promise<Session> {
     return await this.updateSession(sessionID, async (storedSession) => {
       const { session }: StoredSession = storedSession;
-      this.assertHostInLobby({ session, playerID });
+      if (session.currentGame)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_ALREADY_IN_GAME,
+          message: `Session already in game`,
+        });
+
+      if (session.hostID !== playerID)
+        throw new ForbiddenException({
+          code: ErrorCode.SESSION_FORBIDDEN_HOST,
+          message: `Player is not the host`,
+        });
 
       const game = await this.gameService.createGame({
         gameConfig: session.gameConfig,
@@ -299,7 +343,11 @@ export class SessionService {
         });
       const game = session.currentGame;
 
-      this.assertPlayerInSession({ session, playerID });
+      if (!session.players.some((player) => player.username === playerID))
+        throw new NotFoundException({
+          code: ErrorCode.SESSION_PLAYER_NOT_FOUND,
+          message: `Player not found in session`,
+        });
 
       const playerConnected = session.players.some(
         (player) => player.username === playerID && player.connected,
@@ -393,7 +441,11 @@ export class SessionService {
   }): Promise<LeftSession> {
     return await this.updateSession(sessionID, async (storedSession) => {
       const { session }: StoredSession = storedSession;
-      this.assertPlayerInSession({ session, playerID });
+      if (!session.players.some((player) => player.username === playerID))
+        throw new NotFoundException({
+          code: ErrorCode.SESSION_PLAYER_NOT_FOUND,
+          message: `Player not found in session`,
+        });
 
       session.players = session.players.filter(
         (player) => player.username !== playerID,
@@ -765,43 +817,6 @@ export class SessionService {
       throw new ForbiddenException({
         code: ErrorCode.SESSION_RECONNECT_FORBIDDEN,
         message: 'Authenticated user does not own this player',
-      });
-  }
-
-  private assertHostInLobby({
-    session,
-    playerID,
-  }: {
-    session: Session;
-    playerID: PlayerId;
-  }): void {
-    if (session.currentGame)
-      throw new ForbiddenException({
-        code: ErrorCode.SESSION_ALREADY_IN_GAME,
-        message: `Session already in game`,
-      });
-
-    if (session.hostID !== playerID)
-      throw new ForbiddenException({
-        code: ErrorCode.SESSION_FORBIDDEN_HOST,
-        message: `Player is not the host`,
-      });
-  }
-
-  private assertPlayerInSession({
-    session,
-    playerID,
-  }: {
-    session: Session;
-    playerID: PlayerId;
-  }): void {
-    const playerExists: boolean = session.players.some(
-      (player) => player.username === playerID,
-    );
-    if (!playerExists)
-      throw new NotFoundException({
-        code: ErrorCode.SESSION_PLAYER_NOT_FOUND,
-        message: `Player not found in session`,
       });
   }
 
