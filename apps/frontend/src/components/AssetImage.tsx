@@ -10,7 +10,7 @@ import shareIcon from '@cityborn/design-system/assets/common/share.svg';
 import clouds from '@cityborn/design-system/assets/decorations/clouds.jpg';
 import globe from '@cityborn/design-system/assets/decorations/globe.png';
 import trophy from '@cityborn/design-system/assets/decorations/trophy.png';
-import logo from '@cityborn/design-system/assets/logo.svg';
+import logo from '@cityborn/design-system/assets/logo.png';
 import monogram from '@cityborn/design-system/assets/monogram.svg';
 import collectionIcon from '@cityborn/design-system/assets/navigation/collection.svg';
 import collectionPressedIcon from '@cityborn/design-system/assets/navigation/collection-pressed.svg';

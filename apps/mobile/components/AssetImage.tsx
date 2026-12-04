@@ -23,7 +23,7 @@ const assetSources: Record<ImageAsset, number> = {
   'decorations/trophy': require('@cityborn/design-system/assets/decorations/trophy.png'),
   'providers/google': require('@cityborn/design-system/assets/providers/google.svg'),
   'providers/apple': require('@cityborn/design-system/assets/providers/apple.svg'),
-  logo: require('@cityborn/design-system/assets/logo.svg'),
+  logo: require('@cityborn/design-system/assets/logo.png'),
   monogram: require('@cityborn/design-system/assets/monogram.svg'),
 };
 
