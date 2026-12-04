@@ -25,6 +25,7 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -130,7 +131,26 @@ export function useSessionController({
   const { sessionApi }: DomainApis = useDomainApis();
   const { user }: CurrentUser = useCurrentUser();
   const queryClient: QueryClient = useQueryClient();
-  const { reportError }: ErrorReporter = useErrorReporter();
+  const { reportError: reportProviderError }: ErrorReporter =
+    useErrorReporter();
+  const isMounted: RefObject<boolean> = useRef<boolean>(false);
+
+  useLayoutEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  const reportError: ErrorReporter['reportError'] = useCallback(
+    (...args) => {
+      if (isMounted.current) reportProviderError(...args);
+    },
+    [reportProviderError],
+  );
+  const navigateHome: () => void = useCallback(() => {
+    if (isMounted.current) navigation.returnTo('/');
+  }, [navigation]);
   const [snapshot, setSnapshot] = useState<SessionSnapshot>();
   const session: Session | undefined = snapshot?.session;
   const [isQuickPlayLaunchPending, setIsQuickPlayLaunchPending] =
@@ -161,8 +181,8 @@ export function useSessionController({
   const leaveKickedSession: () => void = useCallback(() => {
     joinedPlayer.current = null;
     reportError(new UserFacingError(kickedFromLobbyMessage));
-    navigation.returnTo('/');
-  }, [reportError, navigation]);
+    navigateHome();
+  }, [reportError, navigateHome]);
 
   const restoreSession = useCallback(
     async (restoredChannel: SessionChannel) => {
@@ -182,10 +202,10 @@ export function useSessionController({
       } catch (error: unknown) {
         if (!isSessionEntryRejected(error)) throw error;
         reportError(error);
-        navigation.returnTo('/');
+        navigateHome();
       }
     },
-    [sessionID, leaveKickedSession, reportError, navigation],
+    [sessionID, leaveKickedSession, reportError, navigateHome],
   );
 
   const {
@@ -211,14 +231,14 @@ export function useSessionController({
           error,
           'Impossible de charger la partie. Vérifiez votre connexion et réessayez.',
         );
-        navigation.returnTo('/');
+        navigateHome();
       }
     };
     loadSession();
     return () => {
       isActive = false;
     };
-  }, [sessionID, sessionApi, queryClient, navigation, reportError]);
+  }, [sessionID, sessionApi, queryClient, navigateHome, reportError]);
 
   const gameStatus: GameStatus | undefined = session?.currentGame?.status;
   const userId: UserId | undefined = user?.id;
@@ -302,7 +322,7 @@ export function useSessionController({
     })
       .catch((error: unknown) => {
         reportError(error);
-        if (session.mode === SessionMode.SOLO) navigation.returnTo('/');
+        if (session.mode === SessionMode.SOLO) navigateHome();
       })
       .finally(() => setIsQuickPlayLaunchPending(false));
   }, [
@@ -312,7 +332,7 @@ export function useSessionController({
     join,
     startGame,
     reportError,
-    navigation,
+    navigateHome,
   ]);
 
   useEffect(() => {
@@ -321,8 +341,8 @@ export function useSessionController({
       error,
       'Impossible de rejoindre la partie. Vérifiez votre connexion et réessayez.',
     );
-    if (returnToHome) navigation.returnTo('/');
-  }, [error, returnToHome, reportError, navigation]);
+    if (returnToHome) navigateHome();
+  }, [error, returnToHome, reportError, navigateHome]);
 
   const requireSession = (operation: string): Session => {
     if (!session)
@@ -385,13 +405,13 @@ export function useSessionController({
   };
 
   const exitGame = async () => {
-    navigation.returnTo('/');
+    navigateHome();
   };
 
   const leaveGame: () => Promise<void> = async () => {
     await emit(sessionWsEvent.leaveGame);
     joinedPlayer.current = null;
-    navigation.returnTo('/');
+    navigateHome();
   };
 
   return {
