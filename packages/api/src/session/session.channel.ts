@@ -39,7 +39,6 @@ export const sessionWsChannel = {
     reconnect: { payload: SessionReconnectionSchema },
     updateHost: { payload: z.object({ newHostID: PlayerIdSchema }) },
     kickPlayer: { payload: z.object({ kickedPlayerID: PlayerIdSchema }) },
-    leaveLobby: {},
     updateGameConfig: { payload: z.object({ gameConfig: GameConfigSchema }) },
     startGame: {},
     /**
@@ -53,7 +52,13 @@ export const sessionWsChannel = {
     },
     nextRound: {},
     playAgain: {},
-    leaveGame: {},
+    leave: {},
+    /**
+     * @deprecated Utiliser `leave` à la place. Conservé pour les builds mobile
+     * publiées avant que le départ du lobby et de la partie soit commun.
+     * @deprecatedSince 2026-12-04
+     */
+    leaveGame: { deprecated: true },
   },
   serverToClient: {
     update: { payload: SessionSchema },
@@ -66,13 +71,13 @@ export const sessionWsEvent = {
   reconnect: wsEventName(sessionWsChannel, 'reconnect'),
   updateHost: wsEventName(sessionWsChannel, 'updateHost'),
   kickPlayer: wsEventName(sessionWsChannel, 'kickPlayer'),
-  leaveLobby: wsEventName(sessionWsChannel, 'leaveLobby'),
   updateGameConfig: wsEventName(sessionWsChannel, 'updateGameConfig'),
   startGame: wsEventName(sessionWsChannel, 'startGame'),
   guess: wsEventName(sessionWsChannel, 'guess'),
   submitGuess: wsEventName(sessionWsChannel, 'submitGuess'),
   nextRound: wsEventName(sessionWsChannel, 'nextRound'),
   playAgain: wsEventName(sessionWsChannel, 'playAgain'),
+  leave: wsEventName(sessionWsChannel, 'leave'),
   leaveGame: wsEventName(sessionWsChannel, 'leaveGame'),
 } satisfies WsClientEventNames<typeof sessionWsChannel>;
 

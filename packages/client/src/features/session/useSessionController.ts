@@ -492,7 +492,7 @@ export function useSessionController({
     await leaveJoinedLobby({
       hasJoined: joinedPlayer.current !== null,
       leave: async () => {
-        await emit(sessionWsEvent.leaveLobby);
+        await emit(sessionWsEvent.leave);
         joinedPlayer.current = null;
       },
       returnToSocial: () => navigation.returnTo('/social'),
@@ -500,7 +500,7 @@ export function useSessionController({
   };
 
   const leaveGame: () => Promise<void> = async () => {
-    await emit(sessionWsEvent.leaveGame);
+    await emit(sessionWsEvent.leave);
     joinedPlayer.current = null;
     navigateHome();
   };
