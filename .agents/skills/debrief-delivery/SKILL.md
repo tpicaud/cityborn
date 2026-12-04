@@ -6,21 +6,20 @@ disable-model-invocation: true
 
 # Débriefer une livraison
 
-La rétro améliore l'**environnement** des agents, jamais le code livré : pour chaque difficulté de la livraison, elle cherche ce qui l'a laissée passer et propose le garde-fou qui l'arrête la prochaine fois. Elle propose seulement ; rien ne change tant que le dev n'a pas retenu une proposition.
+La rétro améliore l'**environnement** des agents à partir d'une livraison `deliver-issue` : pour chaque difficulté, elle cherche ce qui l'a laissée passer et propose le garde-fou qui l'arrête la prochaine fois.
 
 ## Étapes
 
-1. Charger le skill `agent-docs`.
-2. Lire les [sources](#sources) de la livraison que le dev désigne par sa PR ou son issue.
-3. Relever chaque [difficulté](#difficultés).
-4. Pour chaque difficulté, rédiger une proposition selon les [règles](#propositions).
-5. Présenter les propositions de la plus grave à la moins grave, puis attendre le choix du dev.
+1. Lire les [sources](#sources) de la livraison que le dev désigne par sa PR ou son issue.
+2. Relever chaque [difficulté](#difficultés).
+3. Pour chaque difficulté, rédiger une proposition selon les [règles](#propositions).
+4. Présenter les propositions dans l'ordre de gravité de leurs difficultés, puis s'arrêter : le dev retient celles à appliquer.
 
-L'étape 4 est terminée quand chaque difficulté a sa proposition, ou la raison tirée des sources pour laquelle aucun garde-fou ne l'aurait arrêtée.
+L'étape 2 est terminée quand chaque correction en recette et chaque finding transmis à un correcteur figurent parmi les difficultés ; l'étape 3 quand chaque difficulté a sa proposition, ou la raison tirée des sources pour laquelle aucun garde-fou ne l'aurait arrêtée.
 
 ## Sources
 
-- **Livraison** : l'issue, la PR et sa description, dont le verdict donne le nombre de tours et la tête relue au dernier tour.
+- **Livraison** : l'issue, la PR et sa description, dont le verdict donne le nombre de tours et la tête relue.
 - **Corrections en recette** : `git log -p --no-merges <tête relue>..origin/<branche>`, ou les commits de la PR après la tête relue si elle est mergée.
 - **Orchestrateur** : le journal de session qui a lancé `deliver-issue` sur l'issue, retrouvé dans les journaux de session de la machine par l'URL de la PR. Il porte le rapport de chaque sous-agent : findings de chaque tour, sort donné par chaque correcteur, statuts `blocked`.
 - **Sous-agents** : le transcript de chacun, retrouvé par l'identifiant que rend son lancement dans le journal de l'orchestrateur (sous-agent natif dans le dossier `subagents/` de la session, tâche déléguée par son thread). Les lire seulement là où une difficulté l'exige :
@@ -44,18 +43,16 @@ Par gravité décroissante :
 ## Propositions
 
 - Chaque proposition cite son **moment** : l'étape (dev, review ou correcteur du tour n, recette) et l'ID de finding, le sha ou l'extrait de transcript qui la justifie. Une proposition sans moment est écartée.
-- Classer d'abord la règle en cause :
-  - **mécanique** (motif syntaxique, API interdite, forme d'import, emplacement de fichier) : un check, même quand la règle existe déjà en prose dans `AGENTS.md` ou un skill, dont la phrase est alors retirée ;
-  - **jugement** (cohérence entre fichiers, découpage, nommage) : une règle de review.
-- Avant de proposer un check, lire ce que lance `pnpm verify`, `biome.json`, `lint-rules/` et la CI : un check existant mais débranché ou contourné fait la proposition.
-- Une nouvelle règle de jugement va là où le reviewer la lit ; `AGENTS.md`, chargé dans chaque session, reçoit seulement des retraits et des pointeurs.
-- Destination, d'après le constat :
+- Chaque proposition prend sa destination dans le tableau, en testant d'abord si la règle en cause est **mécanique** : motif syntaxique, API interdite, forme d'import, emplacement de fichier.
+- Avant de proposer un check, lire ce que lancent `pnpm verify` et la CI : un check existant mais débranché ou contourné fait la proposition.
+- Avant de proposer une règle, lire sa destination : une règle existante qui couvre le cas se clarifie ou devient un check.
+- `AGENTS.md`, chargé dans chaque session, reçoit seulement des retraits et des pointeurs.
 
 | Constat | Destination |
 |---|---|
-| Erreur mécanique | un check lancé par `pnpm verify` : règle biome ou grit, test, script |
-| Défaut de jugement transverse raté en review | la checklist de `review-pr` |
-| Règle d'un périmètre manquante, floue ou contredite | le skill `conventions-*` de ce périmètre |
+| Règle **mécanique** enfreinte, même déjà écrite en prose | un check lancé par `pnpm verify` (règle biome ou grit, test, script), et la phrase en prose retirée |
+| Défaut de **jugement** transverse raté en review | la checklist de `review-pr` |
+| Règle de **jugement** d'un périmètre manquante, floue ou contredite | le skill `conventions-*` de ce périmètre |
 | Issue ambiguë, incomplète ou trop large | `manage-issue` |
 | Consigne, transmission ou boucle qui égare un sous-agent | `deliver-issue` |
 | Recherche longue d'un fichier ou d'une règle | un pointeur dans le document que l'agent lisait déjà |
