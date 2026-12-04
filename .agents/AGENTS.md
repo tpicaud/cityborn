@@ -76,6 +76,14 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 - **Commit** : une seule ligne courte, en anglais, au format Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`…), sans corps ; un commit écrit par une IA se termine par son trailer `Co-Authored-By`.
 - **PR** : publiée en draft, titre au format `#<num_issue> - <titre_issue>`.
 
+## Glossaire et ADR
+
+- **Grilling** : à qui veut challenger un plan ou une idée, proposer `/grill-with-docs`, seul à charger `grilling`.
+- **Grilling hors tâche technique** : registre produit, code confronté en comportement produit, sans ADR.
+- **Glossaire** : `GLOSSARY.md` racine unique, une sous-section par domaine métier ; entrée ``**Terme** (`codeName`) :``, terme et définition en français, terme et nom de code uniques ; synonymes en `_À éviter_`.
+- **Code** : un terme du glossaire s'y écrit par son nom de code.
+- **ADR** : en français dans `docs/adr/` ; elles font foi, tout écart remontant à l'utilisateur.
+
 ## Garde-fous
 
 - Créer une nouvelle migration Prisma (`pnpm db:dev:migrate`) plutôt que modifier une migration appliquée ou mergée.
@@ -86,6 +94,6 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 
 - La doc agents porte des règles réutilisables, jamais l'implémentation d'un changement : une règle n'entre que si elle s'applique à du code que le changement ne touche pas.
 - Une convention modifiée met à jour, dans le même lot, ce fichier si elle est transverse, sinon le skill concerné ; jamais les deux.
-- Créer ou modifier un document dans `docs/` uniquement sur demande explicite de l'utilisateur.
+- Créer ou modifier un document dans `docs/`, hors `docs/adr/`, uniquement sur demande explicite de l'utilisateur.
 - Le `README.md` racine se limite à la présentation, l’installation, le lancement des apps et tests, et l’architecture générale.
 - Actualiser les informations obsolètes du `README.md` dans le même lot ; tout nouveau sujet nécessite une demande explicite.
