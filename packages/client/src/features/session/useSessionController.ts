@@ -148,6 +148,9 @@ export function useSessionController({
     },
     [reportProviderError],
   );
+  const navigateHome: () => void = useCallback(() => {
+    if (isMounted.current) navigation.returnTo('/');
+  }, [navigation]);
   const [snapshot, setSnapshot] = useState<SessionSnapshot>();
   const session: Session | undefined = snapshot?.session;
   const [isQuickPlayLaunchPending, setIsQuickPlayLaunchPending] =
@@ -176,15 +179,13 @@ export function useSessionController({
   const joinInProgress: RefObject<boolean> = useRef<boolean>(false);
 
   const leaveKickedSession: () => void = useCallback(() => {
-    if (!isMounted.current) return;
     joinedPlayer.current = null;
     reportError(new UserFacingError(kickedFromLobbyMessage));
-    navigation.returnTo('/');
-  }, [reportError, navigation]);
+    navigateHome();
+  }, [reportError, navigateHome]);
 
   const restoreSession = useCallback(
     async (restoredChannel: SessionChannel) => {
-      if (!isMounted.current) return;
       const player: JoinedSessionPlayer | null = joinedPlayer.current;
       if (!player) return;
       try {
@@ -199,13 +200,12 @@ export function useSessionController({
           leaveKickedSession,
         });
       } catch (error: unknown) {
-        if (!isMounted.current) return;
         if (!isSessionEntryRejected(error)) throw error;
         reportError(error);
-        navigation.returnTo('/');
+        navigateHome();
       }
     },
-    [sessionID, leaveKickedSession, reportError, navigation],
+    [sessionID, leaveKickedSession, reportError, navigateHome],
   );
 
   const {
@@ -223,22 +223,22 @@ export function useSessionController({
         const fetchedSession: Session = await queryClient.query(
           sessionQueryOptions({ sessionApi, sessionId: sessionID }),
         );
-        if (!isActive || !isMounted.current) return;
+        if (!isActive) return;
         setSnapshot({ session: fetchedSession, receivedAt: performance.now() });
       } catch (error: unknown) {
-        if (!isActive || !isMounted.current) return;
+        if (!isActive) return;
         reportError(
           error,
           'Impossible de charger la partie. Vérifiez votre connexion et réessayez.',
         );
-        navigation.returnTo('/');
+        navigateHome();
       }
     };
     loadSession();
     return () => {
       isActive = false;
     };
-  }, [sessionID, sessionApi, queryClient, navigation, reportError]);
+  }, [sessionID, sessionApi, queryClient, navigateHome, reportError]);
 
   const gameStatus: GameStatus | undefined = session?.currentGame?.status;
   const userId: UserId | undefined = user?.id;
@@ -251,7 +251,6 @@ export function useSessionController({
   useEffect(
     () =>
       sessionChannel?.on(sessionWsServerEvent.update, (incoming: Session) => {
-        if (!isMounted.current) return;
         setSnapshot({ session: incoming, receivedAt: performance.now() });
       }),
     [sessionChannel],
@@ -273,8 +272,7 @@ export function useSessionController({
 
   const join = useCallback(
     async (playerID: PlayerId) => {
-      if (!isMounted.current || joinInProgress.current || joinedPlayer.current)
-        return;
+      if (joinInProgress.current || joinedPlayer.current) return;
       if (!session || !playerID)
         throw new Error(
           'Joining session failed: session or player not initialized',
@@ -289,11 +287,10 @@ export function useSessionController({
           playerID,
           userId: user?.id,
         });
-        if (!isMounted.current) return;
         joinedPlayer.current = admittedPlayer;
         setAdmission({ status: 'admitted', playerID: admittedPlayer.playerID });
       } catch (error: unknown) {
-        if (isMounted.current) setAdmission({ status: 'rejected', error });
+        setAdmission({ status: 'rejected', error });
       } finally {
         joinInProgress.current = false;
       }
@@ -319,18 +316,15 @@ export function useSessionController({
       playerID: automaticPlayerID,
       join,
       startGame: async () => {
-        if (!isMounted.current || !joinedPlayer.current) return;
+        if (!joinedPlayer.current) return;
         await startGame();
       },
     })
       .catch((error: unknown) => {
-        if (!isMounted.current) return;
         reportError(error);
-        if (session.mode === SessionMode.SOLO) navigation.returnTo('/');
+        if (session.mode === SessionMode.SOLO) navigateHome();
       })
-      .finally(() => {
-        if (isMounted.current) setIsQuickPlayLaunchPending(false);
-      });
+      .finally(() => setIsQuickPlayLaunchPending(false));
   }, [
     connectionStatus,
     session,
@@ -338,7 +332,7 @@ export function useSessionController({
     join,
     startGame,
     reportError,
-    navigation,
+    navigateHome,
   ]);
 
   useEffect(() => {
@@ -347,8 +341,8 @@ export function useSessionController({
       error,
       'Impossible de rejoindre la partie. Vérifiez votre connexion et réessayez.',
     );
-    if (returnToHome) navigation.returnTo('/');
-  }, [error, returnToHome, reportError, navigation]);
+    if (returnToHome) navigateHome();
+  }, [error, returnToHome, reportError, navigateHome]);
 
   const requireSession = (operation: string): Session => {
     if (!session)
@@ -411,14 +405,13 @@ export function useSessionController({
   };
 
   const exitGame = async () => {
-    navigation.returnTo('/');
+    navigateHome();
   };
 
   const leaveGame: () => Promise<void> = async () => {
     await emit(sessionWsEvent.leaveGame);
-    if (!isMounted.current) return;
     joinedPlayer.current = null;
-    navigation.returnTo('/');
+    navigateHome();
   };
 
   return {
