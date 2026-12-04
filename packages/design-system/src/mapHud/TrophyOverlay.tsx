@@ -3,14 +3,6 @@ import { ScrollView, styled, Text, View } from 'tamagui';
 import { type AssetImageProps, useAssetImage } from '../assetImage';
 import { verticalGradient } from '../palette';
 
-const phoneCardWidth: number = 371;
-
-const tabletCardWidth: number = 620;
-
-const phoneTrophySize: number = 226;
-
-const tabletTrophySize: number = 378;
-
 const cloudsAspectRatio: number = 371 / 201;
 
 type TrophyOverlayProps = {
@@ -44,7 +36,7 @@ const CenteredColumn = styled(View, {
 
 const CardSlot = styled(View, {
   w: '100%',
-  maxW: `${phoneCardWidth}px md:${tabletCardWidth}px`,
+  maxW: 'trophy-card md:trophy-card-tablet',
   pt: '20 md:36',
 });
 
@@ -97,8 +89,8 @@ const TrophySlot = styled(View, {
 });
 
 const Trophy = styled(View, {
-  w: `${phoneTrophySize}px md:${tabletTrophySize}px`,
-  h: `${phoneTrophySize}px md:${tabletTrophySize}px`,
+  w: 'trophy md:trophy-tablet',
+  h: 'trophy md:trophy-tablet',
 });
 
 const ScorePill = styled(View, {

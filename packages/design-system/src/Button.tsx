@@ -34,13 +34,13 @@ const ButtonSocket = styled(View, {
         borderColor: 'cta-border',
       },
       secondary: {
-        pb: '3px md:5px',
+        pb: '0.75 md:1.25',
         rounded: '3xl md:10',
         bg: 'cta-backdrop',
         borderColor: 'cta-border',
       },
       tertiary: {
-        pb: '3px md:5px',
+        pb: '0.75 md:1.25',
         rounded: '3xl md:10',
         bg: 'cta-backdrop',
         borderColor: 'cta-border',
@@ -98,7 +98,7 @@ const ButtonFace = styled(PressableFrame, {
         backgroundImage: verticalGradient('blue'),
         boxShadow:
           'relief-blue press:relief-pressed md:relief-blue-tablet md:press:relief-pressed-tablet',
-        y: 'press:3px md:press:5px',
+        y: 'press:0.75 md:press:1.25',
       },
       tertiary: {
         minH: '16 md:24',
@@ -106,7 +106,7 @@ const ButtonFace = styled(PressableFrame, {
         backgroundImage: verticalGradient('yellow'),
         boxShadow:
           'relief-yellow press:relief-pressed md:relief-yellow-tablet md:press:relief-pressed-tablet',
-        y: 'press:3px md:press:5px',
+        y: 'press:0.75 md:press:1.25',
       },
       outline: {
         minH: '14 md:20',

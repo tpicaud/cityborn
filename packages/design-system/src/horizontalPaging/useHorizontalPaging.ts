@@ -5,6 +5,7 @@ import {
   type ScrollViewProps,
   useMedia,
 } from 'tamagui';
+import { useDesktopScale } from '../desktopScale';
 import { edgeFade } from './edgeFade';
 
 type RowExtent = {
@@ -65,12 +66,14 @@ export function useHorizontalPaging({
   const [canScrollBack, setCanScrollBack] = useState<boolean>(false);
   const [canScrollForward, setCanScrollForward] = useState<boolean>(false);
   const { md, hoverable }: ReturnType<typeof useMedia> = useMedia();
+  const desktopScale: number = useDesktopScale();
   const { maskImage, depth }: ReturnType<typeof edgeFade> = edgeFade({
     canScrollBack,
     canScrollForward,
     arrowsOnEdges,
     md,
     hoverable,
+    desktopScale,
   });
 
   const maxOffset = (): number =>

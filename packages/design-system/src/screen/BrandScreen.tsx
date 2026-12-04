@@ -18,16 +18,6 @@ import {
 import { type AssetImageProps, useAssetImage } from '../assetImage';
 import { Screen } from './Screen';
 
-type LogoSize = {
-  width: number;
-  height: number;
-};
-
-const phoneLogoSize: LogoSize = { width: 156, height: 162 };
-
-const tabletLogoSize: LogoSize = { width: 244, height: 253 };
-
-const tabletActionsWidth: number = 560;
 const spaciousMinHeight: number = 768;
 
 type Density = 'compact' | 'spacious' | undefined;
@@ -35,11 +25,15 @@ type Density = 'compact' | 'spacious' | undefined;
 const Logo = styled(View, {
   self: 'center',
   mt: '5 md:28',
-  w: `${phoneLogoSize.width}px md:${tabletLogoSize.width}px`,
-  h: `${phoneLogoSize.height}px md:${tabletLogoSize.height}px`,
+  w: 'brand-logo-width md:brand-logo-width-tablet',
+  h: 'brand-logo-height md:brand-logo-height-tablet',
   variants: {
     density: {
-      compact: { mt: '2', w: '24', h: '24' },
+      compact: {
+        mt: '2 desktop:10',
+        w: '24 desktop:40',
+        h: '24 desktop:40',
+      },
       spacious: { mt: '6 md:10', w: '32 md:40', h: '32 md:40' },
     },
   } satisfies Record<string, Record<string, ViewProps>>,
@@ -49,7 +43,7 @@ const Separator = styled(View, {
   mt: '11 md:16',
   variants: {
     density: {
-      compact: { mt: '3' },
+      compact: { mt: '3 desktop:8' },
       spacious: { mt: '6 md:8' },
     },
   } satisfies Record<string, Record<string, ViewProps>>,
@@ -66,7 +60,7 @@ const Headline = styled(View, {
   mt: '8 md:14',
   variants: {
     density: {
-      compact: { mt: '3' },
+      compact: { mt: '3 desktop:6' },
       spacious: { mt: '3 md:6' },
     },
   } satisfies Record<string, Record<string, ViewProps>>,
@@ -94,16 +88,16 @@ const HeadlineTitle = styled(Text, {
 const Actions = styled(View, {
   self: 'center',
   w: '100%',
-  maxW: tabletActionsWidth,
+  maxW: 'brand-actions-tablet',
   gap: '11 md:16',
   mt: '8 md:12',
   px: '1.5 md:0',
   variants: {
     density: {
       compact: {
-        mt: '4',
+        mt: '4 desktop:8',
         px: '5 md:0',
-        gap: '3',
+        gap: '3 desktop:10',
       },
       spacious: {
         mt: '6 md:8',

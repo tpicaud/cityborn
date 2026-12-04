@@ -11,6 +11,7 @@ export { BrandedButton } from './src/BrandedButton';
 export * from './src/Button';
 export { CardRow } from './src/CardRow';
 export { CopyableCode } from './src/CopyableCode';
+export { desktopScaleStyle, useDesktopScale } from './src/desktopScale';
 export { FooterLink, FooterLinks } from './src/FooterLinks';
 export { Footnote, FootnoteLink, Footnotes } from './src/Footnotes';
 export { FormFields } from './src/FormFields';

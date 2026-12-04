@@ -3,8 +3,6 @@ import { ScrollView, styled, Text, View } from 'tamagui';
 import { IconButton } from '../IconButton';
 import { ScreenFrame } from './ScreenFrame';
 
-const tabletMockupWidth: number = 1024;
-
 type ScreenProps = {
   title?: string;
   onBack?: () => void;
@@ -33,7 +31,7 @@ const ScreenBody = styled(View, {
 const ScreenColumn = styled(View, {
   self: 'center',
   w: '100%',
-  maxW: tabletMockupWidth,
+  maxW: 'tablet-mockup',
   px: '4 md:10',
 });
 
