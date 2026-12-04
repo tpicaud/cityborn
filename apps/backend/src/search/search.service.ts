@@ -1,12 +1,16 @@
 import {
   ErrorCode,
   type GuessObjectSearchResult,
+  type WorldLocation,
   type WorldLocationSearchResult,
 } from '@cityborn/api';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { GuessObjectService } from '../guess-object/guess-object.service';
 import { GuessObjectMapper } from '../guess-object/mappers/guess-object.mapper';
-import { NominatimService } from '../nominatim/nominatim.service';
+import {
+  type NominatimItemResponse,
+  NominatimService,
+} from '../nominatim/nominatim.service';
 import { WikidataService } from '../wikidata/wikidata.service';
 import { WorldLocationMapper } from '../world-location/mapper/world-location.mapper';
 import { WorldLocationService } from '../world-location/world-location.service';
@@ -41,15 +45,17 @@ export class SearchService {
     const guessObjectDraft =
       GuessObjectMapper.toGuessObjectDraft(wikidata_response);
 
-    if (wikidata_response.world_location_id && wikidata_response.osm_type) {
-      const worldLocation = await this.searchWorldLocationById(
-        wikidata_response.world_location_id,
-        wikidata_response.osm_type,
-      );
-      return { ...guessObjectDraft, world_location: worldLocation };
-    }
+    const worldLocation: WorldLocationSearchResult | null =
+      wikidata_response.world_location_id && wikidata_response.osm_type
+        ? await this.findWorldLocationById({
+            id: wikidata_response.world_location_id,
+            osm_type: wikidata_response.osm_type,
+          })
+        : null;
 
-    return guessObjectDraft;
+    return worldLocation
+      ? { ...guessObjectDraft, world_location: worldLocation }
+      : guessObjectDraft;
   }
 
   async searchGuessObjectByName(
@@ -92,32 +98,17 @@ export class SearchService {
     id: string,
     osm_type: string,
   ): Promise<WorldLocationSearchResult> {
-    const nominatimOsmType = normalizeNominatimOsmType(osm_type);
-    const db_world_location =
-      await this.worldLocationService.findByExternalIdentifier(
-        nominatimOsmType,
-        id,
-      );
-    if (db_world_location) {
-      return db_world_location;
-    }
+    const worldLocation: WorldLocationSearchResult | null =
+      await this.findWorldLocationById({ id, osm_type });
 
-    const nominatim_response = await this.nominatimService.findByOsmId(
-      id,
-      nominatimOsmType,
-    );
-
-    if (!nominatim_response) {
+    if (!worldLocation) {
       throw new NotFoundException({
         code: ErrorCode.WORLD_LOCATION_NOT_FOUND,
         message: 'No location found for the provided ID',
       });
     }
 
-    const world_locations =
-      WorldLocationMapper.toWorldLocationFromNominatimItem(nominatim_response);
-
-    return world_locations;
+    return worldLocation;
   }
 
   async searchWorldLocationByName(
@@ -126,6 +117,33 @@ export class SearchService {
     const nominatim_response = await this.nominatimService.searchByName(query);
     return nominatim_response.results.map((res) =>
       WorldLocationMapper.toWorldLocationFromNominatimItem(res),
+    );
+  }
+
+  private async findWorldLocationById({
+    id,
+    osm_type,
+  }: {
+    id: string;
+    osm_type: string;
+  }): Promise<WorldLocationSearchResult | null> {
+    const nominatimOsmType: NominatimOsmType =
+      normalizeNominatimOsmType(osm_type);
+    const db_world_location: WorldLocation | null =
+      await this.worldLocationService.findByExternalIdentifier(
+        nominatimOsmType,
+        id,
+      );
+    if (db_world_location) {
+      return db_world_location;
+    }
+
+    const nominatim_response: NominatimItemResponse | null =
+      await this.nominatimService.findByOsmId(id, nominatimOsmType);
+
+    return (
+      nominatim_response &&
+      WorldLocationMapper.toWorldLocationFromNominatimItem(nominatim_response)
     );
   }
 }
