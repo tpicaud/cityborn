@@ -33,6 +33,7 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 - **Cohésion** : une notion a une seule maison, dans le domaine, la feature ou le socle qui la possède.
   - Symptôme : modifier une notion oblige à toucher plusieurs fichiers qui n'en portent chacun qu'un morceau.
 - **Duplication** : un fragment identique entre responsabilités distinctes se factorise au troisième usage réel.
+  - Une garde `if` puis `throw` reste écrite dans chaque fonction qui l'applique, quel que soit son nombre d'usages.
 - **Rangement** :
   - dès deux fichiers, une responsabilité a son sous-dossier nommé d'après elle ;
   - un fichier seul va chez son unique consommateur, sinon à la racine de son propriétaire ;
