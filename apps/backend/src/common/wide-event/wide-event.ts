@@ -41,7 +41,7 @@ export interface WsWideEventInit extends WideEventInitBase {
   socketId: string;
 }
 
-export const WS_CONNECT_EVENT_NAME = 'connect';
+export const WS_CONNECT_EVENT_NAME: 'connect' = 'connect';
 
 export type WsWideEventName =
   | WsClientEventName

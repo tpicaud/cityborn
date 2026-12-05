@@ -9,7 +9,7 @@ import type {
 import { backendConfig } from '../../config/backend.config';
 import type { WideEventClsStore } from '../wide-event/wide-event.service';
 
-const AXIOM_EU_EDGE_DOMAIN = 'eu-central-1.aws.edge.axiom.co';
+const AXIOM_EU_EDGE_DOMAIN: string = 'eu-central-1.aws.edge.axiom.co';
 
 export interface LoggerTransportEnvironment {
   isProduction: boolean;
