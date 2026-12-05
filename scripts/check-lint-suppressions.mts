@@ -28,14 +28,14 @@ const lintedExtensions: string[] = [
 const listRepositoryFiles = (): string[] => {
   const result: SpawnSyncReturns<string> = spawnSync(
     'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard'],
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
     { encoding: 'utf8' },
   );
   if (result.status !== 0) {
     throw new Error(`git ls-files a échoué : ${result.stderr}`);
   }
   return result.stdout
-    .split('\n')
+    .split('\0')
     .filter((file: string): boolean => file !== '');
 };
 
