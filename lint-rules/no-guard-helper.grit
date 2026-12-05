@@ -1,0 +1,46 @@
+language js
+
+pattern guard_exit() {
+  or {
+    JsThrowStatement(),
+    JsReturnStatement(argument=.),
+    JsBlockStatement(statements=[JsThrowStatement()]),
+    JsBlockStatement(statements=[JsReturnStatement(argument=.)])
+  }
+}
+
+pattern guard_statement() {
+  or {
+    JsThrowStatement(),
+    JsVariableStatement() as $declaration where {
+      $declaration <: r"const\s[\s\S]*"
+    },
+    JsIfStatement(consequent=guard_exit(), else_clause=.)
+  }
+}
+
+pattern guard_body() {
+  JsFunctionBody(statements=$statements) where {
+    $statements <: every guard_statement(),
+    $statements <: contains JsThrowStatement()
+  }
+}
+
+or {
+  JsMethodClassMember(modifiers=$modifiers, return_type_annotation=$return_type, body=guard_body()) where {
+    $modifiers <: contains "private"
+  },
+  JsFunctionDeclaration(return_type_annotation=$return_type, body=guard_body()) as $function where {
+    not $function <: within JsExport() ,
+    not $function <: within JsFunctionBody()
+  },
+  JsVariableStatement(declaration=JsVariableDeclaration(declarators=[
+    JsVariableDeclarator(initializer=JsInitializerClause(expression=JsArrowFunctionExpression(return_type_annotation=$return_type, body=guard_body()))),
+  ])) as $arrow where { not $arrow <: within JsFunctionBody() }
+} as $helper where {
+  not $return_type <: contains or {
+    TsAssertsReturnType(),
+    TsNeverType()
+  },
+  register_diagnostic(span=$helper, message="Helper de garde interdit : écrire chaque garde if/throw dans la fonction qui l'applique.")
+}
