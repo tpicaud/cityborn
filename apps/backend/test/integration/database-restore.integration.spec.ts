@@ -153,7 +153,7 @@ describe('Database backup restoration', () => {
       await waitForPostgres(remainingAttempts - 1);
     }
   };
-  const fixtureSql = `
+  const fixtureSql: string = `
     CREATE TYPE public.mood AS ENUM ('happy', 'sad');
     CREATE TABLE public."User" (id serial PRIMARY KEY, name text NOT NULL, mood public.mood);
     CREATE TABLE public.child (id integer PRIMARY KEY, user_id integer REFERENCES public."User");

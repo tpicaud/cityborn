@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { MAIL_CONFIG, type MailConfig } from '../../config/config.module';
 import type { MailProvider, SendMailOptions } from './mail.provider';
 
-const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
+const BREVO_API_URL: string = 'https://api.brevo.com/v3/smtp/email';
 
 @Injectable()
 export class BrevoSmtpMailProvider implements MailProvider {

@@ -42,7 +42,7 @@ type WsChannelCallbacks<Definition extends WsChannel> =
     reportError: ReportError;
   };
 
-const CONNECTION_FAILED_MESSAGE = 'La connexion au serveur a échoué';
+const CONNECTION_FAILED_MESSAGE: string = 'La connexion au serveur a échoué';
 
 export function useWsChannel<Definition extends WsChannel>({
   restoreChannel,
@@ -72,7 +72,7 @@ export function useWsChannel<Definition extends WsChannel>({
   });
 
   useEffect(() => {
-    let mounted = true;
+    let mounted: boolean = true;
     let openedSocket: SocketConnection | null = null;
     let supervision: WsConnectionSupervision | null = null;
 
