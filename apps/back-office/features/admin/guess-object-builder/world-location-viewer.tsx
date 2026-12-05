@@ -19,7 +19,7 @@ export const WorldLocationViewer: React.FC<GoogleMapsProps> = ({
   world_location,
 }) => {
   const defaultCenter = { lat: 48.8566, lng: 2.3522 };
-  const defaultZoom = 5;
+  const defaultZoom: number = 5;
 
   return (
     <APIProvider apiKey={API_KEY} libraries={['geometry']}>
