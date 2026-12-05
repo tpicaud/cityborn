@@ -29,6 +29,7 @@ L'étape 4 est terminée quand chaque fichier du diff, ou du delta en relecture,
 - **Règles d'`AGENTS.md`** : chaque règle, dont chaque symptôme de « Découpage ».
 - **Skills de conventions** : chaque règle des skills chargés à l'étape 3.
 - **Tests** : chaque comportement ajouté ou modifié est couvert par un test.
+- **Exceptions de lint** : la raison de chaque `biome-ignore` ajouté justifie l'exception.
 - **Documentation** : une convention modifiée est reflétée dans `AGENTS.md` ou le skill concerné ; aucun ajout ne décrit l'implémentation du diff (noms de fichiers, comportement d'un cas particulier).
 
 ## Format des findings
