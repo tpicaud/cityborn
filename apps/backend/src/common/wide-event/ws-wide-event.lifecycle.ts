@@ -32,7 +32,7 @@ export class WsWideEventLifecycle {
       );
       return this.wideEventService.run(init, () => {
         this.enrichSocketAuth(client);
-        let completed = false;
+        let completed: boolean = false;
         return defer(handler)
           .pipe(
             tap({

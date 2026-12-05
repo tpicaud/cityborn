@@ -8,9 +8,9 @@ import {
   ManifestSchema,
 } from './version-manifest.schema';
 
-export const API_MIN_SUPPORTED_VERSION_HEADER_NAME =
+export const API_MIN_SUPPORTED_VERSION_HEADER_NAME: string =
   'X-Api-Min-Supported-Version';
-export const API_CURRENT_VERSION_HEADER_NAME = 'X-Api-Current-Version';
+export const API_CURRENT_VERSION_HEADER_NAME: string = 'X-Api-Current-Version';
 
 export interface ApiVersionInfo {
   minSupportedVersion: number;

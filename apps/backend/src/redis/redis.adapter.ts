@@ -50,7 +50,7 @@ export class RedisIoAdapter extends IoAdapter {
       });
     });
 
-    let connected = false;
+    let connected: boolean = false;
     try {
       await pubClient.connect();
       await subClient.connect();

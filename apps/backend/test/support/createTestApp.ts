@@ -13,7 +13,7 @@ export async function createTestApp(
     bufferLogs: true,
   });
 
-  let initialized = false;
+  let initialized: boolean = false;
   try {
     await configureApp(app);
     await app.init();
