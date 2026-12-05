@@ -421,7 +421,7 @@ export class AuthService {
     const sanitized = base.replace(/\s+/g, '').toLowerCase();
 
     let username: string = sanitized;
-    let exists = true;
+    let exists: boolean = true;
 
     while (exists) {
       const suffix = Math.floor(1000 + Math.random() * 9000);

@@ -1,1 +1,1 @@
-export const CITYBORN_CONTACT_EMAIL = 'contact@cityborn.app';
+export const CITYBORN_CONTACT_EMAIL: string = 'contact@cityborn.app';
