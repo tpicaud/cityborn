@@ -7,7 +7,7 @@ Monorepo pnpm/turbo, TypeScript partout. Ce fichier ne porte que le contexte tra
 ### Type-safe
 
 - Aucun `any`.
-- Corriger un type en amont (narrowing, generics, schéma zod), sans cast `as`, `@ts-ignore` ni `biome-ignore`.
+- Corriger un type en amont (narrowing, generics, schéma zod), sans cast `as` ni `@ts-ignore`.
 - Identifiants métier : types brandés de `@cityborn/api`, validés une fois à l'entrée du domaine puis propagés.
 
 ### Architecture
