@@ -117,6 +117,7 @@ export default function RoundMap({
         mapId="e475de68d18cf73"
         defaultCenter={center}
         defaultZoom={zoom}
+        gestureHandling="greedy"
         zoomControl={false}
         clickableIcons={false}
         fullscreenControl={false}

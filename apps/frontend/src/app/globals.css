@@ -5,10 +5,7 @@ main {
 }
 
 body {
+  min-height: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-main {
-  min-height: 100vh;
 }
