@@ -9,7 +9,8 @@ type Suppression = {
 
 const allowedSuppression: RegExp =
   /^biome-ignore lint\/plugin\/require-const-annotation:\s*\S/u;
-const suppressionComment: RegExp = /(?:\/\/|\/\*)\s*(biome-ignore[^\n]*)/gu;
+const sourceComment: RegExp = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu;
+const suppressionDirective: RegExp = /biome-ignore[^\n]*/gu;
 const lintedExtensions: string[] = [
   '.ts',
   '.tsx',
@@ -41,17 +42,18 @@ const listRepositoryFiles = (): string[] => {
 const isLintedFile = (file: string): boolean =>
   lintedExtensions.includes(extname(file)) && existsSync(file);
 
-const readSuppressions = (file: string): Suppression[] =>
-  readFileSync(file, 'utf8')
-    .split('\n')
-    .flatMap((line: string, index: number): Suppression[] =>
-      Array.from(line.matchAll(suppressionComment)).map(
-        (match: RegExpExecArray): Suppression => ({
-          location: `${file}:${index + 1}`,
-          comment: (match[1] ?? '').replace(/\*\/.*$/u, '').trim(),
+const readSuppressions = (file: string): Suppression[] => {
+  const source: string = readFileSync(file, 'utf8');
+  return Array.from(source.matchAll(sourceComment)).flatMap(
+    (comment: RegExpExecArray): Suppression[] =>
+      Array.from(comment[0].matchAll(suppressionDirective)).map(
+        (directive: RegExpExecArray): Suppression => ({
+          location: `${file}:${source.slice(0, comment.index + directive.index).split('\n').length}`,
+          comment: directive[0].replace(/\*\/.*$/u, '').trim(),
         }),
       ),
-    );
+  );
+};
 
 const isAllowed = (suppression: Suppression): boolean =>
   allowedSuppression.test(suppression.comment);
