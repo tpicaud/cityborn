@@ -1,6 +1,6 @@
 import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { extname } from 'node:path';
+import { extname, relative } from 'node:path';
 
 type Suppression = {
   location: string;
@@ -9,8 +9,8 @@ type Suppression = {
 
 const allowedSuppression: RegExp =
   /^biome-ignore lint\/plugin\/require-const-annotation:\s*\S/u;
-const sourceComment: RegExp = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu;
-const suppressionDirective: RegExp = /biome-ignore[^\n]*/gu;
+const suppressionDirective: string = 'biome-ignore';
+const checkScript: string = relative(process.cwd(), import.meta.filename);
 const lintedExtensions: string[] = [
   '.ts',
   '.tsx',
@@ -40,20 +40,25 @@ const listRepositoryFiles = (): string[] => {
 };
 
 const isLintedFile = (file: string): boolean =>
-  lintedExtensions.includes(extname(file)) && existsSync(file);
+  lintedExtensions.includes(extname(file)) &&
+  file !== checkScript &&
+  existsSync(file);
 
-const readSuppressions = (file: string): Suppression[] => {
-  const source: string = readFileSync(file, 'utf8');
-  return Array.from(source.matchAll(sourceComment)).flatMap(
-    (comment: RegExpExecArray): Suppression[] =>
-      Array.from(comment[0].matchAll(suppressionDirective)).map(
-        (directive: RegExpExecArray): Suppression => ({
-          location: `${file}:${source.slice(0, comment.index + directive.index).split('\n').length}`,
-          comment: directive[0].replace(/\*\/.*$/u, '').trim(),
-        }),
-      ),
-  );
-};
+const readSuppressions = (file: string): Suppression[] =>
+  readFileSync(file, 'utf8')
+    .split('\n')
+    .flatMap((line: string, lineIndex: number): Suppression[] =>
+      line
+        .split(suppressionDirective)
+        .slice(1)
+        .map(
+          (directiveRest: string): Suppression => ({
+            location: `${file}:${lineIndex + 1}`,
+            comment:
+              `${suppressionDirective}${directiveRest.replace(/\*\/.*$/u, '')}`.trim(),
+          }),
+        ),
+    );
 
 const isAllowed = (suppression: Suppression): boolean =>
   allowedSuppression.test(suppression.comment);
