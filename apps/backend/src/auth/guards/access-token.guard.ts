@@ -30,12 +30,6 @@ type AccessTokenSource = {
   transport: AccessTokenTransport;
 };
 
-type AdminAccessRequest = {
-  authSession: AuthSession;
-  transport: AccessTokenTransport;
-  origin: string | undefined;
-};
-
 type AuthenticationRejection = JsonWebTokenError | UnauthorizedException;
 
 function isUnrecognizedSessionError(
@@ -99,35 +93,23 @@ function createAccessTokenGuard(
         isAuthenticated: true,
       });
       if (policy.requiredAccess === 'admin') {
-        this.assertAdminAccess({
-          authSession,
-          transport: accessTokenSource.transport,
-          origin: request.headers.origin,
-        });
+        if (
+          accessTokenSource.transport === 'cookie' &&
+          request.headers.origin !== this.httpConfig.backOfficeOrigin
+        ) {
+          throw new ForbiddenException({
+            code: ErrorCode.CSRF_ORIGIN_FORBIDDEN,
+            message: 'Admin cookie sessions are restricted to the back-office',
+          });
+        }
+        if (authSession.user.role !== 'admin' || !authSession.user.isVerified) {
+          throw new ForbiddenException({
+            code: ErrorCode.USER_NOT_ADMIN,
+            message: 'Admin role required',
+          });
+        }
       }
       return true;
-    }
-
-    private assertAdminAccess({
-      authSession,
-      transport,
-      origin,
-    }: AdminAccessRequest): void {
-      if (
-        transport === 'cookie' &&
-        origin !== this.httpConfig.backOfficeOrigin
-      ) {
-        throw new ForbiddenException({
-          code: ErrorCode.CSRF_ORIGIN_FORBIDDEN,
-          message: 'Admin cookie sessions are restricted to the back-office',
-        });
-      }
-      if (authSession.user.role !== 'admin' || !authSession.user.isVerified) {
-        throw new ForbiddenException({
-          code: ErrorCode.USER_NOT_ADMIN,
-          message: 'Admin role required',
-        });
-      }
     }
 
     private readAccessToken(

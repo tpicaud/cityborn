@@ -125,7 +125,12 @@ export class WsHandshakeMiddleware {
     socket: AppSocket,
     accessToken: string,
   ): Promise<AuthSession | null> {
-    this.assertAllowedOrigin(socket);
+    const origin: string | undefined = socket.handshake.headers.origin;
+    if (origin === undefined || !this.httpConfig.corsOrigins.includes(origin))
+      throw new ForbiddenException({
+        code: ErrorCode.CSRF_ORIGIN_FORBIDDEN,
+        message: 'Handshake origin is not allowed',
+      });
     return await this.authTokenService.authenticateAccessToken(accessToken);
   }
 
@@ -137,18 +142,6 @@ export class WsHandshakeMiddleware {
     if (!payload) return null;
 
     return await this.authTokenService.resolveAuthSession(payload);
-  }
-
-  private assertAllowedOrigin(socket: AppSocket): void {
-    const origin: string | undefined = socket.handshake.headers.origin;
-    if (origin !== undefined && this.httpConfig.corsOrigins.includes(origin)) {
-      return;
-    }
-
-    throw new ForbiddenException({
-      code: ErrorCode.CSRF_ORIGIN_FORBIDDEN,
-      message: 'Handshake origin is not allowed',
-    });
   }
 
   private async validateHandshakeToken(
