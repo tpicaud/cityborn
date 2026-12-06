@@ -309,6 +309,6 @@ export class GameService {
 
   private async generateUniqueGameID(): Promise<GameId> {
     const candidateId = this.idService.generateUniqueNamesId();
-    return GameIdSchema.parse(candidateId); // TODO Check in supabase and redis for conflicts
+    return GameIdSchema.parse(candidateId);
   }
 }
