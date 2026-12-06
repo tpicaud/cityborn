@@ -15,6 +15,7 @@ const listTypeScriptFiles = (): string[] => {
     'git',
     [
       'ls-files',
+      '-z',
       '--cached',
       '--others',
       '--exclude-standard',
@@ -29,7 +30,7 @@ const listTypeScriptFiles = (): string[] => {
   if (result.status !== 0) {
     throw new Error(`git ls-files a échoué : ${result.stderr}`);
   }
-  return [...new Set(result.stdout.split('\n'))].filter(
+  return [...new Set(result.stdout.split('\0'))].filter(
     (filePath: string): boolean => filePath !== '' && existsSync(filePath),
   );
 };
