@@ -2,7 +2,7 @@ import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
-type ForbiddenComment = {
+export type ForbiddenComment = {
   line: number;
   text: string;
 };
@@ -85,10 +85,16 @@ const listJsxTextRanges = ({
     );
 };
 
-const findForbiddenComments = (filePath: string): ForbiddenComment[] => {
+export const findForbiddenComments = ({
+  filePath,
+  text,
+}: {
+  filePath: string;
+  text: string;
+}): ForbiddenComment[] => {
   const sourceFile: ts.SourceFile = ts.createSourceFile(
     filePath,
-    readFileSync(filePath, 'utf8'),
+    text,
     ts.ScriptTarget.Latest,
     true,
     filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
@@ -125,18 +131,23 @@ const findForbiddenComments = (filePath: string): ForbiddenComment[] => {
     );
 };
 
-const errors: string[] = listTypeScriptFiles().flatMap(
-  (filePath: string): string[] =>
-    findForbiddenComments(filePath).map(
-      (comment: ForbiddenComment): string =>
-        `${filePath}:${comment.line}: commentaire interdit : ${comment.text.split('\n')[0]}`,
-    ),
-);
-
-if (errors.length > 0) {
-  console.error(errors.join('\n'));
-  console.error(
-    `\n${errors.length} commentaire(s) interdit(s) : seul un bloc @deprecated / @deprecatedSince conforme à conventions-api est accepté.`,
+if (import.meta.main) {
+  const errors: string[] = listTypeScriptFiles().flatMap(
+    (filePath: string): string[] =>
+      findForbiddenComments({
+        filePath,
+        text: readFileSync(filePath, 'utf8'),
+      }).map(
+        (comment: ForbiddenComment): string =>
+          `${filePath}:${comment.line}: commentaire interdit : ${comment.text.split('\n')[0]}`,
+      ),
   );
-  process.exit(1);
+
+  if (errors.length > 0) {
+    console.error(errors.join('\n'));
+    console.error(
+      `\n${errors.length} commentaire(s) interdit(s) : seul un bloc @deprecated / @deprecatedSince conforme à conventions-api est accepté.`,
+    );
+    process.exit(1);
+  }
 }
