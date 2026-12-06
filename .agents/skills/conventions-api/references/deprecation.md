@@ -22,6 +22,7 @@ oldEvent: { payload: EventPayloadSchema, deprecated: true },
 ```
 
 - `@deprecated` et `@deprecatedSince` vont toujours ensemble : un `@deprecated` seul n'est jamais proposé au nettoyage.
+- Le bloc ne porte que ces deux balises : `pnpm check:comments` refuse tout autre commentaire.
 - Pour une route HTTP ou un event WebSocket, ajouter aussi explicitement `deprecated: true` à sa définition.
 - Les commentaires alimentent le suivi d'éligibilité au nettoyage ; la propriété `deprecated` alimente OpenAPI et oasdiff, sans liaison automatique entre les deux.
 - `@deprecatedSince` porte la date du jour.
