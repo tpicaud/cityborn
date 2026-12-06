@@ -559,9 +559,7 @@ export async function restore(args: string[], root: string): Promise<void> {
   } finally {
     try {
       command('docker', ['rm', '-f', '-v', container]);
-    } catch {
-      /* Le conteneur peut ne pas avoir été créé. */
-    }
+    } catch {}
     rmSync(join(directory, 'connection.env'), { force: true });
     if (success) rmSync(directory, { recursive: true, force: true });
   }

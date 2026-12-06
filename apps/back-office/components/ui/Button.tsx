@@ -41,9 +41,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         onClick={handleClick}
         className={cn(
-          /* base -------------------------------------------------------------- */
           'inline-flex items-center justify-center whitespace-nowrap cursor-pointer rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 disabled:pointer-events-none disabled:opacity-50',
-          /* variants ---------------------------------------------------------- */
           variant === 'default' &&
             'bg-zinc-800 text-zinc-50 shadow hover:bg-zinc-700',
           variant === 'primary' &&
@@ -53,11 +51,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           variant === 'outline' &&
             'border border-neutral-500 bg-transparent text-zinc-50 hover:bg-zinc-800 hover:text-zinc-100',
           variant === 'ghost' && 'hover:bg-zinc-800 hover:text-zinc-50',
-          /* sizes ------------------------------------------------------------- */
           size === 'default' && 'h-9 px-4 py-2',
           size === 'sm' && 'h-8 rounded-md px-3 text-xs',
           size === 'lg' && 'h-10 rounded-md px-8',
-          /* custom ------------------------------------------------------------ */
           className,
         )}
         {...props}

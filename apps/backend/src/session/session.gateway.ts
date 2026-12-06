@@ -122,10 +122,6 @@ export class SessionGateway
     }
   }
 
-  ///////////////////
-  // Session event //
-  ///////////////////
-
   @WsMessage(sessionWsChannel, 'join')
   async handleJoin(
     @ConnectedSocket() socket: AppSocket,
@@ -203,10 +199,6 @@ export class SessionGateway
     );
     this.broadcastSession(session);
   }
-
-  ////////////////////////
-  // Current game event //
-  ////////////////////////
 
   @WsMessage(sessionWsChannel, 'startGame')
   async startGame(
@@ -309,10 +301,6 @@ export class SessionGateway
   ): Promise<void> {
     await this.leave(socket, visitorId);
   }
-
-  //////////////////////
-  // Connection event //
-  //////////////////////
 
   @WsMessage(sessionWsChannel, 'reconnect')
   async reconnect(
