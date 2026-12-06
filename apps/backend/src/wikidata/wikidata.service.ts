@@ -36,9 +36,6 @@ export class WikidataService {
   private WIKIDATA_URL = 'https://www.wikidata.org/wiki';
   private PORTRAIT_CARD_IMAGE_WIDTH = 500;
 
-  /**
-   * Wikidata search by name
-   */
   async searchByName(q: string): Promise<WikidataSearchResponse> {
     const params = new URLSearchParams({
       action: 'wbsearchentities',

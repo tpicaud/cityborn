@@ -8,7 +8,7 @@ import { VisitorId } from '../common/decorators/visitor-id.decorator';
 import { WideEventService } from '../common/wide-event/wide-event.service';
 import { SessionService } from './session.service';
 
-const c = initContract(); // TODO delete to use only shared contract
+const c = initContract();
 
 const publicSessionRoutes = c.router({
   getSession: contract.session.getSession,

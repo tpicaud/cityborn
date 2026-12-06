@@ -4,7 +4,6 @@ import { type ApiError, isApiError } from './api-error.schema';
 import { ErrorCode } from './error-codes';
 
 const ERROR_MESSAGES: Record<ErrorCode, string> = {
-  // User
   [ErrorCode.USER_NOT_FOUND]: "L'utilisateur n'existe pas.",
   [ErrorCode.USER_INVALID_CREDENTIALS]: 'Identifiant ou mot de passe incorrect',
   [ErrorCode.USER_CURRENT_PASSWORD_INCORRECT]:
@@ -33,11 +32,9 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'Veuillez patienter 3 minutes avant de demander un nouveau mail de vérification.',
   [ErrorCode.USER_NOT_ADMIN]: 'Accès réservé aux administrateurs.',
 
-  // Player
   [ErrorCode.PLAYER_NOT_FOUND]: "Le joueur n'existe pas.",
   [ErrorCode.CONNECTION_NOT_FOUND]: 'Aucune connexion trouvée pour ce socket.',
 
-  // Session
   [ErrorCode.SESSION_NOT_FOUND]: "Cette partie n'existe plus",
   [ErrorCode.SESSION_PLAYER_NOT_FOUND]:
     "Le joueur n'existe pas dans la session.",
@@ -57,7 +54,6 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'Une session solo ne peut pas être rejointe.',
   [ErrorCode.SESSION_HOST_SELF_KICK]: "L'hôte ne peut pas s'exclure du lobby.",
 
-  // Game
   [ErrorCode.GAME_END_SENTENCE_NOT_FOUND]:
     'Erreur lors de la récupération de la phrase de fin.',
   [ErrorCode.GAME_NO_ACTIVE_ROUND]: 'Aucun round actif dans la partie.',
@@ -65,7 +61,6 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.GAME_NO_PUBLISHED_PACK]:
     "Aucun pack n'est disponible pour lancer une partie.",
 
-  // Guess objects
   [ErrorCode.GUESS_OBJECTS_NOT_FOUND]: 'Aucun objet trouvé.',
   [ErrorCode.GUESS_OBJECTS_GET_FAILED]:
     'Erreur lors de la récupération des objets.',
@@ -76,20 +71,17 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.GUESS_OBJECTS_IMAGE_UNREACHABLE]:
     "La photo est inaccessible : vérifiez que son lien https s'ouvre bien.",
 
-  // World location
   [ErrorCode.WORLD_LOCATION_SEARCH_FAILED]:
     'Erreur lors de la recherche du lieu.',
   [ErrorCode.WORLD_LOCATION_NOT_FOUND]:
     'Aucun lieu trouvé pour cet identifiant.',
 
-  // Pack
   [ErrorCode.PACK_NOT_FOUND]: 'Aucun pack trouvé pour cet identifiant.',
   [ErrorCode.PACK_IMAGE_REQUIRED]:
     'Ajoutez un visuel au pack avant de le publier.',
   [ErrorCode.CATEGORY_NOT_FOUND]:
     'Aucune catégorie trouvée pour cet identifiant.',
 
-  // Theme
   [ErrorCode.THEME_NAME_ALREADY_EXISTS]: 'Ce thème existe déjà',
   [ErrorCode.THEME_HAS_PACKS]: 'Des packs sont encore rattachés à ce thème.',
   [ErrorCode.THEME_DEFAULT_NOT_DELETABLE]:
@@ -110,32 +102,26 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.CATALOG_SECTION_PACK_OUTSIDE_THEME]:
     "Ce pack n'appartient pas au thème de la section.",
 
-  // Rate limiting
   [ErrorCode.RATE_LIMIT_EXCEEDED]:
     'Trop de requêtes. Veuillez patienter avant de réessayer.',
 
-  // Redis
   [ErrorCode.REDIS_GET_FAILED]: 'Erreur interne. Veuillez réessayer.',
   [ErrorCode.REDIS_SET_FAILED]: 'Erreur interne. Veuillez réessayer.',
   [ErrorCode.REDIS_DELETE_FAILED]: 'Erreur interne. Veuillez réessayer.',
   [ErrorCode.REDIS_EXPIRE_FAILED]: 'Erreur interne. Veuillez réessayer.',
 
-  // Email
   [ErrorCode.EMAIL_SEND_FAILED]:
     "Erreur lors de l'envoi de l'email. Veuillez réessayer.",
 
-  // Prisma
   [ErrorCode.RESOURCE_ALREADY_EXISTS]: 'Cette ressource existe déjà.',
   [ErrorCode.RESOURCE_NOT_FOUND]:
     "Cette ressource n'existe pas ou a déjà été supprimée.",
 
-  // Websocket transport
   [ErrorCode.WS_NOT_CONNECTED]:
     'La connexion temps réel est fermée. Veuillez réessayer.',
   [ErrorCode.WS_ACK_TIMEOUT]:
     "Le serveur n'a pas répondu à temps. Veuillez réessayer.",
 
-  // Classic
   [ErrorCode.BAD_REQUEST]: 'Requête invalide.',
   [ErrorCode.TOKEN_EXPIRED]: 'Session expirée. Veuillez vous reconnecter.',
   [ErrorCode.CSRF_ORIGIN_FORBIDDEN]: 'Origine de la requête refusée.',
