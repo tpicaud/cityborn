@@ -35,18 +35,20 @@
     "db:restore": "node --env-file-if-exists=apps/backend/.env.restore scripts/database-backup/restore.mts",
     "test:db-restore": "pnpm backend test:db-restore",
     "check:agent-docs": "node scripts/check-agent-docs.mts",
+    "check:comments": "node scripts/check-comments/check-comments.mts",
+    "test:scripts": "node --test \"scripts/**/*.test.mts\"",
     "check:axiom-dashboards": "node scripts/axiom-dashboards.mts check",
     "deploy:axiom-dashboards": "node scripts/axiom-dashboards.mts deploy",
     "check:api-compat": "pnpm --dir packages/api check:compat",
     "format": "biome check --write .",
-    "lint": "biome check .",
+    "lint": "biome check . && pnpm check:comments",
     "test:int": "pnpm backend test:int",
     "test:e2e": "pnpm backend test:e2e",
     "test:watch": "turbo run test:watch",
     "test:cov": "turbo run test:cov",
     "test:all": "turbo run test:all",
     "check": "pnpm typecheck && pnpm lint",
-    "verify": "pnpm lint && pnpm check:agent-docs && pnpm check:axiom-dashboards && pnpm check:api-compat && node scripts/turbo-affected.mts typecheck test:all && node scripts/turbo-affected.mts build --filter=cityborn-frontend --filter=cityborn-back-office"
+    "verify": "pnpm test:scripts && pnpm lint && pnpm check:agent-docs && pnpm check:axiom-dashboards && pnpm check:api-compat && node scripts/turbo-affected.mts typecheck test:all && node scripts/turbo-affected.mts build --filter=cityborn-frontend --filter=cityborn-back-office"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.1",

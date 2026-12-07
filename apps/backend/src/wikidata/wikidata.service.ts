@@ -35,9 +35,6 @@ export class WikidataService {
   private WIKIDATA_API_URL = 'https://www.wikidata.org/w/api.php';
   private WIKIDATA_URL = 'https://www.wikidata.org/wiki';
 
-  /**
-   * Wikidata search by name
-   */
   async searchByName(q: string): Promise<WikidataSearchResponse> {
     const params = new URLSearchParams({
       action: 'wbsearchentities',

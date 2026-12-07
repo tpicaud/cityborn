@@ -81,10 +81,6 @@ export class SessionService {
     return `session:${id}`;
   }
 
-  ////////////////////
-  // Session method //
-  ////////////////////
-
   async create({
     mode,
     quickPlay = false,
@@ -307,10 +303,6 @@ export class SessionService {
     });
   }
 
-  /////////////////////////
-  // Current game method //
-  /////////////////////////
-
   async handleGuess(
     playerID: PlayerId,
     sessionID: SessionId,
@@ -528,10 +520,6 @@ export class SessionService {
     });
   }
 
-  ///////////////////////
-  // Connection method //
-  ///////////////////////
-
   async reconnectPlayer(
     sessionID: SessionId,
     playerID: PlayerId,
@@ -643,10 +631,6 @@ export class SessionService {
       return this.projectSession(storedSession);
     });
   }
-
-  ///////////
-  // Store //
-  ///////////
 
   private async updateSession<Result>(
     sessionID: SessionId,
@@ -777,10 +761,6 @@ export class SessionService {
   private hashReconnectToken(reconnectToken: SessionReconnectToken): string {
     return createHash('sha256').update(reconnectToken).digest('hex');
   }
-
-  //////////////////////
-  // Private function //
-  //////////////////////
 
   private assertReconnectingPlayerIdentity({
     storedSession,

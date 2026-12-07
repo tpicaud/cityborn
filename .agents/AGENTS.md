@@ -7,7 +7,7 @@ Monorepo pnpm/turbo, TypeScript partout. Ce fichier ne porte que le contexte tra
 ### Type-safe
 
 - Aucun `any`.
-- Corriger un type en amont (narrowing, generics, schéma zod), sans cast `as`, `@ts-ignore` ni `biome-ignore`.
+- Corriger un type en amont (narrowing, generics, schéma zod), sans cast `as`.
 - Identifiants métier : types brandés de `@cityborn/api`, validés une fois à l'entrée du domaine puis propagés.
 
 ### Architecture
@@ -62,7 +62,6 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 ## Style de code
 
 - **Langue** : code en anglais, sauf les textes vus par l'utilisateur final, en français.
-- **Commentaires** : aucun, JSDoc compris, sauf le marqueur de dépréciation de `conventions-api`.
 - **Naming exact** : chaque nom dit précisément ce que la chose est ou fait, dans le vocabulaire du domaine et sans collision avec un autre domaine.
 - **Annotations** : chaque `const` et `let` est annoté dès qu'un type pertinent peut être nommé, tests compris ; `satisfies` seulement pour conserver le type inféré.
 - **`type` par défaut** : `interface` seulement pour un contrat à plusieurs implémentations ou une augmentation de déclaration.
