@@ -20,10 +20,7 @@ export function GameModeSelection() {
   return (
     <BrandScreen kicker="Choisissez votre" title="Mode de jeu">
       <ActionGroup>
-        <Button
-          label="Jouer en solo"
-          onPress={() => router.push('/collection')}
-        />
+        <Button label="Jouer en solo" onPress={() => router.push('/solo')} />
         <Button
           variant="outline"
           label="Partie rapide"
@@ -34,7 +31,7 @@ export function GameModeSelection() {
         <Button
           variant="secondary"
           label="Multi"
-          onPress={() => router.push('/social')}
+          onPress={() => router.push('/multi')}
         />
       </ActionGroup>
     </BrandScreen>

@@ -12,14 +12,14 @@ import globe from '@cityborn/design-system/assets/decorations/globe.png';
 import trophy from '@cityborn/design-system/assets/decorations/trophy.png';
 import logo from '@cityborn/design-system/assets/logo.png';
 import monogram from '@cityborn/design-system/assets/monogram.svg';
-import collectionIcon from '@cityborn/design-system/assets/navigation/collection.svg';
-import collectionPressedIcon from '@cityborn/design-system/assets/navigation/collection-pressed.svg';
 import homeIcon from '@cityborn/design-system/assets/navigation/home.svg';
 import homePressedIcon from '@cityborn/design-system/assets/navigation/home-pressed.svg';
+import multiIcon from '@cityborn/design-system/assets/navigation/multi.svg';
+import multiPressedIcon from '@cityborn/design-system/assets/navigation/multi-pressed.svg';
 import profileIcon from '@cityborn/design-system/assets/navigation/profile.svg';
 import profilePressedIcon from '@cityborn/design-system/assets/navigation/profile-pressed.svg';
-import socialIcon from '@cityborn/design-system/assets/navigation/social.svg';
-import socialPressedIcon from '@cityborn/design-system/assets/navigation/social-pressed.svg';
+import soloIcon from '@cityborn/design-system/assets/navigation/solo.svg';
+import soloPressedIcon from '@cityborn/design-system/assets/navigation/solo-pressed.svg';
 import appleIcon from '@cityborn/design-system/assets/providers/apple.svg';
 import googleIcon from '@cityborn/design-system/assets/providers/google.svg';
 import Image, { type StaticImageData } from 'next/image';
@@ -33,10 +33,10 @@ const assetSources: Record<ImageAsset, StaticImageData> = {
   'common/share': shareIcon,
   'navigation/home': homeIcon,
   'navigation/home-pressed': homePressedIcon,
-  'navigation/collection': collectionIcon,
-  'navigation/collection-pressed': collectionPressedIcon,
-  'navigation/social': socialIcon,
-  'navigation/social-pressed': socialPressedIcon,
+  'navigation/solo': soloIcon,
+  'navigation/solo-pressed': soloPressedIcon,
+  'navigation/multi': multiIcon,
+  'navigation/multi-pressed': multiPressedIcon,
   'navigation/profile': profileIcon,
   'navigation/profile-pressed': profilePressedIcon,
   'backgrounds/phone': phoneBackground,

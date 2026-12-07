@@ -8,7 +8,7 @@ import {
 import { useNavigation } from '@/lib/navigation';
 import { PackCatalog } from './PackCatalog';
 
-export function Collection() {
+export function SoloPlay() {
   const navigation: Navigation = useNavigation();
   const { playSolo }: SessionLauncher = useSessionLauncher({ navigation });
 

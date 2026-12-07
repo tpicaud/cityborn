@@ -19,7 +19,7 @@ export function GameModeSelection() {
       <ActionGroup>
         <Button
           label="Jouer en solo"
-          onPress={() => router.navigate('/collection')}
+          onPress={() => router.navigate('/solo')}
         />
         <Button
           variant="outline"
@@ -31,7 +31,7 @@ export function GameModeSelection() {
         <Button
           variant="secondary"
           label="Multi"
-          onPress={() => router.navigate('/social')}
+          onPress={() => router.navigate('/multi')}
         />
       </ActionGroup>
     </BrandScreen>

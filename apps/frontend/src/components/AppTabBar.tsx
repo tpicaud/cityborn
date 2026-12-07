@@ -5,15 +5,15 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import { usePathname, useRouter } from 'next/navigation';
 
 type AppTab = {
-  path: '/' | '/collection' | '/social' | '/profile';
+  path: '/' | '/solo' | '/multi' | '/profile';
   icon: TabIcon;
   label: string;
 };
 
 const appTabs: readonly AppTab[] = [
   { path: '/', icon: 'home', label: 'Accueil' },
-  { path: '/collection', icon: 'collection', label: 'Collection' },
-  { path: '/social', icon: 'social', label: 'Social' },
+  { path: '/solo', icon: 'solo', label: 'Solo' },
+  { path: '/multi', icon: 'multi', label: 'Multi' },
   { path: '/profile', icon: 'profile', label: 'Profil' },
 ];
 

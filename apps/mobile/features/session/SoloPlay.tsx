@@ -7,7 +7,7 @@ import { useIsFocused } from 'expo-router';
 import { useNavigation } from '@/lib/navigation';
 import { PackCatalog } from './PackCatalog';
 
-export function Collection() {
+export function SoloPlay() {
   const navigation: Navigation = useNavigation();
   const isScreenFocused: boolean = useIsFocused();
   const { playSolo }: SessionLauncher = useSessionLauncher({ navigation });

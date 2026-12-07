@@ -4,7 +4,7 @@ export type CommonIcon = 'back' | 'close' | 'options';
 
 type CommonGlyph = CommonIcon | 'copy' | 'crown' | 'share';
 
-export type TabIcon = 'home' | 'collection' | 'social' | 'profile';
+export type TabIcon = 'home' | 'solo' | 'multi' | 'profile';
 
 export type ImageAsset =
   | `common/${CommonGlyph}`
