@@ -28,11 +28,11 @@ const tabGlyphSizes: Record<TabIcon, TabGlyphSizes> = {
     idle: { width: 34, height: 34 },
     pressed: { width: 30, height: 30 },
   },
-  collection: {
+  solo: {
     idle: { width: 40, height: 30 },
     pressed: { width: 36, height: 27 },
   },
-  social: {
+  multi: {
     idle: { width: 40, height: 28 },
     pressed: { width: 34, height: 24 },
   },

@@ -2,15 +2,15 @@ import { TabBar, TabBarItem, type TabIcon } from '@cityborn/design-system';
 import { type ImperativeRouter, usePathname, useRouter } from 'expo-router';
 
 type AppTab = {
-  path: '/' | '/collection' | '/social' | '/profile';
+  path: '/' | '/solo' | '/multi' | '/profile';
   icon: TabIcon;
   label: string;
 };
 
 const appTabs: readonly AppTab[] = [
   { path: '/', icon: 'home', label: 'Accueil' },
-  { path: '/collection', icon: 'collection', label: 'Solo' },
-  { path: '/social', icon: 'social', label: 'Multi' },
+  { path: '/solo', icon: 'solo', label: 'Solo' },
+  { path: '/multi', icon: 'multi', label: 'Multi' },
   { path: '/profile', icon: 'profile', label: 'Profil' },
 ];
 

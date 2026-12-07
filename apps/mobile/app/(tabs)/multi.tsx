@@ -1,5 +1,5 @@
 import { MultiPlay } from '@/features/session/MultiPlay';
 
-export default function SocialScreen() {
+export default function MultiScreen() {
   return <MultiPlay />;
 }

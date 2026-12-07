@@ -159,7 +159,7 @@ describe('enterSession', () => {
 });
 
 describe('leaveJoinedLobby', () => {
-  it('returns to the social tab once the server has released the place', async () => {
+  it('returns to the multi tab once the server has released the place', async () => {
     const actions: string[] = [];
 
     await leaveJoinedLobby({
@@ -167,12 +167,12 @@ describe('leaveJoinedLobby', () => {
       leave: async () => {
         actions.push('leave');
       },
-      returnToSocial: () => {
-        actions.push('returnToSocial');
+      returnToMulti: () => {
+        actions.push('returnToMulti');
       },
     });
 
-    assert.deepEqual(actions, ['leave', 'returnToSocial']);
+    assert.deepEqual(actions, ['leave', 'returnToMulti']);
   });
 
   it('keeps the player in the lobby when leaving fails', async () => {
@@ -182,8 +182,8 @@ describe('leaveJoinedLobby', () => {
       leaveJoinedLobby({
         hasJoined: true,
         leave: () => Promise.reject(new Error('Socket is not connected')),
-        returnToSocial: () => {
-          actions.push('returnToSocial');
+        returnToMulti: () => {
+          actions.push('returnToMulti');
         },
       }),
       new Error('Socket is not connected'),
@@ -192,7 +192,7 @@ describe('leaveJoinedLobby', () => {
     assert.deepEqual(actions, []);
   });
 
-  it('returns to the social tab without leaving when the player has not joined', async () => {
+  it('returns to the multi tab without leaving when the player has not joined', async () => {
     const actions: string[] = [];
 
     await leaveJoinedLobby({
@@ -200,12 +200,12 @@ describe('leaveJoinedLobby', () => {
       leave: async () => {
         actions.push('leave');
       },
-      returnToSocial: () => {
-        actions.push('returnToSocial');
+      returnToMulti: () => {
+        actions.push('returnToMulti');
       },
     });
 
-    assert.deepEqual(actions, ['returnToSocial']);
+    assert.deepEqual(actions, ['returnToMulti']);
   });
 });
 

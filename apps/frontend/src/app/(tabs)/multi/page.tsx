@@ -2,6 +2,6 @@
 
 import { MultiPlay } from '@/features/session/MultiPlay';
 
-export default function SocialPage() {
+export default function MultiPage() {
   return <MultiPlay />;
 }

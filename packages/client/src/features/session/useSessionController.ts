@@ -157,14 +157,14 @@ export async function enterSession({
 export async function leaveJoinedLobby({
   hasJoined,
   leave,
-  returnToSocial,
+  returnToMulti,
 }: {
   hasJoined: boolean;
   leave: () => Promise<void>;
-  returnToSocial: () => void;
+  returnToMulti: () => void;
 }): Promise<void> {
   if (hasJoined) await leave();
-  returnToSocial();
+  returnToMulti();
 }
 
 export async function reconnectJoinedPlayer({
@@ -419,9 +419,7 @@ export function useSessionController({
       .catch((error: unknown) => {
         reportError(error);
         if (session.mode === SessionMode.SOLO && isMounted.current)
-          navigation.returnTo(
-            launchedPackId === undefined ? '/' : '/collection',
-          );
+          navigation.returnTo(launchedPackId === undefined ? '/' : '/solo');
       })
       .finally(() => setIsLaunchPending(false));
   }, [
@@ -495,7 +493,7 @@ export function useSessionController({
         await emit(sessionWsEvent.leave);
         joinedPlayer.current = null;
       },
-      returnToSocial: () => navigation.returnTo('/social'),
+      returnToMulti: () => navigation.returnTo('/multi'),
     });
   };
 

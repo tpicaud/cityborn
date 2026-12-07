@@ -5,8 +5,8 @@ export default function TabLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={() => <AppTabBar />}>
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="collection" />
-      <Tabs.Screen name="social" />
+      <Tabs.Screen name="solo" />
+      <Tabs.Screen name="multi" />
       <Tabs.Screen name="profile" />
     </Tabs>
   );
