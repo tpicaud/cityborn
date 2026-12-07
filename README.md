@@ -76,7 +76,7 @@ pnpm dev:web        # frontend, back-office et backend
 
 `pnpm db:dev:up` applique les nouvelles migrations sans vider la base. Dans un worktree préparé, `pnpm env:start` suffit : sa base est déjà migrée et seedée.
 
-`pnpm lint` vérifie le formatage et les règles de code ; `pnpm format` applique les corrections. `pnpm typecheck` vérifie les types. `pnpm check` lance les vérifications de types et Biome. Ces commandes existent aussi dans chaque app et package.
+`pnpm lint` vérifie le formatage, les règles de code et, à la racine, l'absence de commentaires ; `pnpm format` applique les corrections. `pnpm typecheck` vérifie les types. `pnpm check` lance les vérifications de types et Biome. Ces commandes existent aussi dans chaque app et package.
 
 Les apps écoutent sur les ports du slot : `http://localhost:3000` (frontend), `3001` (back-office) et `4000` (backend) dans le principal.
 
@@ -84,7 +84,7 @@ Les apps écoutent sur les ports du slot : `http://localhost:3000` (frontend), `
 
 `pnpm test` lance les tests sans infrastructure ; `pnpm test:cov` y ajoute la couverture et `pnpm test:watch` les relance en continu. `pnpm test:all` lance toutes les suites sur la base `cityborn_test` et le Redis de test de l'env du checkout, sans toucher aux données de dev. L'intégration et les e2e du backend partagent la même base : lancer deux exécutions l'une après l'autre.
 
-`pnpm verify` lance les contrôles de la CI des PR, hors prebuild mobile, sur ce qui change par rapport à la branche cible (`gh-merge-base` de la branche, à défaut `main`) : commentaires, tests des scripts, Biome, docs agents, dashboards Axiom, compatibilité API, typecheck, toutes les suites et builds statiques des clients web touchés. Il demande l'env du checkout lancé.
+`pnpm verify` lance les contrôles de la CI des PR, hors prebuild mobile, sur ce qui change par rapport à la branche cible (`gh-merge-base` de la branche, à défaut `main`) : tests des scripts, Biome et commentaires, docs agents, dashboards Axiom, compatibilité API, typecheck, toutes les suites et builds statiques des clients web touchés. Il demande l'env du checkout lancé.
 
 La seed crée deux comptes :
 
