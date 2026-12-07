@@ -12,8 +12,8 @@ type AppTab = {
 
 const appTabs: readonly AppTab[] = [
   { path: '/', icon: 'home', label: 'Accueil' },
-  { path: '/collection', icon: 'collection', label: 'Collection' },
-  { path: '/social', icon: 'social', label: 'Social' },
+  { path: '/collection', icon: 'collection', label: 'Solo' },
+  { path: '/social', icon: 'social', label: 'Multi' },
   { path: '/profile', icon: 'profile', label: 'Profil' },
 ];
 
