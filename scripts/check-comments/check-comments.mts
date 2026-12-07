@@ -92,6 +92,7 @@ export const findForbiddenComments = ({
   filePath: string;
   text: string;
 }): ForbiddenComment[] => {
+  if (!text.includes('//') && !text.includes('/*')) return [];
   const sourceFile: ts.SourceFile = ts.createSourceFile(
     filePath,
     text,
