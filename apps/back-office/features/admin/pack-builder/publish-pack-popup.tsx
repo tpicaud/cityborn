@@ -9,7 +9,7 @@ export function PublishPackPopup({
   isPublished: boolean;
   handlePublishPack: (publish: boolean) => Promise<void>;
 }) {
-  const dialog = Ariakit.useDialogStore();
+  const dialog: Ariakit.DialogStore = Ariakit.useDialogStore();
 
   return (
     <div className="w-full h-full flex items-center">

@@ -1,6 +1,7 @@
+import type { TestInfrastructure } from './infrastructure';
 import { createTestInfrastructure } from './infrastructure';
 
-const infrastructure = createTestInfrastructure();
+const infrastructure: TestInfrastructure = createTestInfrastructure();
 
 beforeEach(async () => {
   await infrastructure.reset();

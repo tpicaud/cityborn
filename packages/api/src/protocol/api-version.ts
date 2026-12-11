@@ -25,8 +25,9 @@ export function isApiVersionOutdated(
   return currentVersion < minSupportedVersion;
 }
 
-const defaultManifest = ManifestSchema.parse(manifestJson);
-const defaultCompatPolicy = CompatPolicySchema.parse(compatPolicyJson);
+const defaultManifest: Manifest = ManifestSchema.parse(manifestJson);
+const defaultCompatPolicy: CompatPolicy =
+  CompatPolicySchema.parse(compatPolicyJson);
 
 export function getApiVersionInfo(
   now: Date = new Date(),

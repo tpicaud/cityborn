@@ -1,6 +1,6 @@
 import type { Config } from 'jest';
 
-const esmOnlyDependencies = [
+const esmOnlyDependencies: string[] = [
   'cookie',
   'jose',
   'nanoid',

@@ -12,8 +12,8 @@ import {
 } from './compat/find-deprecations';
 import { loadManifest, loadPolicy } from './compat/run-compat-check';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const apiRoot = join(__dirname, '..');
+const __dirname: string = dirname(fileURLToPath(import.meta.url));
+const apiRoot: string = join(__dirname, '..');
 
 function formatStatus(status: DeprecationStatus): string {
   if (status.kind === 'not-shipped') return '  status: ❓ not yet released';
