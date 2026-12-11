@@ -52,7 +52,7 @@ const ScreenTitle = styled(Text, {
   role: 'heading',
   fontFamily: 'heading',
   fontSize: '13 md:14',
-  lineHeight: '13 md:14',
+  lineHeight: '14 md:15',
   fontWeight: '700',
   color: 'white',
   textShadow: 'screen-title',
