@@ -42,6 +42,7 @@
     "check:api-compat": "pnpm --dir packages/api check:compat",
     "format": "biome check --write .",
     "lint": "biome check . && pnpm check:comments",
+    "lint:agent": "biome lint --diagnostic-level=error . && pnpm check:comments",
     "test:int": "pnpm backend test:int",
     "test:e2e": "pnpm backend test:e2e",
     "test:watch": "turbo run test:watch",
