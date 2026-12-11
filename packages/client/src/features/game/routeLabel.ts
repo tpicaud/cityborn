@@ -1,4 +1,5 @@
 import type { Coord } from '@cityborn/api';
+import { latitudeAtMercatorY, mercatorY } from './mercator';
 
 export type RouteLabel = {
   position: Coord;
@@ -6,14 +7,6 @@ export type RouteLabel = {
 };
 
 const degreesPerRadian: number = 180 / Math.PI;
-
-function mercatorY(lat: number): number {
-  return Math.log(Math.tan(Math.PI / 4 + lat / degreesPerRadian / 2));
-}
-
-function latitudeAtMercatorY(y: number): number {
-  return (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * degreesPerRadian;
-}
 
 function uprightAngle(angleInDegrees: number): number {
   if (angleInDegrees > 90) return angleInDegrees - 180;

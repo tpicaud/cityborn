@@ -15,6 +15,12 @@ export {
   type RoundResult,
 } from './roundResult';
 export {
+  createRoundResultCamera,
+  type MapCamera,
+  type MapPadding,
+  type MapViewport,
+} from './roundResultCamera';
+export {
   type RoundTimeLeft,
   type RoundTimeLeftOptions,
   useRoundTimeLeft,

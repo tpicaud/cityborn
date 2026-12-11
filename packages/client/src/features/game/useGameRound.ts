@@ -152,6 +152,7 @@ export function useGameRound({
 
   return {
     mapProps: {
+      roundKey,
       center: DEFAULT_MAP_CENTER,
       zoom: DEFAULT_MAP_ZOOM,
       preGuess: isGuessing ? localRound.preGuess : undefined,

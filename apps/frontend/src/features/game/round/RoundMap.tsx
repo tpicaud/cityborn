@@ -9,9 +9,12 @@ import {
   RoundStatus,
 } from '@cityborn/api';
 import {
+  createRoundResultCamera,
   createRouteLabel,
   currentRevealedGuessObject,
   formatDistanceInKm,
+  type MapCamera,
+  type MapPadding,
   type MapProps,
   type RouteLabel,
 } from '@cityborn/client/game';
@@ -48,14 +51,14 @@ const guessPinTipTop: string = '-80.6%';
 const answerMarkerCenterTop: string = '-42.9%';
 const otherPlayersOpacity: number = 0.6;
 
-const zoomPadding: Required<google.maps.Padding> = {
+const zoomPadding: MapPadding = {
   top: 120,
   right: 60,
   bottom: 240,
   left: 60,
 };
 
-function scaledZoomPadding(scale: number): google.maps.Padding {
+function scaledZoomPadding(scale: number): MapPadding {
   return {
     top: zoomPadding.top * scale,
     right: zoomPadding.right * scale,
@@ -95,7 +98,15 @@ function GuessPin({
 
 export default function RoundMap({
   googleMapsApiKey,
-  mapProps: { center, zoom, preGuess, localPlayerID, game, handlePreGuess },
+  mapProps: {
+    roundKey,
+    center,
+    zoom,
+    preGuess,
+    localPlayerID,
+    game,
+    handlePreGuess,
+  },
 }: RoundMapProps) {
   const currentRound: Round | undefined = game.state.currentRound;
   const revealedGuessObject: FullGuessObject | undefined = useMemo(
@@ -113,7 +124,7 @@ export default function RoundMap({
     <APIProvider apiKey={googleMapsApiKey}>
       <GoogleMap
         id="map"
-        key={currentRound.guessObjectId}
+        key={roundKey}
         mapId="e475de68d18cf73"
         defaultCenter={center}
         defaultZoom={zoom}
@@ -207,7 +218,7 @@ function RevealedRound({
           height={answerMarkerSize.height}
         />
       </AdvancedMarker>
-      <ZoomToBounds answer={answer} guess={placedLocalGuess?.coordinates} />
+      <FrameRoundResult answer={answer} guess={placedLocalGuess?.coordinates} />
     </>
   );
 }
@@ -235,7 +246,7 @@ function LocalRoute({ guess, answer }: { guess: Guess; answer: Coord }) {
   );
 }
 
-function ZoomToBounds({ answer, guess }: { answer: Coord; guess?: Coord }) {
+function FrameRoundResult({ answer, guess }: { answer: Coord; guess?: Coord }) {
   const map: google.maps.Map | null = useMap();
   const desktopScale: number = useDesktopScale();
   const { lat: answerLat, lng: answerLng }: Coord = answer;
@@ -244,14 +255,22 @@ function ZoomToBounds({ answer, guess }: { answer: Coord; guess?: Coord }) {
 
   useEffect(() => {
     if (!map) return;
-    const bounds: google.maps.LatLngBounds = new google.maps.LatLngBounds();
-    bounds.extend({ lat: answerLat, lng: answerLng });
-    if (guessLat !== undefined && guessLng !== undefined) {
-      bounds.extend({ lat: guessLat, lng: guessLng });
-    }
 
     const timeoutId: ReturnType<typeof setTimeout> = setTimeout(() => {
-      map.fitBounds(bounds, scaledZoomPadding(desktopScale));
+      const mapDiv: HTMLElement = map.getDiv();
+      const camera: MapCamera = createRoundResultCamera({
+        answer: { lat: answerLat, lng: answerLng },
+        guess:
+          guessLat !== undefined && guessLng !== undefined
+            ? { lat: guessLat, lng: guessLng }
+            : undefined,
+        viewport: {
+          width: mapDiv.offsetWidth,
+          height: mapDiv.offsetHeight,
+          padding: scaledZoomPadding(desktopScale),
+        },
+      });
+      map.moveCamera(camera);
     }, 100);
     return () => clearTimeout(timeoutId);
   }, [answerLat, answerLng, guessLat, guessLng, map, desktopScale]);

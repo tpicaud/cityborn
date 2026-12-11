@@ -179,6 +179,7 @@ function AnswerArea({ guessObject }: { guessObject: FullGuessObject }) {
 }
 
 function CurrentRoundMap({
+  roundKey,
   center,
   zoom,
   preGuess,
@@ -251,7 +252,7 @@ function CurrentRoundMap({
   return (
     <View style={{ flex: 1 }}>
       <MapView
-        key={currentRound.guessObjectId}
+        key={roundKey}
         ref={mapRef}
         provider={PROVIDER_GOOGLE}
         style={{ flex: 1 }}

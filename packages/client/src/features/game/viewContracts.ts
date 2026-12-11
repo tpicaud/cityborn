@@ -14,6 +14,7 @@ export type GameComponentProps = {
 };
 
 export type MapProps = {
+  roundKey: string;
   center: Coord;
   zoom: number;
   preGuess: Coord | undefined;
