@@ -1,4 +1,5 @@
 import { AsyncResource } from 'node:async_hooks';
+import { IncomingHttpHeaders } from 'node:http';
 import type { WsLifecycleEventName } from '@cityborn/api';
 import { Injectable } from '@nestjs/common';
 import { defer, finalize, Observable, tap } from 'rxjs';
@@ -95,7 +96,7 @@ export class WsWideEventLifecycle {
     kind: WsWideEventKind,
     eventName: string,
   ): WsWideEventInit {
-    const headers = client.handshake.headers;
+    const headers: IncomingHttpHeaders = client.handshake.headers;
     return createWsWideEvent({
       kind,
       eventName,

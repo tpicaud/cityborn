@@ -22,7 +22,7 @@ type AppleIdTokenVerification = {
   audience: string;
 };
 
-const appleJwksClient = jwksRsa({
+const appleJwksClient: jwksRsa.JwksClient = jwksRsa({
   jwksUri: 'https://appleid.apple.com/auth/keys',
   cache: true,
   cacheMaxAge: 86400000,
@@ -43,7 +43,7 @@ function getAppleSigningKey(
       return callback(new Error('No signing key found'));
     }
 
-    const signingKey = key.getPublicKey();
+    const signingKey: string = key.getPublicKey();
     callback(null, signingKey);
   });
 }

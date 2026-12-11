@@ -66,7 +66,7 @@ function closeRoundOnceAllGuessed({
   }
 
   Object.keys(game.state.results).forEach((rawPlayerId: string) => {
-    const playerId = PlayerIdSchema.parse(rawPlayerId);
+    const playerId: PlayerId = PlayerIdSchema.parse(rawPlayerId);
     if (!playersGuesses[playerId]) playersGuesses[playerId] = defaultGuess;
   });
 
@@ -186,7 +186,7 @@ export function playerScore({
 export function aggregateGameResults(
   game: Game,
 ): Record<PlayerId, PlayerResults> {
-  const currentRound = game.state.currentRound;
+  const currentRound: Round | undefined = game.state.currentRound;
   if (!currentRound) return game.state.results;
 
   const { guessObjectId, playersGuesses } = currentRound;
@@ -195,15 +195,15 @@ export function aggregateGameResults(
   };
 
   Object.keys(game.state.results).forEach((rawPlayerId: string) => {
-    const playerId = PlayerIdSchema.parse(rawPlayerId);
-    const guess = playersGuesses?.[playerId];
+    const playerId: PlayerId = PlayerIdSchema.parse(rawPlayerId);
+    const guess: Guess | undefined = playersGuesses?.[playerId];
     const newResult: Result = {
       guessObjectId,
       distance: guess ? guess.distance : -1,
       points: guess ? guess.points : 0,
     };
 
-    const playerResults = updatedResults[playerId];
+    const playerResults: PlayerResults = updatedResults[playerId];
     updatedResults[playerId] = playerResults
       ? { results: [...playerResults.results, newResult] }
       : { results: [newResult] };
@@ -216,7 +216,7 @@ export function resolveNextRound(game: Game): {
   game: Game;
   isGameOver: boolean;
 } {
-  const results = aggregateGameResults(game);
+  const results: Record<PlayerId, PlayerResults> = aggregateGameResults(game);
   const guessObjectIds: GuessObjectId[] = roundGuessObjectIds(game);
   const currentIndex: number = currentRoundIndex(game);
 

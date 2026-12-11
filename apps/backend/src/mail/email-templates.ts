@@ -127,10 +127,10 @@ function buildVerificationEmail({
   verificationToken,
   username,
 }: VerificationEmailParams): SendMailOptions {
-  const verificationUrl = new URL('/verify-email', frontendUrl);
+  const verificationUrl: URL = new URL('/verify-email', frontendUrl);
   verificationUrl.searchParams.set('verification_token', verificationToken);
-  const escapedUsername = escapeHtml(username);
-  const verificationHref = escapeHtml(verificationUrl.toString());
+  const escapedUsername: string = escapeHtml(username);
+  const verificationHref: string = escapeHtml(verificationUrl.toString());
 
   return {
     to: email,

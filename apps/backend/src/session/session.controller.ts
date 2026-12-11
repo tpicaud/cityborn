@@ -48,7 +48,7 @@ export class SessionController {
   ) {
     return tsRestHandler(optionalAuthSessionRoutes, {
       createSession: async ({ body }) => {
-        const session = await this.sessionService.create({
+        const session: Session = await this.sessionService.create({
           ...body,
           visitorId,
         });

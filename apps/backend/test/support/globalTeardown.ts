@@ -1,7 +1,8 @@
+import type { TestInfrastructure } from './infrastructure';
 import { createTestInfrastructure } from './infrastructure';
 
 export default async function globalTeardown() {
-  const infrastructure = createTestInfrastructure();
+  const infrastructure: TestInfrastructure = createTestInfrastructure();
 
   try {
     await infrastructure.reset();

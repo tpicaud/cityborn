@@ -1,6 +1,7 @@
 import type { UserId } from '@cityborn/api';
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
+import type { EmailVerificationToken as PrismaEmailVerificationToken } from '@prisma/client';
 import type { PrismaTransactionHost } from '../../prisma/prisma-cls.module';
 import { EmailVerificationTokenMapper } from '../mappers/email-verification-token.mapper';
 import type {
@@ -20,12 +21,11 @@ export class PrismaEmailVerificationTokenRepository
   async findLatestVerificationToken(
     userId: UserId,
   ): Promise<EmailVerificationToken | null> {
-    const existingToken = await this.txHost.tx.emailVerificationToken.findFirst(
-      {
+    const existingToken: PrismaEmailVerificationToken | null =
+      await this.txHost.tx.emailVerificationToken.findFirst({
         where: { userId },
         orderBy: { createdAt: 'desc' },
-      },
-    );
+      });
     return existingToken
       ? EmailVerificationTokenMapper.toVerificationToken(existingToken)
       : null;
@@ -34,9 +34,10 @@ export class PrismaEmailVerificationTokenRepository
   async findVerificationToken(
     verificationToken: string,
   ): Promise<EmailVerificationToken | null> {
-    const token = await this.txHost.tx.emailVerificationToken.findUnique({
-      where: { token: verificationToken },
-    });
+    const token: PrismaEmailVerificationToken | null =
+      await this.txHost.tx.emailVerificationToken.findUnique({
+        where: { token: verificationToken },
+      });
     return token
       ? EmailVerificationTokenMapper.toVerificationToken(token)
       : null;

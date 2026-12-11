@@ -188,9 +188,11 @@ function resolveLogShape(wideEvent: WideEventFinalized) {
 let cachedCurrentApiVersion: number | undefined;
 
 function resolveApiVersion(req: Request): number | undefined {
-  const rawHeader = req.headers['x-api-version'];
-  const headerValue = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
-  const fromHeader =
+  const rawHeader: string | string[] | undefined = req.headers['x-api-version'];
+  const headerValue: string | undefined = Array.isArray(rawHeader)
+    ? rawHeader[0]
+    : rawHeader;
+  const fromHeader: number =
     headerValue === undefined ? Number.NaN : Number(headerValue);
   if (Number.isInteger(fromHeader)) {
     return fromHeader;
@@ -216,8 +218,8 @@ function domainFromSegment(segment: string | undefined): WideEventDomain {
 }
 
 export function deriveHttpDomain(route: string): WideEventDomain {
-  const segments = route.split('/').filter(Boolean);
-  const firstDomainSegment = segments.find(
+  const segments: string[] = route.split('/').filter(Boolean);
+  const firstDomainSegment: string | undefined = segments.find(
     (segment) => segment !== 'admin' && !/^v\d+$/.test(segment),
   );
   return domainFromSegment(firstDomainSegment);
@@ -244,7 +246,7 @@ export function deriveWideEventOutcome(
 }
 
 export function resolveHttpRoute(req: Request): string {
-  const route = req.route?.path;
+  const route: unknown = req.route?.path;
   if (typeof route === 'string' && !route.includes('*')) {
     return route;
   }
@@ -258,7 +260,7 @@ export function firstHeaderValue(
 }
 
 export function createHttpWideEvent(req: Request): HttpWideEventInit {
-  const route = resolveHttpRoute(req);
+  const route: string = resolveHttpRoute(req);
   return {
     transport: 'http',
     requestId: resolveRequestId(req),
@@ -348,7 +350,10 @@ export function emitWideEventLine(
   logger: WideEventLogger,
   wideEvent: WideEventFinalized,
 ): void {
-  const level = deriveWideEventLevel(wideEvent.statusCode, wideEvent.outcome);
+  const level: WideEventLevel = deriveWideEventLevel(
+    wideEvent.statusCode,
+    wideEvent.outcome,
+  );
   const { event, message } = resolveLogShape(wideEvent);
   logger[level]({ ...wideEvent, event }, message);
 }

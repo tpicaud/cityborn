@@ -17,7 +17,8 @@ export function isApiError(error: unknown): error is ApiError {
 }
 
 export function parseApiError(status: number, body: unknown): ApiError {
-  const parsed = ApiErrorSchema.safeParse(body);
+  const parsed: z.SafeParseReturnType<unknown, ApiError> =
+    ApiErrorSchema.safeParse(body);
 
   if (parsed.success) {
     return parsed.data;

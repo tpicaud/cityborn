@@ -5,6 +5,7 @@ import {
   type CompatPolicy,
   CompatPolicySchema,
   type Manifest,
+  type ManifestEntry,
   ManifestSchema,
 } from './version-manifest.schema';
 
@@ -24,15 +25,16 @@ export function isApiVersionOutdated(
   return currentVersion < minSupportedVersion;
 }
 
-const defaultManifest = ManifestSchema.parse(manifestJson);
-const defaultCompatPolicy = CompatPolicySchema.parse(compatPolicyJson);
+const defaultManifest: Manifest = ManifestSchema.parse(manifestJson);
+const defaultCompatPolicy: CompatPolicy =
+  CompatPolicySchema.parse(compatPolicyJson);
 
 export function getApiVersionInfo(
   now: Date = new Date(),
   manifest: Manifest = defaultManifest,
   policy: CompatPolicy = defaultCompatPolicy,
 ): ApiVersionInfo {
-  const supportedVersions = selectVersionsToCheck(
+  const supportedVersions: ManifestEntry[] = selectVersionsToCheck(
     manifest.versions,
     policy,
     now,

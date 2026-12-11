@@ -18,7 +18,7 @@ export class WorldLocationService {
   ) {}
 
   async get(id: WorldLocationId): Promise<{ id: WorldLocationId } | null> {
-    const exists = await this.worldLocationRepository.existsById(id);
+    const exists: boolean = await this.worldLocationRepository.existsById(id);
     if (!exists) return null;
     return { id };
   }
@@ -41,13 +41,14 @@ export class WorldLocationService {
   async findOrCreate(
     createWorldLocation: CreateWorldLocation,
   ): Promise<WorldLocation> {
-    const existing = await this.worldLocationRepository.findBySource(
-      {
-        provider: createWorldLocation.osm_type,
-        external_id: createWorldLocation.source.external_id,
-      },
-      { geometry: true },
-    );
+    const existing: WorldLocation | null =
+      await this.worldLocationRepository.findBySource(
+        {
+          provider: createWorldLocation.osm_type,
+          external_id: createWorldLocation.source.external_id,
+        },
+        { geometry: true },
+      );
     if (existing) return existing;
 
     return this.worldLocationRepository.create(createWorldLocation);

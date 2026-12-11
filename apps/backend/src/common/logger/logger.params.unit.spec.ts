@@ -1,8 +1,9 @@
+import type { TransportMultiOptions } from 'pino';
 import { buildLoggerTransport } from './logger.params';
 
 describe('buildLoggerTransport', () => {
   it('writes straight to stdout in production when Axiom is not configured', () => {
-    const transport = buildLoggerTransport({
+    const transport: TransportMultiOptions | undefined = buildLoggerTransport({
       isProduction: true,
       axiomToken: undefined,
       axiomDataset: undefined,
@@ -12,7 +13,7 @@ describe('buildLoggerTransport', () => {
   });
 
   it('pretty-prints outside production when Axiom is not configured', () => {
-    const transport = buildLoggerTransport({
+    const transport: TransportMultiOptions | undefined = buildLoggerTransport({
       isProduction: false,
       axiomToken: undefined,
       axiomDataset: undefined,
@@ -24,7 +25,7 @@ describe('buildLoggerTransport', () => {
   });
 
   it('keeps stdout alongside Axiom in production', () => {
-    const transport = buildLoggerTransport({
+    const transport: TransportMultiOptions | undefined = buildLoggerTransport({
       isProduction: true,
       axiomToken: 'token',
       axiomDataset: 'cityborn-backend-prod',
@@ -46,7 +47,7 @@ describe('buildLoggerTransport', () => {
   });
 
   it('omits Axiom when only the token is configured', () => {
-    const transport = buildLoggerTransport({
+    const transport: TransportMultiOptions | undefined = buildLoggerTransport({
       isProduction: true,
       axiomToken: 'token',
       axiomDataset: undefined,
@@ -56,7 +57,7 @@ describe('buildLoggerTransport', () => {
   });
 
   it('omits Axiom when only the dataset is configured', () => {
-    const transport = buildLoggerTransport({
+    const transport: TransportMultiOptions | undefined = buildLoggerTransport({
       isProduction: true,
       axiomToken: undefined,
       axiomDataset: 'cityborn-backend-prod',

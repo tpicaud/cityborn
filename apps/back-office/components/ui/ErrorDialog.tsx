@@ -16,7 +16,7 @@ export function ErrorDialog({
   setOpen,
   onExited,
 }: ErrorDialogProps) {
-  const dialog = Ariakit.useDialogStore({ open, setOpen });
+  const dialog: Ariakit.DialogStore = Ariakit.useDialogStore({ open, setOpen });
 
   return (
     <Dialog store={dialog} onClose={onExited}>

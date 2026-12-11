@@ -17,7 +17,7 @@ export function createGameDisplay(
   game: Game,
   localPlayerID: PlayerId | undefined,
 ): GameDisplay {
-  const isLoading =
+  const isLoading: boolean =
     (!game.state.currentRound && game.status === GameStatus.IN_GAME) ||
     game.status === GameStatus.STARTING;
 

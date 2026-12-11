@@ -19,10 +19,46 @@ interface WikidataLocalizedValue {
   value?: string;
 }
 
+type WikidataClaim<Value> = {
+  mainsnak?: { datavalue?: { value: Value } };
+};
+
+type WikidataEntity = {
+  id: string;
+  labels?: Record<string, WikidataLocalizedValue>;
+  descriptions: Record<string, WikidataLocalizedValue | undefined>;
+  claims?: {
+    P18?: WikidataClaim<string>[];
+    P19?: WikidataClaim<{ id: string }>[];
+    P402?: WikidataClaim<string>[];
+    P11693?: WikidataClaim<string>[];
+  };
+};
+
+type WikidataEntityDataResponse = {
+  entities: Record<string, WikidataEntity>;
+};
+
+type WikidataSearchEntitiesResponse = {
+  search: { id: string; label: string; description?: string }[];
+};
+
+type WikimediaPage = { imageinfo?: { thumburl?: string }[] };
+
+type WikimediaImageInfoResponse = {
+  query?: { pages?: Record<string, WikimediaPage> };
+};
+
+type WikidataOsmReference = {
+  world_location_id: string | undefined;
+  osm_type: string;
+};
+
 function getWikidataLabel(
   labels: Record<string, WikidataLocalizedValue> | undefined,
 ): string {
-  const preferredLabel = labels?.fr?.value ?? labels?.en?.value;
+  const preferredLabel: string | undefined =
+    labels?.fr?.value ?? labels?.en?.value;
   if (preferredLabel) return preferredLabel;
 
   return (
@@ -37,7 +73,7 @@ export class WikidataService {
   private PORTRAIT_CARD_IMAGE_WIDTH = 500;
 
   async searchByName(q: string): Promise<WikidataSearchResponse> {
-    const params = new URLSearchParams({
+    const params: URLSearchParams = new URLSearchParams({
       action: 'wbsearchentities',
       format: 'json',
       language: 'fr',
@@ -45,14 +81,17 @@ export class WikidataService {
       search: q,
     });
 
-    const response = await fetch(`${this.WIKIDATA_API_URL}?${params}`, {
-      headers: { 'User-Agent': CITYBORN_USER_AGENT },
-    });
+    const response: Response = await fetch(
+      `${this.WIKIDATA_API_URL}?${params}`,
+      {
+        headers: { 'User-Agent': CITYBORN_USER_AGENT },
+      },
+    );
     if (!response.ok) {
       throw new Error(`Erreur Wikidata: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data: WikidataSearchEntitiesResponse = await response.json();
 
     const wikidata_response: WikidataSearchResponse = {
       results: data.search
@@ -68,7 +107,7 @@ export class WikidataService {
   }
 
   async findById(id: string): Promise<WikidataItemResponse> {
-    const response = await fetch(
+    const response: Response = await fetch(
       `${this.WIKIDATA_URL}/Special:EntityData/${id}.json`,
       { headers: { 'User-Agent': CITYBORN_USER_AGENT } },
     );
@@ -76,15 +115,16 @@ export class WikidataService {
       throw new Error(`Erreur Wikidata: ${response.statusText}`);
     }
 
-    const data = await response.json();
-    const entity = data.entities[id];
+    const data: WikidataEntityDataResponse = await response.json();
+    const entity: WikidataEntity = data.entities[id];
 
-    const rawImageName = entity.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
-    const imageUrl = rawImageName
+    const rawImageName: string | undefined =
+      entity.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+    const imageUrl: string | undefined = rawImageName
       ? await this.resolveWikimediaImageUrl(rawImageName)
       : undefined;
 
-    const osm = await this.getOSMId(
+    const osm: WikidataOsmReference | undefined = await this.getOSMId(
       entity.claims?.P19?.[0]?.mainsnak?.datavalue?.value.id,
     );
 
@@ -103,11 +143,11 @@ export class WikidataService {
   }
 
   private async getOSMId(
-    place_id: string,
-  ): Promise<{ world_location_id: string; osm_type: string } | undefined> {
+    place_id: string | undefined,
+  ): Promise<WikidataOsmReference | undefined> {
     if (!place_id) return undefined;
 
-    const response = await fetch(
+    const response: Response = await fetch(
       `https://www.wikidata.org/wiki/Special:EntityData/${place_id}.json`,
       { headers: { 'User-Agent': CITYBORN_USER_AGENT } },
     );
@@ -116,10 +156,11 @@ export class WikidataService {
       throw new Error(`Erreur Wikidata: ${response.statusText}`);
     }
 
-    const data = await response.json();
-    const entity = data.entities[place_id];
+    const data: WikidataEntityDataResponse = await response.json();
+    const entity: WikidataEntity = data.entities[place_id];
 
-    const osmIdClaim = entity.claims?.P402?.[0]?.mainsnak?.datavalue?.value
+    const osmIdClaim: WikidataOsmReference = entity.claims?.P402?.[0]?.mainsnak
+      ?.datavalue?.value
       ? {
           world_location_id:
             entity.claims?.P402?.[0]?.mainsnak?.datavalue?.value.toString(),
@@ -136,7 +177,7 @@ export class WikidataService {
   private async resolveWikimediaImageUrl(
     rawImageName: string,
   ): Promise<string | undefined> {
-    const params = new URLSearchParams({
+    const params: URLSearchParams = new URLSearchParams({
       action: 'query',
       titles: `File:${rawImageName}`,
       prop: 'imageinfo',
@@ -145,15 +186,15 @@ export class WikidataService {
       format: 'json',
     });
 
-    const response = await fetch(
+    const response: Response = await fetch(
       `https://commons.wikimedia.org/w/api.php?${params}`,
       { headers: { 'User-Agent': CITYBORN_USER_AGENT } },
     );
     if (!response.ok) return undefined;
 
-    const data = await response.json();
-    const pages = data.query?.pages;
-    const page = pages?.[Object.keys(pages)[0]];
+    const data: WikimediaImageInfoResponse = await response.json();
+    const pages: Record<string, WikimediaPage> | undefined = data.query?.pages;
+    const page: WikimediaPage | undefined = pages?.[Object.keys(pages)[0]];
     return page?.imageinfo?.[0]?.thumburl ?? undefined;
   }
 }

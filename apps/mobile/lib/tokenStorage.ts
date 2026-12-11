@@ -34,4 +34,4 @@ export class MobileTokenStorage implements TokenStorage {
   }
 }
 
-export const tokenStorage = new MobileTokenStorage();
+export const tokenStorage: MobileTokenStorage = new MobileTokenStorage();

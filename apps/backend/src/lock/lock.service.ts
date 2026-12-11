@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
+import type { Lock } from 'redlock';
 import Redlock from 'redlock';
 import { WideEventService } from '../common/wide-event/wide-event.service';
 import { REDIS_CLIENT } from '../redis/redis.module';
@@ -34,8 +35,8 @@ export class LockService {
     ttl: number,
     callback: () => Promise<T>,
   ): Promise<T> {
-    const resourceKey = this.resourceKey(resource);
-    const lock = await this.redlock.acquire([resourceKey], ttl);
+    const resourceKey: string = this.resourceKey(resource);
+    const lock: Lock = await this.redlock.acquire([resourceKey], ttl);
 
     try {
       return await callback();

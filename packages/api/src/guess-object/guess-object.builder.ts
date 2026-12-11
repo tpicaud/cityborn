@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { buildWorldLocation } from '../world-location/world-location.builder';
+import type { WorldLocation } from '../world-location/world-location.schema';
 import {
   type FullGuessObject,
   FullGuessObjectSchema,
@@ -12,7 +13,7 @@ import {
 export function buildGuessObject(
   overrides: Partial<z.input<typeof GuessObjectSchema>> = {},
 ): GuessObject {
-  const worldLocation = buildWorldLocation();
+  const worldLocation: WorldLocation = buildWorldLocation();
 
   return GuessObjectSchema.parse({
     id: '00000000-0000-4000-8000-000000000020',
@@ -33,7 +34,7 @@ export function buildGuessObject(
 export function buildFullGuessObject(
   overrides: Partial<z.input<typeof FullGuessObjectSchema>> = {},
 ): FullGuessObject {
-  const guessObject = buildGuessObject();
+  const guessObject: GuessObject = buildGuessObject();
 
   return FullGuessObjectSchema.parse({
     id: guessObject.id,
@@ -50,7 +51,7 @@ export function buildFullGuessObject(
 export function buildGuessObjectDraft(
   overrides: Partial<z.input<typeof GuessObjectDraftSchema>> = {},
 ): GuessObjectDraft {
-  const guessObject = buildGuessObject();
+  const guessObject: GuessObject = buildGuessObject();
 
   return GuessObjectDraftSchema.parse({
     name: guessObject.name,

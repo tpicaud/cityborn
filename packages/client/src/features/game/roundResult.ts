@@ -4,6 +4,7 @@ import type {
   Guess,
   GuessObjectId,
   PlayerId,
+  Round,
   RoundGuessObject,
   WorldLocation,
 } from '@cityborn/api';
@@ -46,10 +47,11 @@ export function createRoundResult(
   game: Game,
   localPlayerID: PlayerId,
 ): RoundResult | undefined {
-  const currentRound = game.state.currentRound;
+  const currentRound: Round | undefined = game.state.currentRound;
   const guessObject: FullGuessObject | undefined =
     currentRevealedGuessObject(game);
-  const playersGuesses = currentRound?.playersGuesses;
+  const playersGuesses: Record<PlayerId, Guess> | undefined =
+    currentRound?.playersGuesses;
   const localGuess: Guess | undefined = playersGuesses?.[localPlayerID];
   if (
     currentRound?.status !== RoundStatus.SHOWING_RESULTS ||

@@ -16,8 +16,10 @@ import {
 const localApiVersionInfo: ApiVersionInfo = getApiVersionInfo();
 
 function getStoreUrl(): string {
-  const storeUrls = Constants.expoConfig?.extra?.storeUrls;
-  const storeUrl = Platform.OS === 'ios' ? storeUrls?.ios : storeUrls?.android;
+  const storeUrls: { ios?: unknown; android?: unknown } | undefined =
+    Constants.expoConfig?.extra?.storeUrls;
+  const storeUrl: unknown =
+    Platform.OS === 'ios' ? storeUrls?.ios : storeUrls?.android;
   if (typeof storeUrl !== 'string') {
     throw new Error('Store URL is missing from app.config.js extra.storeUrls');
   }

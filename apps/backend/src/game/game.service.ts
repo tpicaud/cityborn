@@ -1,3 +1,4 @@
+import type { GameRecord } from '@cityborn/api';
 import {
   type Coord,
   defaultGuess,
@@ -14,6 +15,7 @@ import {
   type Pack,
   type PlayerId,
   type PlayerResults,
+  Result,
   type Round,
   RoundStatus,
   SessionMode,
@@ -79,11 +81,11 @@ export class GameService {
     visitorId,
   }: CreateGameParams): Promise<Game> {
     const playedConfig: GameConfig = await this.resolvePlayedPacks(gameConfig);
-    const guessObjects =
+    const guessObjects: FullGuessObject[] =
       await this.guessObjectService.findShuffledGuessObjectsByGameConfig(
         playedConfig,
       );
-    const guessObjectIds = guessObjects.map((obj) => obj.id);
+    const guessObjectIds: GuessObjectId[] = guessObjects.map((obj) => obj.id);
 
     const game: Game = {
       id: await this.generateUniqueGameID(),
@@ -139,24 +141,25 @@ export class GameService {
     quickPlay: boolean;
     visitorId?: string;
   }): Promise<void> {
-    const gameRecord = await this.gameRecordService.create(
-      {
-        mode,
-        gameConfig: game.config,
-        players,
-        guessObjectsIds: roundGuessObjectIds(game),
-        results: game.state.results,
-      },
-      players.flatMap((player) =>
-        !player.isGuest && player.id ? [{ id: player.id }] : [],
-      ),
-    );
+    const gameRecord: Pick<GameRecord, 'id'> =
+      await this.gameRecordService.create(
+        {
+          mode,
+          gameConfig: game.config,
+          players,
+          guessObjectsIds: roundGuessObjectIds(game),
+          results: game.state.results,
+        },
+        players.flatMap((player) =>
+          !player.isGuest && player.id ? [{ id: player.id }] : [],
+        ),
+      );
 
     if (visitorId) {
-      const roundResults = Object.values(game.state.results).flatMap(
+      const roundResults: Result[] = Object.values(game.state.results).flatMap(
         (playerResults) => playerResults.results,
       );
-      const averageScore =
+      const averageScore: number =
         roundResults.length > 0
           ? roundResults.reduce((sum, result) => sum + result.points, 0) /
             roundResults.length
@@ -308,7 +311,7 @@ export class GameService {
   }
 
   private async generateUniqueGameID(): Promise<GameId> {
-    const candidateId = this.idService.generateUniqueNamesId();
+    const candidateId: string = this.idService.generateUniqueNamesId();
     return GameIdSchema.parse(candidateId);
   }
 }

@@ -11,7 +11,7 @@ import type {
 } from '@prisma/client';
 import { GuessObjectMapper } from '../../guess-object/mappers/guess-object.mapper';
 
-type PrismaPackWithRelations = PrismaPack & {
+export type PrismaPackWithRelations = PrismaPack & {
   guessObjects?: (PrismaGuessObject & { world_location: WorldLocation })[];
 };
 

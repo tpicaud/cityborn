@@ -17,7 +17,7 @@ import type {
 } from '../../wikidata/wikidata.service';
 import { WorldLocationMapper } from '../../world-location/mapper/world-location.mapper';
 
-type PrismaGuessObjectWithLocation = PrismaGuessObject & {
+export type PrismaGuessObjectWithLocation = PrismaGuessObject & {
   world_location: PrismaWorldLocation;
 };
 

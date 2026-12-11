@@ -1,8 +1,11 @@
-import { parsePrismaEnvironmentConfig } from './prisma.config';
+import {
+  PrismaEnvironmentConfig,
+  parsePrismaEnvironmentConfig,
+} from './prisma.config';
 
 describe('parsePrismaEnvironmentConfig', () => {
   it('uses a CLI-safe default when no database is needed', () => {
-    const config = parsePrismaEnvironmentConfig({});
+    const config: PrismaEnvironmentConfig = parsePrismaEnvironmentConfig({});
 
     expect(config.directUrl).toBe('postgresql://localhost:5432/dummy');
   });

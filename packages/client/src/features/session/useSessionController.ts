@@ -450,7 +450,7 @@ export function useSessionController({
   };
 
   const requireGame = (operation: string): Session => {
-    const current = requireSession(operation);
+    const current: Session = requireSession(operation);
     if (!current.currentGame)
       throw new Error(`${operation} failed: session or game not initialized`);
     return current;
@@ -477,7 +477,7 @@ export function useSessionController({
   };
 
   const playAgain = async () => {
-    const current = requireGame('Playing again');
+    const current: Session = requireGame('Playing again');
     if (!isHostOf(current, localPlayerID)) return;
     await emit(sessionWsEvent.playAgain);
   };
