@@ -43,21 +43,19 @@ export function createCatalogRows({
   const packsById: Map<PackId, Pack> = new Map(
     publishedPacks.map((pack: Pack) => [pack.id, pack]),
   );
-  const filterRows: CatalogRow[] = sections
-    .filter((section: CatalogSection) => section.themeId === (themeId ?? null))
+  const sectionRows: CatalogRow[] = sections
+    .filter(
+      (section: CatalogSection) =>
+        !section.isDefault && section.themeId === (themeId ?? null),
+    )
     .map(
-      (section: CatalogSection): CatalogRow =>
-        section.isDefault
-          ? allPacksRow
-          : {
-              key: section.id,
-              title: section.name,
-              packs: selectSectionPacks({ section, packsById }),
-            },
+      (section: CatalogSection): CatalogRow => ({
+        key: section.id,
+        title: section.name,
+        packs: selectSectionPacks({ section, packsById }),
+      }),
     );
-  const rows: CatalogRow[] =
-    themeId === undefined && defaultSection
-      ? filterRows
-      : [...filterRows, allPacksRow];
-  return rows.filter((row: CatalogRow) => row.packs.length > 0);
+  return [...sectionRows, allPacksRow].filter(
+    (row: CatalogRow) => row.packs.length > 0,
+  );
 }
