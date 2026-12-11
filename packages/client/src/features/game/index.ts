@@ -4,6 +4,7 @@ export {
   type GameResults,
 } from './gameResult';
 export type { RoundAction } from './roundAction';
+export { listRoundImageUrls } from './roundImages';
 export {
   createRoundResult,
   currentGuessObject,

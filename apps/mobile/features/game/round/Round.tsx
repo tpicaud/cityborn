@@ -5,6 +5,7 @@ import {
   formatRoundOutcome,
   type GameRound,
   type GameRoundOptions,
+  listRoundImageUrls,
   type RoundAction,
   type RoundResult,
   useGameRound,
@@ -15,7 +16,8 @@ import {
   PortraitCard,
   ScoreBanner,
 } from '@cityborn/design-system';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
+import { preloadRemoteImages } from '@/components/RemoteImage';
 import RoundMap from './RoundMap';
 import { RoundStartCountdown } from './RoundStartCountdown';
 import { RoundTimer } from './RoundTimer';
@@ -39,6 +41,13 @@ export function Round({
 }: RoundProps) {
   const { game, localPlayerID }: GameRoundOptions = gameRoundOptions;
   const gameRound: GameRound = useGameRound(gameRoundOptions);
+  const roundGuessObjects: RoundGuessObject[] | undefined =
+    game.state.roundGuessObjects;
+
+  useEffect(() => {
+    preloadRemoteImages(listRoundImageUrls(roundGuessObjects));
+  }, [roundGuessObjects]);
+
   const roundAction: RoundAction | undefined = gameRound.roundAction;
   const guessObject: RoundGuessObject | undefined = currentGuessObject(game);
   const roundResult: RoundResult | undefined = createRoundResult(
