@@ -5,7 +5,11 @@ import 'react-native-get-random-values';
 import { installFrenchZodErrorMap } from '@cityborn/api';
 import { ApiProvider, ErrorReporterProvider } from '@cityborn/client';
 import { WsProvider } from '@cityborn/client/ws';
-import { AssetImageProvider, tamaguiConfig } from '@cityborn/design-system';
+import {
+  AssetImageProvider,
+  RemoteImageProvider,
+  tamaguiConfig,
+} from '@cityborn/design-system';
 import { useFonts } from 'expo-font';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,6 +21,7 @@ import { AssetImage } from '@/components/AssetImage';
 import { ErrorDialog } from '@/components/ErrorDialog';
 import ForceUpdateDialog from '@/components/ForceUpdateDialog';
 import { KeyboardAvoidanceProvider } from '@/components/KeyboardAvoidanceProvider';
+import { RemoteImage } from '@/components/RemoteImage';
 import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import BackendUnreachableDialog from '@/features/health/BackendUnreachableDialog';
 import { authApi } from '@/lib/api/auth';
@@ -48,19 +53,21 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <KeyboardAvoidanceProvider>
         <AssetImageProvider image={AssetImage}>
-          <TamaguiProvider config={tamaguiConfig} defaultTheme="dark">
-            <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
-              <ApiProvider
-                contractClient={contractClient}
-                authApi={authApi}
-                appFocus={appFocus}
-              >
-                <WsProvider createSocket={createSocketConnection}>
-                  <RootLayoutContent />
-                </WsProvider>
-              </ApiProvider>
-            </ErrorReporterProvider>
-          </TamaguiProvider>
+          <RemoteImageProvider image={RemoteImage}>
+            <TamaguiProvider config={tamaguiConfig} defaultTheme="dark">
+              <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
+                <ApiProvider
+                  contractClient={contractClient}
+                  authApi={authApi}
+                  appFocus={appFocus}
+                >
+                  <WsProvider createSocket={createSocketConnection}>
+                    <RootLayoutContent />
+                  </WsProvider>
+                </ApiProvider>
+              </ErrorReporterProvider>
+            </TamaguiProvider>
+          </RemoteImageProvider>
         </AssetImageProvider>
       </KeyboardAvoidanceProvider>
     </SafeAreaProvider>

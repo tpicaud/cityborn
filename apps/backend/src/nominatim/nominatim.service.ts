@@ -1,5 +1,5 @@
+import { CITYBORN_USER_AGENT } from '@cityborn/core';
 import { Injectable } from '@nestjs/common';
-import { USER_AGENT } from '../common/constants';
 
 export interface NominatimSearchResponse {
   results: NominatimItemResponse[];
@@ -52,7 +52,7 @@ export class NominatimService {
 
     const response = await fetch(url, {
       headers: {
-        'User-Agent': USER_AGENT,
+        'User-Agent': CITYBORN_USER_AGENT,
       },
     });
 
@@ -130,7 +130,7 @@ export class NominatimService {
       `${this.NOMINATIM_API_URL}/lookup?${queryString}`,
       {
         headers: {
-          'User-Agent': USER_AGENT,
+          'User-Agent': CITYBORN_USER_AGENT,
         },
       },
     );

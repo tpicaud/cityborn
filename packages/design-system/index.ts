@@ -36,6 +36,10 @@ export { brandColors, gradients } from './src/palette';
 export * from './src/popup/Popup';
 export { PopupContentContainerProvider } from './src/popup/popupContentContainer';
 export { RosterRow, type RosterStatus } from './src/RosterRow';
+export {
+  type RemoteImageProps,
+  RemoteImageProvider,
+} from './src/remoteImage';
 export { ScoreList, ScoreRow } from './src/ScoreList';
 export { ScoreTable, type ScoreTableRow } from './src/ScoreTable';
 export { ShareButton } from './src/ShareButton';

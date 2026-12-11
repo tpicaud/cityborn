@@ -1,5 +1,5 @@
+import { CITYBORN_USER_AGENT } from '@cityborn/core';
 import { Injectable } from '@nestjs/common';
-import { USER_AGENT } from '../common/constants';
 
 export interface WikidataSearchResponse {
   results: WikidataItemResponse[];
@@ -34,6 +34,7 @@ function getWikidataLabel(
 export class WikidataService {
   private WIKIDATA_API_URL = 'https://www.wikidata.org/w/api.php';
   private WIKIDATA_URL = 'https://www.wikidata.org/wiki';
+  private PORTRAIT_CARD_IMAGE_WIDTH = 500;
 
   /**
    * Wikidata search by name
@@ -48,7 +49,7 @@ export class WikidataService {
     });
 
     const response = await fetch(`${this.WIKIDATA_API_URL}?${params}`, {
-      headers: { 'User-Agent': USER_AGENT },
+      headers: { 'User-Agent': CITYBORN_USER_AGENT },
     });
     if (!response.ok) {
       throw new Error(`Erreur Wikidata: ${response.statusText}`);
@@ -72,7 +73,7 @@ export class WikidataService {
   async findById(id: string): Promise<WikidataItemResponse> {
     const response = await fetch(
       `${this.WIKIDATA_URL}/Special:EntityData/${id}.json`,
-      { headers: { 'User-Agent': USER_AGENT } },
+      { headers: { 'User-Agent': CITYBORN_USER_AGENT } },
     );
     if (!response.ok) {
       throw new Error(`Erreur Wikidata: ${response.statusText}`);
@@ -111,7 +112,7 @@ export class WikidataService {
 
     const response = await fetch(
       `https://www.wikidata.org/wiki/Special:EntityData/${place_id}.json`,
-      { headers: { 'User-Agent': USER_AGENT } },
+      { headers: { 'User-Agent': CITYBORN_USER_AGENT } },
     );
 
     if (!response.ok) {
@@ -143,18 +144,19 @@ export class WikidataService {
       titles: `File:${rawImageName}`,
       prop: 'imageinfo',
       iiprop: 'url',
+      iiurlwidth: String(this.PORTRAIT_CARD_IMAGE_WIDTH),
       format: 'json',
     });
 
     const response = await fetch(
       `https://commons.wikimedia.org/w/api.php?${params}`,
-      { headers: { 'User-Agent': USER_AGENT } },
+      { headers: { 'User-Agent': CITYBORN_USER_AGENT } },
     );
     if (!response.ok) return undefined;
 
     const data = await response.json();
     const pages = data.query?.pages;
     const page = pages?.[Object.keys(pages)[0]];
-    return page?.imageinfo?.[0]?.url ?? undefined;
+    return page?.imageinfo?.[0]?.thumburl ?? undefined;
   }
 }
