@@ -43,6 +43,7 @@ const BackSlot = styled(View, {
 });
 
 const ScrollableContent = styled(ScreenColumn, {
+  grow: 1,
   pt: '1',
   pb: '6 md:10',
 });
@@ -86,6 +87,7 @@ export function Screen({
               render={scrollView}
               flex={1}
               minH="0"
+              contentContainerStyle={{ flexGrow: 1 }}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >

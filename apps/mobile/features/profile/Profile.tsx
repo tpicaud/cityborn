@@ -49,7 +49,7 @@ export function Profile({ user }: ProfileProps) {
 
   return (
     <Screen title="Profil" scrollable>
-      <View gap="3 md:5">
+      <View grow={1} gap="3 md:5">
         {user.isVerified === false && <EmailVerificationNotice />}
         <IdentityCard
           title={user.username}
@@ -58,19 +58,21 @@ export function Profile({ user }: ProfileProps) {
           onAction={() => setIsAccountOpen(true)}
         />
         <GameHistory />
-        <View gap="1 md:2" mt="1 md:3">
-          <LegalDocumentLinks />
+        <View mt="auto" pt="1 md:3" gap="3 md:5">
+          <View gap="1 md:2">
+            <LegalDocumentLinks />
+          </View>
+          <Footnotes mt="1 md:4">
+            <FootnoteLink
+              onPress={() =>
+                void openExternalLink(`mailto:${CITYBORN_CONTACT_EMAIL}`)
+              }
+            >
+              {CITYBORN_CONTACT_EMAIL}
+            </FootnoteLink>
+            {appVersion !== undefined && <Footnote>v{appVersion}</Footnote>}
+          </Footnotes>
         </View>
-        <Footnotes mt="1 md:4">
-          <FootnoteLink
-            onPress={() =>
-              void openExternalLink(`mailto:${CITYBORN_CONTACT_EMAIL}`)
-            }
-          >
-            {CITYBORN_CONTACT_EMAIL}
-          </FootnoteLink>
-          {appVersion !== undefined && <Footnote>v{appVersion}</Footnote>}
-        </Footnotes>
       </View>
     </Screen>
   );
