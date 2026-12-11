@@ -55,7 +55,7 @@ export function Account({ user, onBack }: AccountProps) {
   });
 
   return (
-    <Screen title="Mon compte" onBack={onBack} scrollable>
+    <Screen title="Compte" onBack={onBack} scrollable>
       <View gap="3 md:5">
         <Panel>
           <PanelTitle>Pseudo</PanelTitle>
