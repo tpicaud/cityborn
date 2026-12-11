@@ -35,15 +35,16 @@ L'étape est terminée au critère de fin de la référence.
 Enchaîner au plus 3 tours de review, séparés par des correctifs. À chaque tour :
 
 1. Lancer un reviewer avec l'URL de l'issue, l'URL de la PR et l'instruction d'appliquer `.agents/skills/review-pr/SKILL.md`, sans le rapport du dev, sur GPT Sol 6.1, sinon Opus 5.5, sinon le meilleur modèle disponible, toujours en effort high. Dès le tour 2, lui transmettre aussi la tête relue au tour précédent, le plus grand ID attribué et chaque finding `bloquant` ou `majeur` du périmètre de l'issue qu'aucun reviewer n'a déclaré `résolu`, quel que soit son tour, avec le dernier statut rendu par le correcteur.
-2. Sans finding `bloquant` ni `majeur` ouvert dans le périmètre de l'issue, ou au tour 3, sortir de la boucle.
-3. Sinon, lancer un correcteur avec l'URL de l'issue, l'URL de la PR et ces findings recopiés tels quels. Il doit :
+2. Au tour 3, ou sans finding ouvert dans le périmètre de l'issue, sortir de la boucle.
+3. Sinon, lancer un correcteur avec l'URL de l'issue, l'URL de la PR et les findings `bloquant` et `majeur` ouverts dans le périmètre de l'issue, ou à défaut ses `mineur`, recopiés tels quels. Il doit :
    - charger les skills de conventions des périmètres touchés ;
    - vérifier chaque finding dans le code : un finding s'accepte sur preuve, jamais pour clore la boucle ;
    - corriger chaque finding fondé par le plus petit changement, en supprimant ou restreignant plutôt qu'en ajoutant ;
-   - rejeter chaque autre finding avec une raison tirée du code ;
+   - rejeter chaque autre finding avec une raison tirée du code, et chaque `mineur` au correctif non trivial ;
    - livrer selon la section « Livrer » de `.agents/skills/deliver-issue/references/develop.md`.
 
    Son rapport donne, pour chaque finding, `corrigé <sha>` ou `rejeté : raison`, puis chaque vérification en échec ou non exécutée, avec la raison.
+4. Après un correcteur qui n'a reçu que des `mineur`, sortir de la boucle sans nouvelle review.
 
 L'étape est terminée quand la boucle est sortie.
 
@@ -53,4 +54,4 @@ Mettre à jour toi-même la description de la PR selon `.agents/skills/deliver-i
 
 ## Compte rendu final
 
-Indiquer l'issue traitée, le lien de la PR et le chemin du worktree, puis le rapport de livraison, identique à la description de la PR, et les findings mineurs ; le cas échéant, ajouter les vérifications en échec ou non exécutées et que les étapes ont tourné sans sous-agent.
+Indiquer l'issue traitée, le lien de la PR et le chemin du worktree, puis le rapport de livraison, identique à la description de la PR, et les findings mineurs non corrigés ; le cas échéant, ajouter les vérifications en échec ou non exécutées et que les étapes ont tourné sans sous-agent.
