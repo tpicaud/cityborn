@@ -40,7 +40,7 @@ export const WorldLocationViewer: React.FC<GoogleMapsProps> = ({
 const WorldLocationDisplay: React.FC<{
   world_location: WorldLocation | undefined;
 }> = ({ world_location }) => {
-  const map = useMap();
+  const map: google.maps.Map | null = useMap();
 
   useEffect(() => {
     if (!map) return;

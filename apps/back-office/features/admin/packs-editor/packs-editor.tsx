@@ -16,7 +16,7 @@ export function PacksEditor() {
     usePackCatalog();
   const [searchValue, setSearchValue] = useState<string>('');
 
-  const filteredPacks = useMemo(() => {
+  const filteredPacks: Pack[] = useMemo(() => {
     return packs.filter((pack) =>
       pack.name.toLowerCase().includes(searchValue.toLowerCase()),
     );

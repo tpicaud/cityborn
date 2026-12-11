@@ -1,4 +1,4 @@
-export const tennis_dictionary = [
+export const tennis_dictionary: string[] = [
   'federer',
   'nadal',
   'djokovic',

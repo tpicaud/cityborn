@@ -22,7 +22,7 @@ type AppleIdTokenVerification = {
   audience: string;
 };
 
-const appleJwksClient = jwksRsa({
+const appleJwksClient: jwksRsa.JwksClient = jwksRsa({
   jwksUri: 'https://appleid.apple.com/auth/keys',
   cache: true,
   cacheMaxAge: 86400000,

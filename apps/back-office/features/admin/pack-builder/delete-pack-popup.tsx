@@ -7,7 +7,7 @@ export function DeletePackPopup({
 }: {
   handleDeletePack: () => Promise<void>;
 }) {
-  const dialog = Ariakit.useDialogStore();
+  const dialog: Ariakit.DialogStore = Ariakit.useDialogStore();
 
   return (
     <div className="w-full h-full flex items-center">

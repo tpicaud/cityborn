@@ -4,7 +4,7 @@ import { createMock } from '@golevelup/ts-jest';
 import type { SentenceRepository } from './repositories/sentence.repository';
 import { SentenceService } from './sentence.service';
 
-const firstSentence = SentenceSchema.parse({
+const firstSentence: Sentence = SentenceSchema.parse({
   id: '00000000-0000-4000-8000-000000000030',
   message: 'Excellent score!',
   score_type: ScoreType.GOOD,

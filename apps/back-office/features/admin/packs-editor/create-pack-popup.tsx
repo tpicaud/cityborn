@@ -9,7 +9,7 @@ export function CreatePackDialog({
 }: {
   onPackCreated: (pack: Pack) => void;
 }) {
-  const dialog = Ariakit.useDialogStore();
+  const dialog: Ariakit.DialogStore = Ariakit.useDialogStore();
   const {
     form: {
       register,
