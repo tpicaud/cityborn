@@ -71,6 +71,10 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'Erreur lors de la récupération des objets.',
   [ErrorCode.GUESS_OBJECTS_SEARCH_FAILED]:
     'Erreur lors de la recherche des objets.',
+  [ErrorCode.GUESS_OBJECTS_IMAGE_TOO_LARGE]:
+    'La photo dépasse 1 Mo : choisissez une image plus légère.',
+  [ErrorCode.GUESS_OBJECTS_IMAGE_UNREACHABLE]:
+    "La photo est inaccessible : vérifiez que son lien https s'ouvre bien.",
 
   // World location
   [ErrorCode.WORLD_LOCATION_SEARCH_FAILED]:

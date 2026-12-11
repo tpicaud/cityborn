@@ -20,6 +20,7 @@ import {
   type PackRepository,
 } from '../pack/repositories/pack.repository';
 import { WorldLocationService } from '../world-location/world-location.service';
+import { GuessObjectImageVerifier } from './guess-object-image.verifier';
 import {
   GUESS_OBJECT_REPOSITORY,
   type GuessObjectFilter,
@@ -34,6 +35,7 @@ export class GuessObjectService {
     @Inject(PACK_REPOSITORY)
     private readonly packRepository: PackRepository,
     private readonly worldLocationService: WorldLocationService,
+    private readonly guessObjectImageVerifier: GuessObjectImageVerifier,
   ) {}
 
   async findBy(filter: GuessObjectFilter): Promise<GuessObject[]> {
@@ -55,8 +57,21 @@ export class GuessObjectService {
     return selected;
   }
 
-  @Transactional()
   async create(createGuessObject: CreateGuessObject): Promise<GuessObjectId> {
+    if (createGuessObject.image) {
+      const existingGuessObjectId: GuessObjectId | null =
+        await this.guessObjectRepository.findByName(createGuessObject.name);
+      if (!existingGuessObjectId) {
+        await this.guessObjectImageVerifier.verify(createGuessObject.image);
+      }
+    }
+    return this.createIfMissing(createGuessObject);
+  }
+
+  @Transactional()
+  private async createIfMissing(
+    createGuessObject: CreateGuessObject,
+  ): Promise<GuessObjectId> {
     const worldLocation = await this.worldLocationService.get(
       createGuessObject.world_location_id,
     );
@@ -80,6 +95,13 @@ export class GuessObjectService {
     id: GuessObjectId,
     updatedFields: PatchGuessObject,
   ): Promise<GuessObjectId> {
+    if (updatedFields.image) {
+      const [guessObject]: GuessObject[] =
+        await this.guessObjectRepository.findBy({ ids: [id] });
+      if (updatedFields.image !== guessObject?.image) {
+        await this.guessObjectImageVerifier.verify(updatedFields.image);
+      }
+    }
     return this.guessObjectRepository.update(id, updatedFields);
   }
 
