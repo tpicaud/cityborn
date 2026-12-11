@@ -128,7 +128,7 @@ export default {
         {
           image: './assets/stores/icons/universal_splash_icon.png',
           resizeMode: 'contain',
-          imageWidth: 200,
+          imageWidth: 192,
           backgroundColor: '#00558F',
         },
       ],
