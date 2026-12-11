@@ -59,7 +59,7 @@ const RosterLabel = styled(Text, {
   minW: '0',
   fontFamily: 'body',
   fontSize: '3 md:7',
-  lineHeight: '3 md:7',
+  lineHeight: '4 md:8',
   fontWeight: '500',
   color: 'white',
 });

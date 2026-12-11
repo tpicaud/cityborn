@@ -19,7 +19,11 @@ export function GameOptions({ optionsMenu }: GameOptionsProps) {
       >
         <View gap="4">
           <Button compact label="Reprendre" onPress={optionsMenu.resume} />
-          <Button compact label="Quitter" onPress={optionsMenu.requestLeave} />
+          <Button
+            variant="outline"
+            label="Quitter"
+            onPress={optionsMenu.requestLeave}
+          />
         </View>
       </Popup>
       <Popup
