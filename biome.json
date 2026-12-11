@@ -3,7 +3,8 @@
   "plugins": [
     "./lint-rules/no-for-loop.grit",
     "./lint-rules/no-else.grit",
-    "./lint-rules/no-guard-helper.grit"
+    "./lint-rules/no-guard-helper.grit",
+    "./lint-rules/require-const-annotation.grit"
   ],
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },

@@ -17,10 +17,10 @@ import {
 } from '@cityborn/api';
 import type { SocketConnection } from './socketConnection';
 
-const WS_ACK_TIMEOUT_MS = 10_000;
+const WS_ACK_TIMEOUT_MS: number = 10_000;
 
-const WS_TIMEOUT_STATUS = 504;
-const WS_UNEXPECTED_ACK_STATUS = 500;
+const WS_TIMEOUT_STATUS: number = 504;
+const WS_UNEXPECTED_ACK_STATUS: number = 500;
 
 export type WsEmit = <Name extends WsClientEventName>(
   event: Name,
@@ -73,7 +73,7 @@ export function createWsEmit({
       }
 
       const ackSchema = wsAckSchema(definition?.ack ?? emptyWsAckDataSchema);
-      let settled = false;
+      let settled: boolean = false;
 
       const timeout = setTimeout(() => {
         if (settled) return;

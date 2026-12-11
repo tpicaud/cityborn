@@ -5,11 +5,11 @@ import type { CookieOptions, Response } from 'express';
 import { RUNTIME_CONFIG, type RuntimeConfig } from '../../config/config.module';
 import { REFRESH_TOKEN_TTL_SECONDS } from './auth-token.service';
 
-export const ACCESS_TOKEN_COOKIE_NAME = 'cityborn_access_token';
-export const REFRESH_TOKEN_COOKIE_NAME = 'cityborn_refresh_token';
+export const ACCESS_TOKEN_COOKIE_NAME: string = 'cityborn_access_token';
+export const REFRESH_TOKEN_COOKIE_NAME: string = 'cityborn_refresh_token';
 
-const ACCESS_TOKEN_COOKIE_PATH = '/';
-const REFRESH_TOKEN_COOKIE_PATH = '/auth';
+const ACCESS_TOKEN_COOKIE_PATH: string = '/';
+const REFRESH_TOKEN_COOKIE_PATH: string = '/auth';
 
 const authenticationCookieMaxAgeMs: number = REFRESH_TOKEN_TTL_SECONDS * 1000;
 
