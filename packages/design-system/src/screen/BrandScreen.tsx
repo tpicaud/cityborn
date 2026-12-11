@@ -1,5 +1,6 @@
 import {
   type ComponentType,
+  type ReactElement,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -17,6 +18,7 @@ import {
 } from 'tamagui';
 import { type AssetImageProps, useAssetImage } from '../assetImage';
 import { Screen } from './Screen';
+import { useScreenScrollView } from './screenScrollView';
 
 const spaciousMinHeight: number = 768;
 
@@ -128,6 +130,7 @@ export function BrandScreen({
   bottomSafeArea = false,
 }: BrandScreenProps) {
   const AssetImage: ComponentType<AssetImageProps> = useAssetImage();
+  const scrollView: ReactElement | undefined = useScreenScrollView();
   const [compact, setCompact] = useState<boolean>(true);
   const scrollViewRef: RefObject<GetRef<typeof ScrollView> | null> =
     useRef<GetRef<typeof ScrollView>>(null);
@@ -160,6 +163,7 @@ export function BrandScreen({
       >
         <ScrollView
           ref={scrollViewRef}
+          render={scrollView}
           flex={1}
           minH="0"
           mx="-4 md:-10"

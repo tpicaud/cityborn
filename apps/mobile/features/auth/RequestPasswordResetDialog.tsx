@@ -11,8 +11,7 @@ import {
 } from '@cityborn/design-system';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { ScrollView, View } from 'tamagui';
-import { KeyboardAvoidingPopupContainer } from '@/components/KeyboardAvoidingArea';
+import { View } from 'tamagui';
 
 export function RequestPasswordResetDialog() {
   const [open, setOpen] = useState<boolean>(false);
@@ -40,48 +39,45 @@ export function RequestPasswordResetDialog() {
           if (!isSubmitting) setOpen(false);
         }}
         title="Mot de passe oublié"
-        contentContainer={KeyboardAvoidingPopupContainer}
       >
-        <ScrollView shrink={1} keyboardShouldPersistTaps="handled">
-          <View gap="4">
-            {message ? (
-              <BodyText role="status">{message}</BodyText>
-            ) : (
-              <>
-                <Controller
-                  control={control}
-                  name="email"
-                  render={({ field: { onChange, onBlur, value, ref } }) => (
-                    <TextField
-                      inputRef={ref}
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      placeholder="Adresse e-mail"
-                      inputMode="email"
-                      autoComplete="email"
-                      error={errors.email?.message}
-                      disabled={isSubmitting}
-                      returnKeyType="done"
-                      onSubmitEditing={() => void submit()}
-                    />
-                  )}
-                />
-                <Button
-                  compact
-                  label="Envoyer le lien"
-                  onPress={submit}
-                  loading={isSubmitting}
-                />
-              </>
-            )}
-            <TextButton
-              label="Fermer"
-              disabled={isSubmitting}
-              onPress={() => setOpen(false)}
-            />
-          </View>
-        </ScrollView>
+        <View gap="4">
+          {message ? (
+            <BodyText role="status">{message}</BodyText>
+          ) : (
+            <>
+              <Controller
+                control={control}
+                name="email"
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    inputRef={ref}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    placeholder="Adresse e-mail"
+                    inputMode="email"
+                    autoComplete="email"
+                    error={errors.email?.message}
+                    disabled={isSubmitting}
+                    returnKeyType="done"
+                    onSubmitEditing={() => void submit()}
+                  />
+                )}
+              />
+              <Button
+                compact
+                label="Envoyer le lien"
+                onPress={submit}
+                loading={isSubmitting}
+              />
+            </>
+          )}
+          <TextButton
+            label="Fermer"
+            disabled={isSubmitting}
+            onPress={() => setOpen(false)}
+          />
+        </View>
       </Popup>
     </>
   );

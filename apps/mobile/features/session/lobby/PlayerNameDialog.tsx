@@ -5,7 +5,6 @@ import {
 } from '@cityborn/client/session';
 import { Button, FormFields, Popup, TextField } from '@cityborn/design-system';
 import { Controller } from 'react-hook-form';
-import { KeyboardAvoidingPopupContainer } from '@/components/KeyboardAvoidingArea';
 
 type PlayerNameDialogProps = {
   isOpen: boolean;
@@ -24,12 +23,7 @@ export function PlayerNameDialog({
   );
 
   return (
-    <Popup
-      open={isOpen}
-      onClose={onClose}
-      title="Ton pseudo"
-      contentContainer={KeyboardAvoidingPopupContainer}
-    >
+    <Popup open={isOpen} onClose={onClose} title="Ton pseudo">
       <FormFields>
         <Controller
           control={playerNameForm.control}

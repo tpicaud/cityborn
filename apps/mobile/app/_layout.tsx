@@ -16,6 +16,7 @@ import { TamaguiProvider } from 'tamagui';
 import { AssetImage } from '@/components/AssetImage';
 import { ErrorDialog } from '@/components/ErrorDialog';
 import ForceUpdateDialog from '@/components/ForceUpdateDialog';
+import { KeyboardAvoidanceProvider } from '@/components/KeyboardAvoidanceProvider';
 import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import BackendUnreachableDialog from '@/features/health/BackendUnreachableDialog';
 import { authApi } from '@/lib/api/auth';
@@ -45,21 +46,23 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <AssetImageProvider image={AssetImage}>
-        <TamaguiProvider config={tamaguiConfig} defaultTheme="dark">
-          <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
-            <ApiProvider
-              contractClient={contractClient}
-              authApi={authApi}
-              appFocus={appFocus}
-            >
-              <WsProvider createSocket={createSocketConnection}>
-                <RootLayoutContent />
-              </WsProvider>
-            </ApiProvider>
-          </ErrorReporterProvider>
-        </TamaguiProvider>
-      </AssetImageProvider>
+      <KeyboardAvoidanceProvider>
+        <AssetImageProvider image={AssetImage}>
+          <TamaguiProvider config={tamaguiConfig} defaultTheme="dark">
+            <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
+              <ApiProvider
+                contractClient={contractClient}
+                authApi={authApi}
+                appFocus={appFocus}
+              >
+                <WsProvider createSocket={createSocketConnection}>
+                  <RootLayoutContent />
+                </WsProvider>
+              </ApiProvider>
+            </ErrorReporterProvider>
+          </TamaguiProvider>
+        </AssetImageProvider>
+      </KeyboardAvoidanceProvider>
     </SafeAreaProvider>
   );
 }
