@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
-import { Image, styled, Text, View } from 'tamagui';
+import { styled, Text, View } from 'tamagui';
 import { type AssetImageProps, useAssetImage } from '../assetImage';
+import { type RemoteImageProps, useRemoteImage } from '../remoteImage';
 
 const photoAspectRatio: number = 122 / 149;
 
@@ -21,6 +22,7 @@ const CardFrame = styled(View, {
 });
 
 const Photo = styled(View, {
+  position: 'relative',
   w: '100%',
   aspectRatio: photoAspectRatio,
   overflow: 'hidden',
@@ -48,6 +50,7 @@ const Name = styled(Text, {
 
 export function PortraitCard({ name, imageUrl }: PortraitCardProps) {
   const AssetImage: ComponentType<AssetImageProps> = useAssetImage();
+  const RemoteImage: ComponentType<RemoteImageProps> = useRemoteImage();
 
   return (
     <CardFrame>
@@ -57,13 +60,7 @@ export function PortraitCard({ name, imageUrl }: PortraitCardProps) {
             <AssetImage asset="monogram" />
           </NeutralPhoto>
         ) : (
-          <Image
-            src={imageUrl}
-            alt={name}
-            objectFit="cover"
-            w="100%"
-            h="100%"
-          />
+          <RemoteImage url={imageUrl} alt={name} />
         )}
       </Photo>
       <Name>{name}</Name>
