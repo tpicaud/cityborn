@@ -98,7 +98,15 @@ function GuessPin({
 
 export default function RoundMap({
   googleMapsApiKey,
-  mapProps: { center, zoom, preGuess, localPlayerID, game, handlePreGuess },
+  mapProps: {
+    roundKey,
+    center,
+    zoom,
+    preGuess,
+    localPlayerID,
+    game,
+    handlePreGuess,
+  },
 }: RoundMapProps) {
   const currentRound: Round | undefined = game.state.currentRound;
   const revealedGuessObject: FullGuessObject | undefined = useMemo(
@@ -116,7 +124,7 @@ export default function RoundMap({
     <APIProvider apiKey={googleMapsApiKey}>
       <GoogleMap
         id="map"
-        key={currentRound.guessObjectId}
+        key={roundKey}
         mapId="e475de68d18cf73"
         defaultCenter={center}
         defaultZoom={zoom}
