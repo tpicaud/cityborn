@@ -1,33 +1,24 @@
 import type { User } from '@cityborn/api';
-import {
-  type AccountDeletion,
-  useAccountDeletion,
-} from '@cityborn/client/profile';
 import { CITYBORN_CONTACT_EMAIL } from '@cityborn/core';
 import {
-  BodyText,
-  Button,
   Footnote,
   FootnoteLink,
   Footnotes,
   IdentityCard,
-  Popup,
   Screen,
-  TextButton,
 } from '@cityborn/design-system';
 import Constants from 'expo-constants';
-import { type ImperativeRouter, useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { BackHandler, type NativeEventSubscription } from 'react-native';
 import { View } from 'tamagui';
 import { EmailVerificationNotice } from '@/features/auth/EmailVerificationNotice';
-import { signOutFromGoogle } from '@/features/auth/SignInWithGoogleButton';
 import { LegalDocumentLinks } from '@/features/legal-information/LegalDocumentLinks';
 import {
   type ExternalLinkOpener,
   useExternalLinkOpener,
 } from '@/lib/externalLink';
-import { EditProfile } from './EditProfile';
+import { Account } from './Account';
 import { GameHistory } from './GameHistory';
 
 const appVersion: string | undefined = Constants.expoConfig?.version;
@@ -37,35 +28,23 @@ type ProfileProps = {
 };
 
 export function Profile({ user }: ProfileProps) {
-  const router: ImperativeRouter = useRouter();
   const openExternalLink: ExternalLinkOpener = useExternalLinkOpener();
-  const [isEditing, setIsEditing] = useState<boolean>(false);
-  const {
-    isConfirmationOpen,
-    openConfirmation,
-    closeConfirmation,
-    deleteAccount,
-  }: AccountDeletion = useAccountDeletion({
-    onAccountDeleted: () => {
-      void signOutFromGoogle();
-      router.navigate('/');
-    },
-  });
+  const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
 
   useFocusEffect(
     useCallback(() => {
-      if (!isEditing) return undefined;
+      if (!isAccountOpen) return undefined;
       const subscription: NativeEventSubscription =
         BackHandler.addEventListener('hardwareBackPress', () => {
-          setIsEditing(false);
+          setIsAccountOpen(false);
           return true;
         });
       return () => subscription.remove();
-    }, [isEditing]),
+    }, [isAccountOpen]),
   );
 
-  if (isEditing) {
-    return <EditProfile user={user} onBack={() => setIsEditing(false)} />;
+  if (isAccountOpen) {
+    return <Account user={user} onBack={() => setIsAccountOpen(false)} />;
   }
 
   return (
@@ -75,8 +54,8 @@ export function Profile({ user }: ProfileProps) {
         <IdentityCard
           title={user.username}
           subtitle={user.email}
-          actionLabel="Modifier le profil"
-          onAction={() => setIsEditing(true)}
+          actionLabel="Mon compte"
+          onAction={() => setIsAccountOpen(true)}
         />
         <GameHistory />
         <View gap="1 md:2" mt="1 md:3">
@@ -92,25 +71,7 @@ export function Profile({ user }: ProfileProps) {
           </FootnoteLink>
           {appVersion !== undefined && <Footnote>v{appVersion}</Footnote>}
         </Footnotes>
-        <View mt="14 md:28">
-          <TextButton
-            tone="danger"
-            label="Supprimer mon compte"
-            onPress={openConfirmation}
-          />
-        </View>
       </View>
-      <Popup
-        open={isConfirmationOpen}
-        onClose={closeConfirmation}
-        title="Supprimer ton compte ?"
-      >
-        <View gap="4">
-          <BodyText>Ton historique disparaîtra définitivement.</BodyText>
-          <Button compact label="Supprimer" onPress={deleteAccount} />
-          <TextButton label="Annuler" onPress={closeConfirmation} />
-        </View>
-      </Popup>
     </Screen>
   );
 }
