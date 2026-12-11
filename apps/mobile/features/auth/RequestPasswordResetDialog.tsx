@@ -12,7 +12,6 @@ import {
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { View } from 'tamagui';
-import { KeyboardAvoidingPopupContainer } from '@/components/KeyboardAvoidingArea';
 
 export function RequestPasswordResetDialog() {
   const [open, setOpen] = useState<boolean>(false);
@@ -40,7 +39,6 @@ export function RequestPasswordResetDialog() {
           if (!isSubmitting) setOpen(false);
         }}
         title="Mot de passe oublié"
-        contentContainer={KeyboardAvoidingPopupContainer}
       >
         <View gap="4">
           {message ? (

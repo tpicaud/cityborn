@@ -1,7 +1,8 @@
-import { type ComponentType, Fragment, type ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Dialog, ScrollView, styled, View } from 'tamagui';
-import { IconButton } from './IconButton';
-import { verticalGradient } from './palette';
+import { IconButton } from '../IconButton';
+import { verticalGradient } from '../palette';
+import { usePopupContentContainer } from './popupContentContainer';
 
 type PopupTone = 'blue' | 'night';
 
@@ -10,7 +11,6 @@ type PopupProps = {
   onClose?: () => void;
   title: string;
   tone?: PopupTone;
-  contentContainer?: ComponentType<{ children: ReactNode }>;
   children: ReactNode;
 };
 
@@ -88,9 +88,11 @@ export function Popup({
   onClose,
   title,
   tone = 'blue',
-  contentContainer: ContentContainer = Fragment,
   children,
 }: PopupProps) {
+  const ContentContainer: ComponentType<{ children: ReactNode }> =
+    usePopupContentContainer();
+
   return (
     <Dialog
       modal

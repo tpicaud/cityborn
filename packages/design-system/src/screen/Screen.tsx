@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, styled, Text, View } from 'tamagui';
 import { IconButton } from '../IconButton';
 import { ScreenFrame } from './ScreenFrame';
+import { useScreenScrollView } from './screenScrollView';
 
 type ScreenProps = {
   title?: string;
@@ -64,6 +65,7 @@ export function Screen({
   children,
 }: ScreenProps) {
   const hasHeader: boolean = title !== undefined || onBack !== undefined;
+  const scrollView: ReactElement | undefined = useScreenScrollView();
 
   return (
     <ScreenFrame>
@@ -81,6 +83,7 @@ export function Screen({
           )}
           {scrollable ? (
             <ScrollView
+              render={scrollView}
               flex={1}
               minH="0"
               showsVerticalScrollIndicator={false}
