@@ -1,5 +1,5 @@
 import { type ComponentType, Fragment, type ReactNode } from 'react';
-import { Dialog, styled, View } from 'tamagui';
+import { Dialog, ScrollView, styled, View } from 'tamagui';
 import { IconButton } from './IconButton';
 import { verticalGradient } from './palette';
 
@@ -16,6 +16,19 @@ type PopupProps = {
 
 const PopupOverlay = styled(Dialog.Overlay, {
   backgroundColor: 'scrim',
+  z: 1,
+});
+
+const PopupLayer = styled(View, {
+  position: 'absolute',
+  t: '0',
+  r: '0',
+  b: '0',
+  l: '0',
+  z: 2,
+  items: 'center',
+  justify: 'center',
+  pointerEvents: 'box-none',
 });
 
 const PopupFrame = styled(Dialog.Content, {
@@ -48,6 +61,10 @@ const PopupFrame = styled(Dialog.Content, {
       },
     },
   } as const,
+});
+
+const PopupBody = styled(ScrollView, {
+  shrink: 1,
 });
 
 const PopupTitle = styled(Dialog.Title, {
@@ -86,17 +103,21 @@ export function Popup({
     >
       <Dialog.Portal>
         <PopupOverlay key="overlay" />
-        <ContentContainer>
-          <PopupFrame key="content" tone={tone} aria-describedby={undefined}>
-            <PopupTitle closable={onClose !== undefined}>{title}</PopupTitle>
-            {onClose && (
-              <View position="absolute" t="3" r="3">
-                <IconButton icon="close" label="Fermer" onPress={onClose} />
-              </View>
-            )}
-            {children}
-          </PopupFrame>
-        </ContentContainer>
+        <PopupLayer key="content">
+          <ContentContainer>
+            <PopupFrame tone={tone} aria-describedby={undefined}>
+              <PopupTitle closable={onClose !== undefined}>{title}</PopupTitle>
+              {onClose && (
+                <View position="absolute" t="3" r="3">
+                  <IconButton icon="close" label="Fermer" onPress={onClose} />
+                </View>
+              )}
+              <PopupBody keyboardShouldPersistTaps="handled">
+                {children}
+              </PopupBody>
+            </PopupFrame>
+          </ContentContainer>
+        </PopupLayer>
       </Dialog.Portal>
     </Dialog>
   );
