@@ -35,14 +35,14 @@ const Globe = styled(View, {
 });
 
 const IdentityLines = styled(View, {
-  gap: '2.5 md:4',
+  gap: '1 md:1.5',
   px: '2.5 md:3',
 });
 
 const IdentityTitle = styled(Text, {
   fontFamily: 'heading',
   fontSize: '8 md:12',
-  lineHeight: '8 md:12',
+  lineHeight: '10 md:13',
   fontWeight: '700',
   color: 'white',
   numberOfLines: 1,
@@ -51,7 +51,7 @@ const IdentityTitle = styled(Text, {
 const IdentitySubtitle = styled(Text, {
   fontFamily: 'body',
   fontSize: '4 md:8',
-  lineHeight: '4 md:8',
+  lineHeight: '6 md:10',
   fontWeight: '400',
   color: 'white',
   numberOfLines: 1,
