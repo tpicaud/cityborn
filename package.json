@@ -48,7 +48,8 @@
     "test:cov": "turbo run test:cov",
     "test:all": "turbo run test:all",
     "check": "pnpm typecheck && pnpm lint",
-    "verify": "pnpm test:scripts && pnpm lint && pnpm check:agent-docs && pnpm check:axiom-dashboards && pnpm check:api-compat && node scripts/turbo-affected.mts typecheck test:all && node scripts/turbo-affected.mts build --filter=cityborn-frontend --filter=cityborn-back-office"
+    "verify": "pnpm test:scripts && pnpm lint && pnpm check:agent-docs && pnpm check:axiom-dashboards && pnpm check:api-compat && node scripts/turbo-affected.mts typecheck test:all && node scripts/turbo-affected.mts build --filter=cityborn-frontend --filter=cityborn-back-office",
+    "prepare": "git rev-parse --git-dir > /dev/null 2>&1 && git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.1",
