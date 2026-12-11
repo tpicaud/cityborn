@@ -1,7 +1,7 @@
 import { validate as isUuid, v4 as uuidv4 } from 'uuid';
 import type { KeyValueStorage } from '../platform/keyValueStorage';
 
-const visitorIdStorageKey = 'visitor_id';
+const visitorIdStorageKey: string = 'visitor_id';
 
 export type VisitorIdProvider = () => Promise<string>;
 

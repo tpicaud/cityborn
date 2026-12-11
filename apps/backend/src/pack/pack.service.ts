@@ -26,17 +26,6 @@ function toLeafPackTree(pack: Pack): PackTree {
   return { ...pack, children: [] };
 }
 
-function ensurePublishedPackHasImage({
-  isPublished,
-  image,
-}: Pick<Pack, 'isPublished' | 'image'>): void {
-  if (!isPublished || image !== undefined) return;
-  throw new BadRequestException({
-    code: ErrorCode.PACK_IMAGE_REQUIRED,
-    message: 'A pack cannot be published without an image',
-  });
-}
-
 @Injectable()
 export class PackService {
   constructor(
@@ -86,13 +75,24 @@ export class PackService {
   }
 
   async create(data: CreatePack): Promise<Pack> {
-    ensurePublishedPackHasImage(data);
+    if (data.isPublished && data.image === undefined)
+      throw new BadRequestException({
+        code: ErrorCode.PACK_IMAGE_REQUIRED,
+        message: 'A pack cannot be published without an image',
+      });
     return this.packRepository.create(data);
   }
 
   @Transactional()
   async update(packId: PackId, data: UpdatePack): Promise<Pack> {
-    await this.ensureUpdatedPackHasImageIfPublished({ packId, data });
+    if (data.isPublished && data.image === undefined) {
+      const pack: Pack = await this.findById(packId);
+      if (pack.image === undefined)
+        throw new BadRequestException({
+          code: ErrorCode.PACK_IMAGE_REQUIRED,
+          message: 'A pack cannot be published without an image',
+        });
+    }
     if (data.themeId !== undefined) {
       await this.themeService.findById(data.themeId);
     }
@@ -114,18 +114,6 @@ export class PackService {
     await this.deleteOrphanGuessObjects(
       pack.guessObjects.map((guessObject) => guessObject.id),
     );
-  }
-
-  private async ensureUpdatedPackHasImageIfPublished({
-    packId,
-    data,
-  }: {
-    packId: PackId;
-    data: UpdatePack;
-  }): Promise<void> {
-    if (!data.isPublished || data.image !== undefined) return;
-    const pack: Pack = await this.findById(packId);
-    ensurePublishedPackHasImage({ isPublished: true, image: pack.image });
   }
 
   private async findOne({

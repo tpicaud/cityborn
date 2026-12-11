@@ -64,7 +64,7 @@ export class AuthFetch {
       ...extra,
     };
 
-    const visitorId = await this.getVisitorId?.();
+    const visitorId: string | null | undefined = await this.getVisitorId?.();
     if (visitorId) {
       headers['x-visitor-id'] = visitorId;
     }
@@ -86,7 +86,8 @@ export class AuthFetch {
   private async tsRestFetch(
     args: ApiFetcherArgs,
   ): Promise<{ status: number; body: unknown; headers: Headers }> {
-    const result = await this.fetchOnce(args);
+    const result: { status: number; body: unknown; headers: Headers } =
+      await this.fetchOnce(args);
 
     if (
       result.status === 401 &&
@@ -106,7 +107,7 @@ export class AuthFetch {
       await this.authTransport.readAccessToken(),
     );
 
-    const response = await this.timeoutFetch(args.path, {
+    const response: Response = await this.timeoutFetch(args.path, {
       method: args.method,
       headers,
       body: args.body,
@@ -117,7 +118,7 @@ export class AuthFetch {
       this.onResponseHeaders(response.headers);
     }
 
-    const body = await this.parseBody(response);
+    const body: unknown = await this.parseBody(response);
     return { status: response.status, body, headers: response.headers };
   }
 
@@ -188,7 +189,7 @@ export class AuthFetch {
   }
 
   private async parseBody(response: Response): Promise<unknown> {
-    const contentType = response.headers.get('Content-Type') ?? '';
+    const contentType: string = response.headers.get('Content-Type') ?? '';
     if (contentType.includes('application/json')) {
       try {
         return await response.json();
@@ -211,8 +212,11 @@ export class AuthFetch {
     init: RequestInit,
     timeoutMs = 10_000,
   ): Promise<Response> {
-    const controller = new AbortController();
-    const id = setTimeout(() => controller.abort(), timeoutMs);
+    const controller: AbortController = new AbortController();
+    const id: ReturnType<typeof setTimeout> = setTimeout(
+      () => controller.abort(),
+      timeoutMs,
+    );
     try {
       return await fetch(input, { ...init, signal: controller.signal });
     } finally {

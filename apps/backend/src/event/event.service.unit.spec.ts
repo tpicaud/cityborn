@@ -1,12 +1,13 @@
 import { SessionMode } from '@cityborn/api';
+import type { DeepMocked } from '@golevelup/ts-jest';
 import { createMock } from '@golevelup/ts-jest';
 import { EventService } from './event.service';
-import { createEvent } from './event.types';
+import { type CreateEvent, createEvent, type Event } from './event.types';
 import type { EventRepository } from './repositories/event.repository';
 
 describe('createEvent', () => {
   it('preserves the typed event payload', () => {
-    const event = createEvent({
+    const event: CreateEvent<'session_created'> = createEvent({
       visitorId: 'visitor-1',
       name: 'session_created',
       properties: { mode: SessionMode.SOLO, quickPlay: false },
@@ -22,9 +23,10 @@ describe('createEvent', () => {
 
 describe('EventService.trackEvent', () => {
   it('persists the event and its properties', async () => {
-    const eventRepository = createMock<EventRepository>();
-    const eventService = new EventService(eventRepository);
-    const event = createEvent({
+    const eventRepository: DeepMocked<EventRepository> =
+      createMock<EventRepository>();
+    const eventService: EventService = new EventService(eventRepository);
+    const event: CreateEvent<'session_created'> = createEvent({
       visitorId: 'visitor-1',
       name: 'session_created',
       properties: { mode: SessionMode.SOLO, quickPlay: false },
@@ -35,7 +37,7 @@ describe('EventService.trackEvent', () => {
       created_at: '2026-01-01T00:00:00.000Z',
     });
 
-    const persistedEvent = await eventService.trackEvent(event);
+    const persistedEvent: Event = await eventService.trackEvent(event);
 
     expect(eventRepository.create).toHaveBeenCalledWith(event);
     expect(persistedEvent.id).toBe('event-1');

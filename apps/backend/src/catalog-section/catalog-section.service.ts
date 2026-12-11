@@ -110,7 +110,11 @@ export class CatalogSectionService {
     id: CatalogSectionId;
     packId: PackId;
   }): Promise<CatalogSection> {
-    this.ensurePacksEditable(id);
+    if (id === defaultCatalogSectionId)
+      throw new BadRequestException({
+        code: ErrorCode.CATALOG_SECTION_DEFAULT_PACKS_NOT_EDITABLE,
+        message: 'Default catalog section packs cannot be edited',
+      });
     const section: CatalogSection | null =
       await this.catalogSectionRepository.lockPacks(id);
     if (!section) throw this.sectionNotFound();
@@ -134,7 +138,11 @@ export class CatalogSectionService {
     id: CatalogSectionId;
     packId: PackId;
   }): Promise<CatalogSection> {
-    this.ensurePacksEditable(id);
+    if (id === defaultCatalogSectionId)
+      throw new BadRequestException({
+        code: ErrorCode.CATALOG_SECTION_DEFAULT_PACKS_NOT_EDITABLE,
+        message: 'Default catalog section packs cannot be edited',
+      });
     const section: CatalogSection | null =
       await this.catalogSectionRepository.removePack({ id, packId });
     if (!section) throw this.sectionNotFound();
@@ -151,7 +159,11 @@ export class CatalogSectionService {
     packId: PackId;
     direction: CatalogSectionMoveDirection;
   }): Promise<CatalogSection> {
-    this.ensurePacksEditable(id);
+    if (id === defaultCatalogSectionId)
+      throw new BadRequestException({
+        code: ErrorCode.CATALOG_SECTION_DEFAULT_PACKS_NOT_EDITABLE,
+        message: 'Default catalog section packs cannot be edited',
+      });
     const section: CatalogSection | null =
       await this.catalogSectionRepository.lockPacks(id);
     if (!section) throw this.sectionNotFound();
@@ -172,14 +184,6 @@ export class CatalogSectionService {
       packIds: reorderedPackIds,
     });
     return { ...section, packIds: reorderedPackIds };
-  }
-
-  private ensurePacksEditable(id: CatalogSectionId): void {
-    if (id === defaultCatalogSectionId)
-      throw new BadRequestException({
-        code: ErrorCode.CATALOG_SECTION_DEFAULT_PACKS_NOT_EDITABLE,
-        message: 'Default catalog section packs cannot be edited',
-      });
   }
 
   private sectionNotFound(): NotFoundException {

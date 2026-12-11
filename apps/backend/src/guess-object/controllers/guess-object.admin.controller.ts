@@ -1,4 +1,9 @@
-import { contract, ErrorCode, GuessObjectIdSchema } from '@cityborn/api';
+import {
+  contract,
+  ErrorCode,
+  GuessObjectId,
+  GuessObjectIdSchema,
+} from '@cityborn/api';
 import { Controller, NotFoundException, UseGuards } from '@nestjs/common';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import { AdminGuard } from '../../auth/guards/access-token.guard';
@@ -26,7 +31,7 @@ export class AdminGuessObjectController {
       },
 
       getGuessObjects: async ({ query }) => {
-        const idsArray = query.guessObjectsIds
+        const idsArray: GuessObjectId[] = query.guessObjectsIds
           .split(',')
           .map((id) => GuessObjectIdSchema.parse(id));
         return {
@@ -49,7 +54,7 @@ export class AdminGuessObjectController {
       },
 
       getFullGuessObjects: async ({ query }) => {
-        const idsArray = query.guessObjectsIds
+        const idsArray: GuessObjectId[] = query.guessObjectsIds
           .split(',')
           .map((id) => GuessObjectIdSchema.parse(id));
         return {

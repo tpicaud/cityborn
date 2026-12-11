@@ -7,7 +7,7 @@ import type {
   ManifestEntry,
 } from '../../src/protocol/version-manifest.schema';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const DAY_MS: number = 24 * 60 * 60 * 1000;
 
 export interface DeprecatedItem {
   file: string;
@@ -22,16 +22,18 @@ export function parseDeprecatedItems(
   filePath: string,
 ): DeprecatedItem[] {
   const items: DeprecatedItem[] = [];
-  const commentPattern = /\/\*\*[\s\S]*?\*\//g;
+  const commentPattern: RegExp = /\/\*\*[\s\S]*?\*\//g;
   let match: RegExpExecArray | null = commentPattern.exec(content);
 
   while (match !== null) {
-    const block = match[0];
+    const block: string = match[0];
     if (block.includes('@deprecated') && block.includes('@deprecatedSince')) {
-      const sinceMatch = block.match(/@deprecatedSince\s+(\d{4}-\d{2}-\d{2})/);
+      const sinceMatch: RegExpMatchArray | null = block.match(
+        /@deprecatedSince\s+(\d{4}-\d{2}-\d{2})/,
+      );
       if (sinceMatch) {
-        const line = content.slice(0, match.index).split('\n').length;
-        const afterComment = content.slice(match.index + block.length);
+        const line: number = content.slice(0, match.index).split('\n').length;
+        const afterComment: string = content.slice(match.index + block.length);
 
         items.push({
           file: filePath,
@@ -49,7 +51,7 @@ export function parseDeprecatedItems(
 }
 
 function extractReason(block: string): string {
-  const reasonMatch = block.match(
+  const reasonMatch: RegExpMatchArray | null = block.match(
     /@deprecated\s+([\s\S]*?)(?=@deprecatedSince|\*\/)/,
   );
 
@@ -61,19 +63,21 @@ function extractReason(block: string): string {
 }
 
 function extractSymbolName(codeAfterComment: string): string {
-  const nextLine = codeAfterComment
+  const nextLine: string | undefined = codeAfterComment
     .split('\n')
     .map((line) => line.trim())
     .find((line) => line.length > 0);
 
   if (!nextLine) return 'unknown';
 
-  const declaration = nextLine.match(
+  const declaration: RegExpMatchArray | null = nextLine.match(
     /^(?:export\s+)?(?:const|function|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/,
   );
   if (declaration) return declaration[1];
 
-  const propertyOrEnumMember = nextLine.match(/^([A-Za-z_$][\w$]*)\s*[:=]/);
+  const propertyOrEnumMember: RegExpMatchArray | null = nextLine.match(
+    /^([A-Za-z_$][\w$]*)\s*[:=]/,
+  );
   if (propertyOrEnumMember) return propertyOrEnumMember[1];
 
   return nextLine;
@@ -112,8 +116,8 @@ export function resolveDeprecationStatus(
   policy: CompatPolicy,
   now: Date,
 ): DeprecationStatus {
-  const sinceMs = new Date(deprecatedSince).getTime();
-  const origin = [...manifest.versions]
+  const sinceMs: number = new Date(deprecatedSince).getTime();
+  const origin: ManifestEntry | undefined = [...manifest.versions]
     .sort((a, b) => a.versionNumber - b.versionNumber)
     .find(
       (entry) =>
@@ -122,20 +126,24 @@ export function resolveDeprecationStatus(
 
   if (!origin) return { kind: 'not-shipped' };
 
-  const active = selectVersionsToCheck(manifest.versions, policy, now);
+  const active: ManifestEntry[] = selectVersionsToCheck(
+    manifest.versions,
+    policy,
+    now,
+  );
   const stillRequired: boolean = active.some(
     (entry) => entry.versionNumber === origin.versionNumber,
   );
   if (!stillRequired) return { kind: 'eligible', originVersion: origin };
 
-  const dayWindowExpiresAt = new Date(
+  const dayWindowExpiresAt: string = new Date(
     new Date(origin.releasedAt).getTime() + policy.min_days_supported * DAY_MS,
   ).toISOString();
-  const versionsNewerThanOrigin = manifest.versions.filter(
+  const versionsNewerThanOrigin: number = manifest.versions.filter(
     (entry) =>
       entry.draft !== true && entry.versionNumber > origin.versionNumber,
   ).length;
-  const versionsStillNeeded = Math.max(
+  const versionsStillNeeded: number = Math.max(
     0,
     policy.min_num_of_version_supported - versionsNewerThanOrigin,
   );

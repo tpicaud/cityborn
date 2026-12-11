@@ -1,5 +1,4 @@
-/// <reference types="@types/google.maps" />
-import type { WorldLocation } from '@cityborn/api';
+import type { Coord, WorldLocation } from '@cityborn/api';
 import {
   AdvancedMarker,
   APIProvider,
@@ -18,8 +17,8 @@ export const WorldLocationViewer: React.FC<GoogleMapsProps> = ({
   API_KEY,
   world_location,
 }) => {
-  const defaultCenter = { lat: 48.8566, lng: 2.3522 };
-  const defaultZoom = 5;
+  const defaultCenter: Coord = { lat: 48.8566, lng: 2.3522 };
+  const defaultZoom: number = 5;
 
   return (
     <APIProvider apiKey={API_KEY} libraries={['geometry']}>
@@ -41,7 +40,7 @@ export const WorldLocationViewer: React.FC<GoogleMapsProps> = ({
 const WorldLocationDisplay: React.FC<{
   world_location: WorldLocation | undefined;
 }> = ({ world_location }) => {
-  const map = useMap();
+  const map: google.maps.Map | null = useMap();
 
   useEffect(() => {
     if (!map) return;
@@ -55,8 +54,10 @@ const WorldLocationDisplay: React.FC<{
       return;
     }
 
-    const geometry = world_location.geometry as unknown as GeoJSON.Geometry;
-    const geojson = convertToGeoJson(geometry);
+    const geometry: GeoJSON.Geometry =
+      world_location.geometry as unknown as GeoJSON.Geometry;
+    const geojson: GeoJSON.Feature | GeoJSON.FeatureCollection | null =
+      convertToGeoJson(geometry);
     if (!geojson) return;
 
     map.data.addGeoJson(geojson);
@@ -67,8 +68,8 @@ const WorldLocationDisplay: React.FC<{
       fillOpacity: 0.2,
     });
 
-    const point = world_location.centroid;
-    const isPoint = world_location.geometry.type === 'Point';
+    const point: [number, number] = world_location.centroid;
+    const isPoint: boolean = world_location.geometry.type === 'Point';
     if (isPoint) {
       map.panTo({ lat: point[0], lng: point[1] });
       map.setZoom(12);
@@ -89,7 +90,7 @@ const WorldLocationDisplay: React.FC<{
 
   if (!map || !world_location) return;
 
-  const point = world_location.centroid;
+  const point: [number, number] = world_location.centroid;
   return world_location.geometry.type !== 'Point' ? (
     <AdvancedMarker position={{ lat: point[0], lng: point[1] }} />
   ) : null;

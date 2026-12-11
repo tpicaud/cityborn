@@ -1,24 +1,28 @@
-import { ErrorCode, ScoreType, SentenceSchema } from '@cityborn/api';
+import { ErrorCode, ScoreType, Sentence, SentenceSchema } from '@cityborn/api';
+import type { DeepMocked } from '@golevelup/ts-jest';
 import { createMock } from '@golevelup/ts-jest';
 import type { SentenceRepository } from './repositories/sentence.repository';
 import { SentenceService } from './sentence.service';
 
-const firstSentence = SentenceSchema.parse({
+const firstSentence: Sentence = SentenceSchema.parse({
   id: '00000000-0000-4000-8000-000000000030',
   message: 'Excellent score!',
   score_type: ScoreType.GOOD,
 });
 
 function buildSentenceService() {
-  const sentenceRepository = createMock<SentenceRepository>();
-  const sentenceService = new SentenceService(sentenceRepository);
+  const sentenceRepository: DeepMocked<SentenceRepository> =
+    createMock<SentenceRepository>();
+  const sentenceService: SentenceService = new SentenceService(
+    sentenceRepository,
+  );
   return { sentenceRepository, sentenceService };
 }
 
 describe('SentenceService.findRandomOne', () => {
   it('returns the randomly selected sentence', async () => {
     const { sentenceRepository, sentenceService } = buildSentenceService();
-    const secondSentence = SentenceSchema.parse({
+    const secondSentence: Sentence = SentenceSchema.parse({
       ...firstSentence,
       id: 'sentence-2',
       message: 'Perfect!',
@@ -29,7 +33,9 @@ describe('SentenceService.findRandomOne', () => {
     ]);
     jest.spyOn(Math, 'random').mockReturnValue(0.75);
 
-    const sentence = await sentenceService.findRandomOne(ScoreType.GOOD);
+    const sentence: Sentence = await sentenceService.findRandomOne(
+      ScoreType.GOOD,
+    );
 
     expect(sentenceRepository.findByScoreType).toHaveBeenCalledWith(
       ScoreType.GOOD,

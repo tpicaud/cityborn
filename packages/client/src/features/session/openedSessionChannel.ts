@@ -1,7 +1,7 @@
 import { ApiResponseError, ErrorCode } from '@cityborn/api';
 import type { SessionChannel } from '../../domains/session/sessionApi';
 
-const WS_NOT_CONNECTED_STATUS = 503;
+const WS_NOT_CONNECTED_STATUS: number = 503;
 
 export function requireOpenedSessionChannel({
   sessionChannel,

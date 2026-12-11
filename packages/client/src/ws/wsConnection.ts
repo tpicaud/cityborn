@@ -37,11 +37,11 @@ export function superviseWsConnection({
   onStatusChange: (status: WsConnectionStatus) => void;
   onFailure: (error: unknown) => void;
 }): WsConnectionSupervision {
-  let hasConnected = false;
-  let authenticationRefreshed = false;
-  let connectionGeneration = 0;
+  let hasConnected: boolean = false;
+  let authenticationRefreshed: boolean = false;
+  let connectionGeneration: number = 0;
   let lastConnectError: unknown;
-  let stopped = false;
+  let stopped: boolean = false;
 
   const pendingStatus = (): WsConnectionStatus =>
     hasConnected ? 'reconnecting' : 'connecting';

@@ -155,7 +155,7 @@ describe('Session gateway over a real socket', () => {
   it('acknowledges a contract violation with a bad request error', async () => {
     const client: Socket = await connectClient();
 
-    const ack = await emitWithAck(client, sessionWsEvent.join, {
+    const ack: unknown = await emitWithAck(client, sessionWsEvent.join, {
       sessionID: 'session-1',
     });
 
@@ -179,7 +179,7 @@ describe('Session gateway over a real socket', () => {
       sessionWsServerEvent.update,
     );
 
-    const ack = await emitWithAck(client, sessionWsEvent.join, {
+    const ack: unknown = await emitWithAck(client, sessionWsEvent.join, {
       sessionID: session.id,
       playerID,
     });

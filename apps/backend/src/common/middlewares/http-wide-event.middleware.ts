@@ -13,7 +13,7 @@ export class HttpWideEventMiddleware implements NestMiddleware {
 
   use(request: Request, response: Response, next: NextFunction): void {
     this.wideEventService.run(createHttpWideEvent(request), () => {
-      const finish = AsyncResource.bind(() => {
+      const finish: () => void = AsyncResource.bind(() => {
         response.off('finish', finish);
         response.off('close', finish);
         this.wideEventService.finish({

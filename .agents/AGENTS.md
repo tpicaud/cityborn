@@ -7,7 +7,7 @@ Monorepo pnpm/turbo, TypeScript partout. Ce fichier ne porte que le contexte tra
 ### Type-safe
 
 - Aucun `any`.
-- Corriger un type en amont (narrowing, generics, schéma zod), sans cast `as`, `@ts-ignore` ni `biome-ignore`.
+- Corriger un type en amont (narrowing, generics, schéma zod), sans cast `as`.
 - Identifiants métier : types brandés de `@cityborn/api`, validés une fois à l'entrée du domaine puis propagés.
 
 ### Architecture
@@ -33,7 +33,6 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 - **Cohésion** : une notion a une seule maison, dans le domaine, la feature ou le socle qui la possède.
   - Symptôme : modifier une notion oblige à toucher plusieurs fichiers qui n'en portent chacun qu'un morceau.
 - **Duplication** : un fragment identique entre responsabilités distinctes se factorise au troisième usage réel.
-  - Une garde `if` puis `throw` reste écrite dans chaque fonction qui l'applique, quel que soit son nombre d'usages.
 - **Rangement** :
   - dès deux fichiers, une responsabilité a son sous-dossier nommé d'après elle ;
   - un fichier seul va chez son unique consommateur, sinon à la racine de son propriétaire ;
@@ -63,9 +62,7 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 ## Style de code
 
 - **Langue** : code en anglais, sauf les textes vus par l'utilisateur final, en français.
-- **Commentaires** : aucun, JSDoc compris, sauf le marqueur de dépréciation de `conventions-api`.
 - **Naming exact** : chaque nom dit précisément ce que la chose est ou fait, dans le vocabulaire du domaine et sans collision avec un autre domaine.
-- **Annotations** : chaque `const` et `let` est annoté dès qu'un type pertinent peut être nommé, tests compris ; `satisfies` seulement pour conserver le type inféré.
 - **`type` par défaut** : `interface` seulement pour un contrat à plusieurs implémentations ou une augmentation de déclaration.
 - **Paramètre objet** : dès deux valeurs, un seul objet déstructuré dans la signature, typé en ligne sauf s'il est exporté ou partagé ; une signature imposée par un framework reste positionnelle.
 - **Itération** : méthodes de tableau et `Promise.all`, récursion pour l'asynchrone séquentiel.

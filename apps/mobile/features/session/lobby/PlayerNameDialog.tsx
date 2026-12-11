@@ -18,9 +18,8 @@ export function PlayerNameDialog({
   onClose,
 }: PlayerNameDialogProps) {
   const playerNameForm: PlayerNameForm = usePlayerNameForm();
-  const submitPlayerName = playerNameForm.handleSubmit(({ playerID }) =>
-    onJoin(playerID),
-  );
+  const submitPlayerName: (e?: React.BaseSyntheticEvent) => Promise<void> =
+    playerNameForm.handleSubmit(({ playerID }) => onJoin(playerID));
 
   return (
     <Popup open={isOpen} onClose={onClose} title="Ton pseudo">

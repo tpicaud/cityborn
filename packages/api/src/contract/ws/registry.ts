@@ -11,7 +11,7 @@ export const wsChannels = {
   session: sessionWsChannel,
 } satisfies WsChannels;
 
-export const WS_ERROR_EVENT = 'error';
+export const WS_ERROR_EVENT: 'error' = 'error';
 
 export const wsSharedServerEvents = {
   [WS_ERROR_EVENT]: { payload: ApiErrorSchema },

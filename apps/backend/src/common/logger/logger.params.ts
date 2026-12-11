@@ -9,7 +9,7 @@ import type {
 import { backendConfig } from '../../config/backend.config';
 import type { WideEventClsStore } from '../wide-event/wide-event.service';
 
-const AXIOM_EU_EDGE_DOMAIN = 'eu-central-1.aws.edge.axiom.co';
+const AXIOM_EU_EDGE_DOMAIN: string = 'eu-central-1.aws.edge.axiom.co';
 
 export interface LoggerTransportEnvironment {
   isProduction: boolean;
@@ -50,8 +50,8 @@ function axiomTarget(
 export function buildLoggerTransport(
   environment: LoggerTransportEnvironment,
 ): TransportMultiOptions | undefined {
-  const axiom = axiomTarget(environment);
-  const writesDirectlyToStdout = !axiom && environment.isProduction;
+  const axiom: TransportTargetOptions | undefined = axiomTarget(environment);
+  const writesDirectlyToStdout: boolean = !axiom && environment.isProduction;
   if (writesDirectlyToStdout) {
     return undefined;
   }
@@ -66,7 +66,7 @@ export function buildLoggerTransport(
 export const loggerBaseOptions: LoggerOptions = {
   level: backendConfig.logger.level,
   mixin: () => {
-    const requestId = currentRequestId();
+    const requestId: string | undefined = currentRequestId();
     return requestId ? { requestId } : {};
   },
   redact: [

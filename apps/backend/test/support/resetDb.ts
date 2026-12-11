@@ -14,7 +14,9 @@ export async function resetDb(prisma: PrismaClient) {
     );
   }
 
-  const tables = await prisma.$queryRaw<{ quotedTableName: string }[]>`
+  const tables: { quotedTableName: string }[] = await prisma.$queryRaw<
+    { quotedTableName: string }[]
+  >`
     SELECT format('%I.%I', namespace.nspname, relation.relname) AS "quotedTableName"
     FROM pg_class AS relation
     JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace

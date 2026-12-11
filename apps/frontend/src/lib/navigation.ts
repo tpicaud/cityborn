@@ -4,7 +4,7 @@ import type { Navigation, NavigationPath } from '@cityborn/client/platform';
 import { useRouter } from 'next/navigation';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
 
-const backInterceptionMarker = 'backInterception';
+const backInterceptionMarker: string = 'backInterception';
 
 let isLeavingBackInterception: boolean = false;
 

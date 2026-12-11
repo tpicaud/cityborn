@@ -1,4 +1,4 @@
-import { contract } from '@cityborn/api';
+import { contract, WorldLocation } from '@cityborn/api';
 import { Controller, UseGuards } from '@nestjs/common';
 import { TsRestHandler, tsRestHandler } from '@ts-rest/nest';
 import { AdminGuard } from '../../auth/guards/access-token.guard';
@@ -13,7 +13,7 @@ export class AdminWorldLocationController {
   async handler() {
     return tsRestHandler(contract.admin.worldLocation, {
       createWorldLocation: async ({ body }) => {
-        const world_location =
+        const world_location: WorldLocation =
           await this.worldLocationService.findOrCreate(body);
         return { status: 201 as const, body: world_location.id };
       },

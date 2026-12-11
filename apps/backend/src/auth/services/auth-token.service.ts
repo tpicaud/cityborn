@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import type { UserId, Username } from '@cityborn/api';
 import {
   type AuthResponse,
   ErrorCode,
@@ -8,6 +9,7 @@ import {
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JsonWebTokenError, JwtService } from '@nestjs/jwt';
 import { z } from 'zod';
+import type { AuthVersion } from '../../common/types/auth-session';
 import {
   type AuthSession,
   AuthVersionSchema,
@@ -65,7 +67,12 @@ export class AuthTokenService {
 
   async issueTokenPair(authSession: AuthSession): Promise<AuthTokenPair> {
     const { user, authVersion } = authSession;
-    const payload = {
+    const payload: {
+      id: UserId;
+      username: Username;
+      email: string;
+      authVersion: AuthVersion;
+    } = {
       id: UserIdSchema.parse(user.id),
       username: UsernameSchema.parse(user.username),
       email: user.email,

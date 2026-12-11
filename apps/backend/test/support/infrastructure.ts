@@ -4,11 +4,13 @@ import Redis from 'ioredis';
 import { resetDb } from './resetDb';
 import { testDatabaseUrl, testRedisUrl } from './setupEnvironment';
 
+export type TestInfrastructure = ReturnType<typeof createTestInfrastructure>;
+
 export function createTestInfrastructure() {
-  const prisma = new PrismaClient({
+  const prisma: PrismaClient = new PrismaClient({
     adapter: new PrismaPg({ connectionString: testDatabaseUrl }),
   });
-  const redis = new Redis(testRedisUrl, {
+  const redis: Redis = new Redis(testRedisUrl, {
     lazyConnect: true,
     maxRetriesPerRequest: 0,
     retryStrategy: () => null,

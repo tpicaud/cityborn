@@ -1,6 +1,7 @@
 import {
   API_CURRENT_VERSION_HEADER_NAME,
   API_MIN_SUPPORTED_VERSION_HEADER_NAME,
+  type ApiVersionInfo,
   buildFullGuessObject,
   buildGame,
   buildSession,
@@ -44,9 +45,9 @@ describe('Production bootstrap', () => {
   });
 
   it('serves ts-rest routes with the API version headers and CORS configuration', async () => {
-    const origin =
+    const origin: string =
       process.env.CORS_ORIGIN?.split(',')[0] ?? 'http://localhost:3000';
-    const version = getApiVersionInfo();
+    const version: ApiVersionInfo = getApiVersionInfo();
     await request(app.getHttpServer())
       .get(contract.health.check.path)
       .set('Origin', origin)
@@ -62,13 +63,13 @@ describe('Production bootstrap', () => {
   });
 
   it('reads a session from Redis through the real controller and service', async () => {
-    const session = buildSession();
+    const session: Session = buildSession();
     await app.get<SessionRepository>(SESSION_REPOSITORY).save({
       session,
       reconnectTokenHashes: {},
       roundDeadline: null,
     });
-    const response = await request(app.getHttpServer())
+    const response: request.Response = await request(app.getHttpServer())
       .get(contract.session.getSession.path.replace(':id', session.id))
       .expect(200);
     expect(SessionSchema.parse(response.body)).toEqual(
@@ -77,7 +78,7 @@ describe('Production bootstrap', () => {
   });
 
   it('serializes ts-rest validation failures with the global exception filter', async () => {
-    const response = await request(app.getHttpServer())
+    const response: request.Response = await request(app.getHttpServer())
       .post(contract.session.createSession.path)
       .send({ mode: 'invalid' })
       .expect(400);
@@ -164,7 +165,7 @@ describe('Production bootstrap', () => {
   });
 
   it('logs the contract action when an authentication guard rejects a route', async () => {
-    const warn = jest
+    const warn: jest.SpiedFunction<PinoLogger['warn']> = jest
       .spyOn(PinoLogger.prototype, 'warn')
       .mockImplementation(() => undefined);
 
@@ -201,7 +202,7 @@ describe('Production bootstrap', () => {
       type: userData.type,
     });
     const accessToken: string = await createAccessToken(app, user.id);
-    const info = jest
+    const info: jest.SpiedFunction<PinoLogger['info']> = jest
       .spyOn(PinoLogger.prototype, 'info')
       .mockImplementation(() => undefined);
 
@@ -270,10 +271,11 @@ describe('Production bootstrap', () => {
 
   it('logs the contract action when the rate limit guard rejects a route', async () => {
     const rateLimitService: RateLimitService = app.get(RateLimitService);
-    const consumeHttp = jest
-      .spyOn(rateLimitService, 'consumeHttp')
-      .mockRejectedValueOnce(new RateLimiterRes(0, 1000, 101, false));
-    const warn = jest
+    const consumeHttp: jest.SpiedFunction<RateLimitService['consumeHttp']> =
+      jest
+        .spyOn(rateLimitService, 'consumeHttp')
+        .mockRejectedValueOnce(new RateLimiterRes(0, 1000, 101, false));
+    const warn: jest.SpiedFunction<PinoLogger['warn']> = jest
       .spyOn(PinoLogger.prototype, 'warn')
       .mockImplementation(() => undefined);
 
@@ -298,7 +300,7 @@ describe('Production bootstrap', () => {
   });
 
   it('serializes service exceptions with the global exception filter', async () => {
-    const response = await request(app.getHttpServer())
+    const response: request.Response = await request(app.getHttpServer())
       .get(contract.session.getSession.path.replace(':id', 'missing'))
       .expect(404);
     expect(response.body).toMatchObject({

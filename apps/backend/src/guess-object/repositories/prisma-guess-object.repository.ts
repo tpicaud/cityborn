@@ -10,8 +10,13 @@ import {
 } from '@cityborn/api';
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
+import type { Prisma, GuessObject as PrismaGuessObject } from '@prisma/client';
 import type { PrismaTransactionHost } from '../../prisma/prisma-cls.module';
-import { GuessObjectMapper } from '../mappers/guess-object.mapper';
+import type { PrismaGuessObjectWithLocation } from '../mappers/guess-object.mapper';
+import {
+  GuessObjectMapper,
+  PrismaGuessObjectWithFullLocation,
+} from '../mappers/guess-object.mapper';
 import type {
   GuessObjectFilter,
   GuessObjectRepository,
@@ -24,31 +29,33 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
   ) {}
 
   async findBy(filter: GuessObjectFilter): Promise<GuessObject[]> {
-    const rowsGuessObject = await this.txHost.tx.guessObject.findMany({
-      where: {
-        ...(filter.ids && { id: { in: filter.ids } }),
-        ...(filter.external_id && {
-          source: { path: ['external_id'], equals: filter.external_id },
-        }),
-      },
-      include: { world_location: true },
-    });
+    const rowsGuessObject: PrismaGuessObjectWithLocation[] =
+      await this.txHost.tx.guessObject.findMany({
+        where: {
+          ...(filter.ids && { id: { in: filter.ids } }),
+          ...(filter.external_id && {
+            source: { path: ['external_id'], equals: filter.external_id },
+          }),
+        },
+        include: { world_location: true },
+      });
     return rowsGuessObject.map((obj) => GuessObjectMapper.toGuessObject(obj));
   }
 
   async findFullBy(filter: GuessObjectFilter): Promise<FullGuessObject[]> {
-    const rows = await this.txHost.tx.guessObject.findMany({
-      where: {
-        ...(filter.ids && { id: { in: filter.ids } }),
-        ...(filter.external_id && {
-          source: { path: ['external_id'], equals: filter.external_id },
-        }),
-        ...(filter.packIds?.length && {
-          packs: { some: { id: { in: filter.packIds } } },
-        }),
-      },
-      include: { world_location: { include: { geometry: true } } },
-    });
+    const rows: PrismaGuessObjectWithFullLocation[] =
+      await this.txHost.tx.guessObject.findMany({
+        where: {
+          ...(filter.ids && { id: { in: filter.ids } }),
+          ...(filter.external_id && {
+            source: { path: ['external_id'], equals: filter.external_id },
+          }),
+          ...(filter.packIds?.length && {
+            packs: { some: { id: { in: filter.packIds } } },
+          }),
+        },
+        include: { world_location: { include: { geometry: true } } },
+      });
     return rows.map((obj) => GuessObjectMapper.toFullGuessObject(obj));
   }
 
@@ -62,16 +69,17 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
   }
 
   async create(createGuessObject: CreateGuessObject): Promise<GuessObjectId> {
-    const prismaGuessObject = await this.txHost.tx.guessObject.create({
-      data: {
-        name: createGuessObject.name,
-        image: createGuessObject.image,
-        description: createGuessObject.description,
-        short_description: createGuessObject.short_description,
-        source: createGuessObject.source,
-        world_location_id: createGuessObject.world_location_id,
-      },
-    });
+    const prismaGuessObject: PrismaGuessObject =
+      await this.txHost.tx.guessObject.create({
+        data: {
+          name: createGuessObject.name,
+          image: createGuessObject.image,
+          description: createGuessObject.description,
+          short_description: createGuessObject.short_description,
+          source: createGuessObject.source,
+          world_location_id: createGuessObject.world_location_id,
+        },
+      });
     return GuessObjectIdSchema.parse(prismaGuessObject.id);
   }
 
@@ -79,7 +87,7 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
     id: GuessObjectId,
     updatedFields: PatchGuessObject,
   ): Promise<GuessObjectId> {
-    const data = {
+    const data: Prisma.GuessObjectUncheckedUpdateInput = {
       name: updatedFields.name,
       image: updatedFields.image,
       description: updatedFields.description,
@@ -89,10 +97,11 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
       }),
     };
 
-    const updatedObject = await this.txHost.tx.guessObject.update({
-      where: { id },
-      data,
-    });
+    const updatedObject: PrismaGuessObject =
+      await this.txHost.tx.guessObject.update({
+        where: { id },
+        data,
+      });
     return GuessObjectIdSchema.parse(updatedObject.id);
   }
 
@@ -109,9 +118,10 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
   }
 
   async searchDraftByName(name: string): Promise<GuessObjectDraft[]> {
-    const prismaGuessObjects = await this.txHost.tx.guessObject.findMany({
-      where: { name: { contains: name, mode: 'insensitive' } },
-    });
+    const prismaGuessObjects: PrismaGuessObject[] =
+      await this.txHost.tx.guessObject.findMany({
+        where: { name: { contains: name, mode: 'insensitive' } },
+      });
     return prismaGuessObjects.map((obj) =>
       GuessObjectMapper.toGuessObjectDraftFromPrisma(obj),
     );

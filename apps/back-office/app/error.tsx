@@ -17,7 +17,7 @@ export default function ErrorPage({
     console.error(error);
   }, [error]);
 
-  const message = resolveErrorMessage(error);
+  const message: string = resolveErrorMessage(error);
 
   return (
     <div className="h-screen w-full flex flex-col items-center justify-center gap-4 text-center">

@@ -68,7 +68,9 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async findById(id: UserId): Promise<User | null> {
-    const user = await this.txHost.tx.user.findUnique({ where: { id } });
+    const user: PrismaUser | null = await this.txHost.tx.user.findUnique({
+      where: { id },
+    });
     return user ? UserMapper.toUser(user) : null;
   }
 
@@ -116,10 +118,11 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async existsByUsername(username: string): Promise<boolean> {
-    const user = await this.txHost.tx.user.findUnique({
-      where: { username },
-      select: { id: true },
-    });
+    const user: Pick<PrismaUser, 'id'> | null =
+      await this.txHost.tx.user.findUnique({
+        where: { username },
+        select: { id: true },
+      });
     return user !== null;
   }
 
