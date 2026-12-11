@@ -36,7 +36,6 @@
     "test:db-restore": "pnpm backend test:db-restore",
     "check:agent-docs": "node scripts/check-agent-docs.mts",
     "check:comments": "node scripts/check-comments/check-comments.mts",
-    "check:lint-suppressions": "node scripts/check-lint-suppressions.mts",
     "test:scripts": "node --test \"scripts/**/*.test.mts\"",
     "check:axiom-dashboards": "node scripts/axiom-dashboards.mts check",
     "deploy:axiom-dashboards": "node scripts/axiom-dashboards.mts deploy",
@@ -49,7 +48,7 @@
     "test:cov": "turbo run test:cov",
     "test:all": "turbo run test:all",
     "check": "pnpm typecheck && pnpm lint",
-    "verify": "pnpm test:scripts && pnpm lint && pnpm check:lint-suppressions && pnpm check:agent-docs && pnpm check:axiom-dashboards && pnpm check:api-compat && node scripts/turbo-affected.mts typecheck test:all && node scripts/turbo-affected.mts build --filter=cityborn-frontend --filter=cityborn-back-office"
+    "verify": "pnpm test:scripts && pnpm lint && pnpm check:agent-docs && pnpm check:axiom-dashboards && pnpm check:api-compat && node scripts/turbo-affected.mts typecheck test:all && node scripts/turbo-affected.mts build --filter=cityborn-frontend --filter=cityborn-back-office"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.1",

@@ -13,5 +13,5 @@ JsVariableDeclarator(variable_annotation=., initializer=JsInitializerClause(expr
       $elements <: not contains JsTemplateElement()
     }
   },
-  register_diagnostic(span=$declarator, message="const ou let littérale sans annotation : l'annoter par un type du domaine, sinon par le type littéral quand il compte, sinon par string, number ou boolean, jamais par satisfies. Exception ponctuelle : // biome-ignore lint/plugin/require-const-annotation: <raison>.")
+  register_diagnostic(span=$declarator, message="const ou let littérale sans annotation : l'annoter par un type du domaine, sinon par le type littéral quand il compte, sinon par string, number ou boolean, jamais par satisfies.")
 }
