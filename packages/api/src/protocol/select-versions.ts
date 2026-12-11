@@ -1,11 +1,11 @@
 import type { CompatPolicy, ManifestEntry } from './version-manifest.schema';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const DAY_MS: number = 24 * 60 * 60 * 1000;
 
 export function deprecationFloor(
   versions: ManifestEntry[],
 ): number | undefined {
-  const markedVersionNumbers = versions
+  const markedVersionNumbers: number[] = versions
     .filter((entry) => entry.deprecatedAt !== undefined)
     .map((entry) => entry.versionNumber);
   return markedVersionNumbers.length > 0
@@ -25,18 +25,20 @@ export function selectVersionsToCheck(
   policy: CompatPolicy,
   now: Date,
 ): ManifestEntry[] {
-  const floor = deprecationFloor(versions);
-  const active = versions.filter((entry) => !isDeprecated(entry, floor));
-  const sortedDesc = [...active].sort(
+  const floor: number | undefined = deprecationFloor(versions);
+  const active: ManifestEntry[] = versions.filter(
+    (entry) => !isDeprecated(entry, floor),
+  );
+  const sortedDesc: ManifestEntry[] = [...active].sort(
     (a, b) => b.versionNumber - a.versionNumber,
   );
 
-  const cutoff = now.getTime() - policy.min_days_supported * DAY_MS;
-  const withinWindow = sortedDesc.filter(
+  const cutoff: number = now.getTime() - policy.min_days_supported * DAY_MS;
+  const withinWindow: ManifestEntry[] = sortedDesc.filter(
     (entry) => new Date(entry.releasedAt).getTime() >= cutoff,
   );
 
-  const mostRecent = sortedDesc
+  const mostRecent: ManifestEntry[] = sortedDesc
     .filter((entry) => entry.draft !== true)
     .slice(0, policy.min_num_of_version_supported);
 

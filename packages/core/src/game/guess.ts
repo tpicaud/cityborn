@@ -1,6 +1,13 @@
 import type { Coord, FullGuessObject, Guess } from '@cityborn/api';
 import { booleanPointInPolygon, distance, point } from '@turf/turf';
-import type { MultiPolygon, Polygon, Position } from 'geojson';
+import type {
+  Feature,
+  GeoJsonProperties,
+  MultiPolygon,
+  Point,
+  Polygon,
+  Position,
+} from 'geojson';
 import { calculatePoints } from './utils';
 
 export type GuessObjectArea = Polygon | MultiPolygon;
@@ -59,7 +66,10 @@ export function createGuess(
   guessObject: FullGuessObject,
   coordinates: Coord,
 ): Guess {
-  const guessedPoint = point([coordinates.lng, coordinates.lat]);
+  const guessedPoint: Feature<Point, GeoJsonProperties> = point([
+    coordinates.lng,
+    coordinates.lat,
+  ]);
   const area: GuessObjectArea | undefined = guessObjectArea(guessObject);
   const win: boolean =
     area !== undefined && booleanPointInPolygon(guessedPoint, area);

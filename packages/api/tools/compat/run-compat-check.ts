@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { SafeParseReturnType } from 'zod';
 import {
   deprecationFloor,
   isDeprecated,
@@ -23,8 +24,9 @@ import {
 import type { CompatReport, ProtocolChange, VersionCheckResult } from './types';
 
 export function loadPolicy(policyFile: string): CompatPolicy {
-  const raw = JSON.parse(readFileSync(policyFile, 'utf-8'));
-  const result = CompatPolicySchema.safeParse(raw);
+  const raw: unknown = JSON.parse(readFileSync(policyFile, 'utf-8'));
+  const result: SafeParseReturnType<unknown, CompatPolicy> =
+    CompatPolicySchema.safeParse(raw);
   if (!result.success) {
     throw new Error(
       `Invalid policy in ${policyFile}: min_days_supported and min_num_of_version_supported must be numbers.`,
@@ -34,8 +36,9 @@ export function loadPolicy(policyFile: string): CompatPolicy {
 }
 
 export function loadManifest(manifestFile: string): Manifest {
-  const raw = JSON.parse(readFileSync(manifestFile, 'utf-8'));
-  const result = ManifestSchema.safeParse(raw);
+  const raw: unknown = JSON.parse(readFileSync(manifestFile, 'utf-8'));
+  const result: SafeParseReturnType<unknown, Manifest> =
+    ManifestSchema.safeParse(raw);
   if (!result.success) {
     throw new Error(
       `Invalid manifest in ${manifestFile}: ${result.error.issues[0]?.path.join('.')} ${result.error.issues[0]?.message}`,
@@ -98,9 +101,9 @@ function checkUntilBreaking({
 export function runCompatCheck(options: RunCompatCheckOptions): CompatReport {
   assertOasdiffAvailable();
 
-  const policy = loadPolicy(options.policyFile);
-  const manifest = loadManifest(options.manifestFile);
-  const toCheck = selectVersionsToCheck(
+  const policy: CompatPolicy = loadPolicy(options.policyFile);
+  const manifest: Manifest = loadManifest(options.manifestFile);
+  const toCheck: ManifestEntry[] = selectVersionsToCheck(
     manifest.versions,
     policy,
     options.now ?? new Date(),
@@ -114,8 +117,8 @@ export function runCompatCheck(options: RunCompatCheckOptions): CompatReport {
     (result) => result.breaking,
   );
 
-  const floor = deprecationFloor(manifest.versions);
-  const skippedDeprecated = manifest.versions
+  const floor: number | undefined = deprecationFloor(manifest.versions);
+  const skippedDeprecated: ManifestEntry[] = manifest.versions
     .filter((entry) => isDeprecated(entry, floor))
     .sort((a, b) => b.versionNumber - a.versionNumber);
 

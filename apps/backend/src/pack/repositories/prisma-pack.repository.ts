@@ -9,7 +9,9 @@ import type {
 } from '@cityborn/api';
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
+import type { Pack as PrismaPack } from '@prisma/client';
 import type { PrismaTransactionHost } from '../../prisma/prisma-cls.module';
+import type { PrismaPackWithRelations } from '../mappers/pack.mapper';
 import { PackMapper } from '../mappers/pack.mapper';
 import type { PackFilter, PackRepository } from './pack.repository';
 
@@ -20,7 +22,7 @@ export class PrismaPackRepository implements PackRepository {
   ) {}
 
   async findBy(filter: PackFilter): Promise<Pack[]> {
-    const packs = await this.txHost.tx.pack.findMany({
+    const packs: PrismaPack[] = await this.txHost.tx.pack.findMany({
       where: {
         ...(filter.ids && { id: { in: filter.ids } }),
         ...(filter.isPublished !== undefined && {
@@ -32,21 +34,23 @@ export class PrismaPackRepository implements PackRepository {
   }
 
   async findFullBy(filter: PackFilter): Promise<FullPack[]> {
-    const packs = await this.txHost.tx.pack.findMany({
-      where: {
-        ...(filter.ids && { id: { in: filter.ids } }),
-        ...(filter.isPublished !== undefined && {
-          isPublished: filter.isPublished,
-        }),
+    const packs: PrismaPackWithRelations[] = await this.txHost.tx.pack.findMany(
+      {
+        where: {
+          ...(filter.ids && { id: { in: filter.ids } }),
+          ...(filter.isPublished !== undefined && {
+            isPublished: filter.isPublished,
+          }),
+        },
+        include: { guessObjects: { include: { world_location: true } } },
       },
-      include: { guessObjects: { include: { world_location: true } } },
-    });
+    );
     return PackMapper.toFullPacks(packs);
   }
 
   async create(data: CreatePack): Promise<Pack> {
     const { guessObjectsIds, parentId, ...packData } = data;
-    const pack = await this.txHost.tx.pack.create({
+    const pack: PrismaPack = await this.txHost.tx.pack.create({
       data: {
         ...packData,
         guessObjects: guessObjectsIds
@@ -68,16 +72,17 @@ export class PrismaPackRepository implements PackRepository {
     if (disconnectIds)
       relationUpdate.disconnect = disconnectIds.map((id) => ({ id }));
 
-    const updated_pack = await this.txHost.tx.pack.update({
-      where: { id: packId },
-      data: {
-        ...packData,
-        ...(Object.keys(relationUpdate).length > 0
-          ? { guessObjects: relationUpdate }
-          : {}),
-      },
-      include: { guessObjects: { include: { world_location: true } } },
-    });
+    const updated_pack: PrismaPackWithRelations =
+      await this.txHost.tx.pack.update({
+        where: { id: packId },
+        data: {
+          ...packData,
+          ...(Object.keys(relationUpdate).length > 0
+            ? { guessObjects: relationUpdate }
+            : {}),
+        },
+        include: { guessObjects: { include: { world_location: true } } },
+      });
     return PackMapper.toPack(updated_pack);
   }
 

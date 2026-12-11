@@ -1,5 +1,6 @@
 import {
   ErrorCode,
+  GuessObjectDraft,
   type GuessObjectSearchResult,
   type WorldLocation,
   type WorldLocationSearchResult,
@@ -9,9 +10,14 @@ import { GuessObjectService } from '../guess-object/guess-object.service';
 import { GuessObjectMapper } from '../guess-object/mappers/guess-object.mapper';
 import {
   type NominatimItemResponse,
+  NominatimSearchResponse,
   NominatimService,
 } from '../nominatim/nominatim.service';
-import { WikidataService } from '../wikidata/wikidata.service';
+import {
+  WikidataItemResponse,
+  WikidataSearchResponse,
+  WikidataService,
+} from '../wikidata/wikidata.service';
 import { WorldLocationMapper } from '../world-location/mapper/world-location.mapper';
 import { WorldLocationService } from '../world-location/world-location.service';
 
@@ -41,8 +47,9 @@ export class SearchService {
       return guessObjectInDB;
     }
 
-    const wikidata_response = await this.wikidataService.findById(source_id);
-    const guessObjectDraft =
+    const wikidata_response: WikidataItemResponse =
+      await this.wikidataService.findById(source_id);
+    const guessObjectDraft: GuessObjectDraft =
       GuessObjectMapper.toGuessObjectDraft(wikidata_response);
 
     const worldLocation: WorldLocationSearchResult | null =
@@ -61,11 +68,12 @@ export class SearchService {
   async searchGuessObjectByName(
     query: string,
   ): Promise<GuessObjectSearchResult[]> {
-    const wikidata_response = await this.wikidataService.searchByName(query);
-    const drafts_from_wikidata =
+    const wikidata_response: WikidataSearchResponse =
+      await this.wikidataService.searchByName(query);
+    const drafts_from_wikidata: GuessObjectDraft[] =
       GuessObjectMapper.toGuessObjectsSearchResponse(wikidata_response);
 
-    const drafts_from_db =
+    const drafts_from_db: GuessObjectDraft[] =
       await this.guessObjectService.searchDraftByName(query);
 
     const dbByExternalId: Map<string, GuessObjectSearchResult> = new Map(
@@ -75,21 +83,27 @@ export class SearchService {
       }),
     );
 
-    const matchedExternalIds = new Set<string>();
-    const merged_drafts = drafts_from_wikidata.map((wikiDraft) => {
-      const externalId = wikiDraft.source?.external_id;
-      const dbObj = externalId ? dbByExternalId.get(externalId) : undefined;
-      if (dbObj && externalId) {
-        matchedExternalIds.add(externalId);
-        return dbObj;
-      }
-      return wikiDraft;
-    });
+    const matchedExternalIds: Set<string> = new Set<string>();
+    const merged_drafts: GuessObjectSearchResult[] = drafts_from_wikidata.map(
+      (wikiDraft) => {
+        const externalId: string | undefined = wikiDraft.source?.external_id;
+        const dbObj: GuessObjectSearchResult | undefined = externalId
+          ? dbByExternalId.get(externalId)
+          : undefined;
+        if (dbObj && externalId) {
+          matchedExternalIds.add(externalId);
+          return dbObj;
+        }
+        return wikiDraft;
+      },
+    );
 
-    const databaseOnlyDrafts = drafts_from_db.filter((draft) => {
-      const externalId = draft.source?.external_id;
-      return !externalId || !matchedExternalIds.has(externalId);
-    });
+    const databaseOnlyDrafts: GuessObjectDraft[] = drafts_from_db.filter(
+      (draft) => {
+        const externalId: string | undefined = draft.source?.external_id;
+        return !externalId || !matchedExternalIds.has(externalId);
+      },
+    );
 
     return [...merged_drafts, ...databaseOnlyDrafts];
   }
@@ -114,7 +128,8 @@ export class SearchService {
   async searchWorldLocationByName(
     query: string,
   ): Promise<WorldLocationSearchResult[]> {
-    const nominatim_response = await this.nominatimService.searchByName(query);
+    const nominatim_response: NominatimSearchResponse =
+      await this.nominatimService.searchByName(query);
     return nominatim_response.results.map((res) =>
       WorldLocationMapper.toWorldLocationFromNominatimItem(res),
     );

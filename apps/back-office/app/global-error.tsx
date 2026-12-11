@@ -14,7 +14,7 @@ export default function GlobalError({
     console.error(error);
   }, [error]);
 
-  const message = resolveErrorMessage(error);
+  const message: string = resolveErrorMessage(error);
 
   return (
     <html lang="fr">

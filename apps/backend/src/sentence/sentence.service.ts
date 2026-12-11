@@ -13,7 +13,8 @@ export class SentenceService {
   ) {}
 
   async findRandomOne(score_type: ScoreType): Promise<Sentence> {
-    const sentences = await this.sentenceRepository.findByScoreType(score_type);
+    const sentences: Sentence[] =
+      await this.sentenceRepository.findByScoreType(score_type);
 
     if (sentences.length === 0) {
       throw new NotFoundException({
@@ -22,8 +23,8 @@ export class SentenceService {
       });
     }
 
-    const randomIndex = Math.floor(Math.random() * sentences.length);
-    const randomSentence = sentences[randomIndex];
+    const randomIndex: number = Math.floor(Math.random() * sentences.length);
+    const randomSentence: Sentence = sentences[randomIndex];
 
     return randomSentence;
   }

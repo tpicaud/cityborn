@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { oasdiffBinary } from '../oasdiff/install';
@@ -18,7 +18,11 @@ export class OasdiffNotFoundError extends Error {
 const oasdiffOutputMaxBytes: number = 64 * 1024 * 1024;
 
 export function assertOasdiffAvailable(): void {
-  const probe = spawnSync(oasdiffBinary, ['--version'], { encoding: 'utf-8' });
+  const probe: SpawnSyncReturns<string> = spawnSync(
+    oasdiffBinary,
+    ['--version'],
+    { encoding: 'utf-8' },
+  );
   if (probe.error || probe.status !== 0) {
     throw new OasdiffNotFoundError();
   }
@@ -248,7 +252,7 @@ export function diffBreaking({
   revisionFile: string;
   acceptedChangesFile?: string;
 }): DiffResult {
-  const result = spawnSync(
+  const result: SpawnSyncReturns<string> = spawnSync(
     oasdiffBinary,
     [
       'breaking',
@@ -272,7 +276,7 @@ export function diffBreaking({
     );
   }
 
-  const stdout = result.stdout.trim();
+  const stdout: string = result.stdout.trim();
   const rawChanges: RawOasdiffChange[] = stdout
     ? RawOasdiffChangesSchema.parse(JSON.parse(stdout))
     : [];

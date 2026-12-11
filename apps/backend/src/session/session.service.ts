@@ -141,7 +141,7 @@ export class SessionService {
           message: `Session already in game`,
         });
 
-      const playerExists = session.players.some(
+      const playerExists: boolean = session.players.some(
         (player) => player.username === playerID,
       );
       if (playerExists)
@@ -150,7 +150,7 @@ export class SessionService {
           message: `Player already exists in session`,
         });
 
-      const isGuest = !user;
+      const isGuest: boolean = !user;
 
       const newPlayer: SessionPlayer = {
         username: playerID,
@@ -188,7 +188,7 @@ export class SessionService {
           message: `Player is not the host`,
         });
 
-      const newHost = session.players.find(
+      const newHost: SessionPlayer | undefined = session.players.find(
         (player) => player.username === newHostID && player.connected,
       );
       if (!newHost)
@@ -288,7 +288,7 @@ export class SessionService {
           message: `Player is not the host`,
         });
 
-      const game = await this.gameService.createGame({
+      const game: Game = await this.gameService.createGame({
         gameConfig: session.gameConfig,
         players: session.players,
         mode: session.mode,
@@ -333,7 +333,7 @@ export class SessionService {
           code: ErrorCode.SESSION_NO_CURRENT_GAME,
           message: `No current game in this session`,
         });
-      const game = session.currentGame;
+      const game: Game = session.currentGame;
 
       if (!session.players.some((player) => player.username === playerID))
         throw new NotFoundException({
@@ -341,7 +341,7 @@ export class SessionService {
           message: `Player not found in session`,
         });
 
-      const playerConnected = session.players.some(
+      const playerConnected: boolean = session.players.some(
         (player) => player.username === playerID && player.connected,
       );
       if (!playerConnected)
@@ -383,7 +383,7 @@ export class SessionService {
           code: ErrorCode.SESSION_NO_CURRENT_GAME,
           message: `No current game in this session`,
         });
-      const game = session.currentGame;
+      const game: Game = session.currentGame;
 
       if (session.hostID !== playerID) {
         throw new UnauthorizedException({
@@ -528,9 +528,9 @@ export class SessionService {
   ): Promise<Session> {
     return await this.updateSession(sessionID, async (storedSession) => {
       const { session }: StoredSession = storedSession;
-      const players = session.players;
+      const players: SessionPlayer[] = session.players;
 
-      const playerIndex = players.findIndex(
+      const playerIndex: number = players.findIndex(
         (player) => player.username === playerID,
       );
       if (playerIndex === -1)
@@ -806,7 +806,7 @@ export class SessionService {
   ): void {
     if (session.hostID !== removedPlayerID) return;
 
-    const connectedPlayers = session.players.filter(
+    const connectedPlayers: SessionPlayer[] = session.players.filter(
       (player) => player.connected && player.username !== removedPlayerID,
     );
     session.hostID =

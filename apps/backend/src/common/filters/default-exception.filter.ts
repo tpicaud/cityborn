@@ -1,4 +1,4 @@
-import { WS_ERROR_EVENT } from '@cityborn/api';
+import { ApiError, WS_ERROR_EVENT } from '@cityborn/api';
 import {
   type ArgumentsHost,
   Catch,
@@ -13,7 +13,7 @@ export class DefaultExceptionFilter implements ExceptionFilter {
   constructor(private readonly wideEventService: WideEventService) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const payload = this.wideEventService.recordError(exception);
+    const payload: ApiError = this.wideEventService.recordError(exception);
     if (host.getType() === 'http') {
       host
         .switchToHttp()
@@ -23,7 +23,7 @@ export class DefaultExceptionFilter implements ExceptionFilter {
       return;
     }
     if (host.getType() === 'ws') {
-      const acknowledgement = host.getArgByIndex<unknown>(2);
+      const acknowledgement: unknown = host.getArgByIndex<unknown>(2);
       if (typeof acknowledgement === 'function') {
         acknowledgement({ success: false, error: payload });
         return;

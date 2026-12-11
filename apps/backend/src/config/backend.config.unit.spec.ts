@@ -1,4 +1,4 @@
-import { parseBackendConfig } from './backend.config';
+import { BackendConfig, parseBackendConfig } from './backend.config';
 
 const validEnvironment: NodeJS.ProcessEnv = {
   JWT_ACCESS_SECRET: 'access-secret',
@@ -14,7 +14,7 @@ const validEnvironment: NodeJS.ProcessEnv = {
 
 describe('parseBackendConfig', () => {
   it('parses structured values and applies defaults', () => {
-    const config = parseBackendConfig(validEnvironment);
+    const config: BackendConfig = parseBackendConfig(validEnvironment);
 
     expect(config.runtime).toEqual({
       nodeEnvironment: 'development',
@@ -37,7 +37,7 @@ describe('parseBackendConfig', () => {
       CORS_ORIGIN: 'https://cityborn.test, https://admin.cityborn.test',
     };
 
-    const config = parseBackendConfig(environment);
+    const config: BackendConfig = parseBackendConfig(environment);
 
     expect(config.runtime.port).toBe(4100);
     expect(config.http.corsOrigins).toEqual([
@@ -54,7 +54,7 @@ describe('parseBackendConfig', () => {
       BACK_OFFICE_ORIGIN: 'https://admin.cityborn.test',
     };
 
-    const config = parseBackendConfig(environment);
+    const config: BackendConfig = parseBackendConfig(environment);
 
     expect(config.http.corsOrigins).toEqual([
       'https://cityborn.test',

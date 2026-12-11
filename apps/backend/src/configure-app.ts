@@ -22,7 +22,9 @@ export async function configureApp(app: NestExpressApplication): Promise<void> {
   app.useLogger(app.get(Logger));
   app.flushLogs();
 
-  const httpWideEventMiddleware = app.get(HttpWideEventMiddleware);
+  const httpWideEventMiddleware: HttpWideEventMiddleware = app.get(
+    HttpWideEventMiddleware,
+  );
   app.use(httpWideEventMiddleware.use.bind(httpWideEventMiddleware));
   app.use(apiVersionHeaderMiddleware);
 
@@ -35,7 +37,7 @@ export async function configureApp(app: NestExpressApplication): Promise<void> {
 
   app.useGlobalInterceptors(new VisitorIdInterceptor());
 
-  const redisIoAdapter = await RedisIoAdapter.create(app);
+  const redisIoAdapter: RedisIoAdapter = await RedisIoAdapter.create(app);
   app.useWebSocketAdapter(redisIoAdapter);
 
   app.use(GEOMETRY_BODY_PATHS, bodyParser.json({ limit: GEOMETRY_BODY_LIMIT }));

@@ -1,6 +1,7 @@
 import type { ScoreType, Sentence } from '@cityborn/api';
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
+import type { EndGameSentence } from '@prisma/client';
 import type { PrismaTransactionHost } from '../../prisma/prisma-cls.module';
 import { SentenceMapper } from '../mapper/sentence.mapper';
 import type { SentenceRepository } from './sentence.repository';
@@ -12,9 +13,10 @@ export class PrismaSentenceRepository implements SentenceRepository {
   ) {}
 
   async findByScoreType(score_type: ScoreType): Promise<Sentence[]> {
-    const sentences = await this.txHost.tx.endGameSentence.findMany({
-      where: { score_type },
-    });
+    const sentences: EndGameSentence[] =
+      await this.txHost.tx.endGameSentence.findMany({
+        where: { score_type },
+      });
 
     return sentences.map(SentenceMapper.toSentenceDto);
   }

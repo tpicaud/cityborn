@@ -19,7 +19,7 @@ export class PrismaService
   constructor(
     @Inject(PERSISTENCE_CONFIG) persistenceConfig: PersistenceConfig,
   ) {
-    const adapter = new PrismaPg({
+    const adapter: PrismaPg = new PrismaPg({
       connectionString: persistenceConfig.databaseUrl,
     });
     super({ adapter });

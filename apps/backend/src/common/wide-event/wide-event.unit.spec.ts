@@ -40,7 +40,7 @@ describe('deriveHttpDomain', () => {
 
 describe('createWsWideEvent', () => {
   it('uses the contract action for a message and a channel lifecycle event', () => {
-    const message = createWsWideEvent({
+    const message: WsWideEventInit = createWsWideEvent({
       kind: 'message',
       eventName: sessionWsEvent.guess,
       socketId: 'socket-1',
@@ -50,7 +50,7 @@ describe('createWsWideEvent', () => {
       client: undefined,
       clientVersion: undefined,
     });
-    const connection = createWsWideEvent({
+    const connection: WsWideEventInit = createWsWideEvent({
       kind: 'connection',
       eventName: wsLifecycleEventName(sessionWsChannel, 'connect'),
       socketId: 'socket-1',

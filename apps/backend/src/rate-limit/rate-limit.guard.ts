@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { RateLimiterRes } from 'rate-limiter-flexible';
 import type { AppSocket } from '../common/types/app-socket';
 import { WideEventService } from '../common/wide-event/wide-event.service';
 import { RateLimitService } from './rate-limit.service';
@@ -17,7 +18,7 @@ export class RateLimitGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const contextType = context.getType<'http' | 'ws'>();
+    const contextType: 'http' | 'ws' = context.getType<'http' | 'ws'>();
 
     if (contextType === 'ws') {
       await this.consumeWsMessage(context);
@@ -29,14 +30,14 @@ export class RateLimitGuard implements CanActivate {
   }
 
   private async consumeHttp(context: ExecutionContext): Promise<void> {
-    const request = context.switchToHttp().getRequest<Request>();
-    const key = `${request.ip}:${request.method}:${request.route?.path ?? request.url}`;
+    const request: Request = context.switchToHttp().getRequest<Request>();
+    const key: string = `${request.ip}:${request.method}:${request.route?.path ?? request.url}`;
 
     this.wideEventService.enrichRateLimit({
       rateLimitBucket: 'rl:http',
       rateLimitStatus: 'pending',
     });
-    const result = await this.rateLimitService.consumeHttp(key);
+    const result: RateLimiterRes = await this.rateLimitService.consumeHttp(key);
     this.wideEventService.enrichRateLimit({
       rateLimitBucket: 'rl:http',
       rateLimitStatus: 'allowed',
@@ -45,8 +46,8 @@ export class RateLimitGuard implements CanActivate {
   }
 
   private async consumeWsMessage(context: ExecutionContext): Promise<void> {
-    const client = context.switchToWs().getClient<AppSocket>();
-    const key =
+    const client: AppSocket = context.switchToWs().getClient<AppSocket>();
+    const key: string =
       client.data.player?.playerID ??
       resolveClientIpFromHeaders(
         client.handshake.headers,
@@ -57,7 +58,8 @@ export class RateLimitGuard implements CanActivate {
       rateLimitBucket: 'rl:ws:msg',
       rateLimitStatus: 'pending',
     });
-    const result = await this.rateLimitService.consumeWsMessage(key);
+    const result: RateLimiterRes =
+      await this.rateLimitService.consumeWsMessage(key);
     this.wideEventService.enrichRateLimit({
       rateLimitBucket: 'rl:ws:msg',
       rateLimitStatus: 'allowed',

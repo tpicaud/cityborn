@@ -6,6 +6,7 @@ import type {
   GuessObjectDraft,
   GuessObjectId,
   PatchGuessObject,
+  WorldLocationId,
 } from '@cityborn/api';
 import { ErrorCode } from '@cityborn/api';
 import {
@@ -47,19 +48,24 @@ export class GuessObjectService {
   async findShuffledGuessObjectsByGameConfig(
     gameConfig: GameConfig,
   ): Promise<FullGuessObject[]> {
-    const allObjects = await this.guessObjectRepository.findFullBy({
-      packIds: gameConfig.packs?.map((pack) => pack.id),
-    });
-    const shuffled = allObjects.sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, gameConfig.nbOfObjects);
+    const allObjects: FullGuessObject[] =
+      await this.guessObjectRepository.findFullBy({
+        packIds: gameConfig.packs?.map((pack) => pack.id),
+      });
+    const shuffled: FullGuessObject[] = allObjects.sort(
+      () => 0.5 - Math.random(),
+    );
+    const selected: FullGuessObject[] = shuffled.slice(
+      0,
+      gameConfig.nbOfObjects,
+    );
     return selected;
   }
 
   @Transactional()
   async create(createGuessObject: CreateGuessObject): Promise<GuessObjectId> {
-    const worldLocation = await this.worldLocationService.get(
-      createGuessObject.world_location_id,
-    );
+    const worldLocation: { id: WorldLocationId } | null =
+      await this.worldLocationService.get(createGuessObject.world_location_id);
     if (!worldLocation) {
       throw new BadRequestException({
         code: ErrorCode.BAD_REQUEST,
@@ -95,7 +101,8 @@ export class GuessObjectService {
       });
     }
 
-    const packsCount = await this.packRepository.countByGuessObjectId(id);
+    const packsCount: number =
+      await this.packRepository.countByGuessObjectId(id);
     if (packsCount > 0) {
       throw new BadRequestException({
         code: ErrorCode.BAD_REQUEST,
@@ -104,9 +111,10 @@ export class GuessObjectService {
     }
 
     await this.guessObjectRepository.delete(id);
-    const count = await this.guessObjectRepository.countByWorldLocationId(
-      guessObject.world_location_preview.id,
-    );
+    const count: number =
+      await this.guessObjectRepository.countByWorldLocationId(
+        guessObject.world_location_preview.id,
+      );
     if (count === 0) {
       await this.worldLocationService.delete(
         guessObject.world_location_preview.id,

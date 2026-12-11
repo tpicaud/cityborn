@@ -47,10 +47,10 @@ export class NominatimService {
       limit: '20',
     };
 
-    const queryString = new URLSearchParams(params).toString();
-    const url = `${this.NOMINATIM_API_URL}/search?${queryString}`;
+    const queryString: string = new URLSearchParams(params).toString();
+    const url: string = `${this.NOMINATIM_API_URL}/search?${queryString}`;
 
-    const response = await fetch(url, {
+    const response: Response = await fetch(url, {
       headers: {
         'User-Agent': CITYBORN_USER_AGENT,
       },
@@ -64,7 +64,7 @@ export class NominatimService {
 
     const grouped: Record<string, NominatimRawItem> = {};
     data.forEach((item) => {
-      const key = item.display_name;
+      const key: string = item.display_name;
       if (!grouped[key] || item.place_rank > grouped[key].place_rank) {
         grouped[key] = item;
       }
@@ -124,9 +124,9 @@ export class NominatimService {
       'accept-language': 'fr',
     };
 
-    const queryString = new URLSearchParams(params).toString();
+    const queryString: string = new URLSearchParams(params).toString();
 
-    const response = await fetch(
+    const response: Response = await fetch(
       `${this.NOMINATIM_API_URL}/lookup?${queryString}`,
       {
         headers: {
@@ -139,7 +139,7 @@ export class NominatimService {
       throw new Error(`Nominatim request failed: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data: NominatimItemResponse[] = await response.json();
 
     if (!data.length) {
       return null;

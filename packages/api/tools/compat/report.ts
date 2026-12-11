@@ -1,7 +1,8 @@
+import type { ManifestEntry } from '../../src/protocol/version-manifest.schema';
 import type { CompatReport, VersionCheckResult } from './types';
 
 function formatChange(change: VersionCheckResult['changes'][number]): string {
-  const location = change.path
+  const location: string = change.path
     ? `${change.operation ?? ''} ${change.path}`.trim()
     : '';
   return `    - [${change.protocol}] [${change.id}]${location ? ` ${location}:` : ''} ${change.text}`;
@@ -80,7 +81,7 @@ function formatResult(result: VersionCheckResult): string[] {
 
 function formatDeprecated(report: CompatReport): string[] {
   if (report.skippedDeprecated.length === 0) return [];
-  const floorEntry = report.skippedDeprecated[0];
+  const floorEntry: ManifestEntry = report.skippedDeprecated[0];
   return [
     '',
     `Skipped ${report.skippedDeprecated.length} deprecated version(s) (not enforced, floor set at v${floorEntry.versionNumber}):`,

@@ -1,6 +1,11 @@
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type {
+  CompatPolicy,
+  Manifest,
+} from '../src/protocol/version-manifest.schema';
 import {
+  type DeprecatedItem,
   type DeprecationStatus,
   findDeprecatedItems,
   resolveDeprecationStatus,
@@ -24,18 +29,20 @@ function formatStatus(status: DeprecationStatus): string {
 }
 
 function main() {
-  const manifest = loadManifest(
+  const manifest: Manifest = loadManifest(
     join(apiRoot, 'openapi/versions/versions-manifest.json'),
   );
-  const policy = loadPolicy(join(apiRoot, 'openapi/compat-policy.json'));
-  const items = findDeprecatedItems(join(apiRoot, 'src'));
+  const policy: CompatPolicy = loadPolicy(
+    join(apiRoot, 'openapi/compat-policy.json'),
+  );
+  const items: DeprecatedItem[] = findDeprecatedItems(join(apiRoot, 'src'));
 
   if (items.length === 0) {
     console.log('No @deprecated / @deprecatedSince markers found.');
     return;
   }
 
-  const now = new Date();
+  const now: Date = new Date();
 
   items.forEach((item) => {
     const status: DeprecationStatus = resolveDeprecationStatus(
@@ -44,7 +51,7 @@ function main() {
       policy,
       now,
     );
-    const location = `${relative(apiRoot, item.file)}:${item.line}`;
+    const location: string = `${relative(apiRoot, item.file)}:${item.line}`;
 
     console.log(`\n${item.symbol}  (${location})`);
     console.log(`  deprecated since: ${item.deprecatedSince}`);

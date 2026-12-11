@@ -15,6 +15,7 @@ import {
   wsClientEventDefinitions,
   wsEmitArgs,
 } from '@cityborn/api';
+import type { SafeParseReturnType } from 'zod';
 import type { SocketConnection } from './socketConnection';
 
 const WS_ACK_TIMEOUT_MS: number = 10_000;
@@ -65,17 +66,20 @@ export function createWsEmit({
         wsClientEventDefinitions[event];
 
       if (definition?.payload) {
-        const outgoing = definition.payload.safeParse(payload[0]);
+        const outgoing: SafeParseReturnType<unknown, unknown> =
+          definition.payload.safeParse(payload[0]);
         if (!outgoing.success)
           return reject(
             invalidPayloadError(event, outgoing.error.issues[0].message),
           );
       }
 
-      const ackSchema = wsAckSchema(definition?.ack ?? emptyWsAckDataSchema);
+      const ackSchema: ReturnType<typeof wsAckSchema> = wsAckSchema(
+        definition?.ack ?? emptyWsAckDataSchema,
+      );
       let settled: boolean = false;
 
-      const timeout = setTimeout(() => {
+      const timeout: ReturnType<typeof setTimeout> = setTimeout(() => {
         if (settled) return;
         settled = true;
         reject(
@@ -92,7 +96,8 @@ export function createWsEmit({
         settled = true;
         clearTimeout(timeout);
 
-        const ack = ackSchema.safeParse(response);
+        const ack: ReturnType<typeof ackSchema.safeParse> =
+          ackSchema.safeParse(response);
         if (!ack.success)
           return reject(parseApiError(WS_UNEXPECTED_ACK_STATUS, response));
         if (isWsAckSuccess(response)) return resolve(response);

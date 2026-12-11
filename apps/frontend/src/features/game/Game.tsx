@@ -1,5 +1,6 @@
 'use client';
 
+import type { PlayerId } from '@cityborn/api';
 import {
   createGameDisplay,
   type GameComponentProps,
@@ -44,7 +45,7 @@ export const Game = ({
       </Screen>
     );
   }
-  const activePlayerID = gameDisplay.localPlayerID;
+  const activePlayerID: PlayerId = gameDisplay.localPlayerID;
 
   return (
     <>

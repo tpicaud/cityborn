@@ -1,17 +1,42 @@
 language js
 
-JsVariableDeclarator(variable_annotation=., initializer=JsInitializerClause(expression=$value)) as $declarator where {
-  $filename <: r".*\.tsx?",
-  $value <: or {
+pattern evident_value() {
+  or {
     JsStringLiteralExpression(),
     JsNumberLiteralExpression(),
     JsBooleanLiteralExpression(),
-    JsUnaryExpression(argument=JsNumberLiteralExpression()) where {
-      $value <: r"-.*"
+    JsNullLiteralExpression(),
+    JsRegexLiteralExpression(),
+    JsTemplateExpression(tag=.),
+    JsUnaryExpression(),
+    JsBinaryExpression(),
+    JsLogicalExpression(),
+    JsNewExpression()
+  }
+}
+
+pattern exempt_value() {
+  or {
+    JsArrowFunctionExpression(),
+    JsFunctionExpression(),
+    JsCallExpression(callee=$callee) where {
+      $callee <: r"(?:[\s\S]*\.)?use[A-Z]\w*"
     },
-    JsTemplateExpression(tag=., elements=$elements) where {
-      $elements <: not contains JsTemplateElement()
+    TsAsExpression() as $cast where { $cast <: r"[\s\S]*\bas\s+const" },
+    TsSatisfiesExpression(expression=TsAsExpression() as $cast) where {
+      $cast <: r"[\s\S]*\bas\s+const"
+    }
+  }
+}
+
+JsVariableDeclarator(id=JsIdentifierBinding(), variable_annotation=., initializer=JsInitializerClause(expression=$value)) as $declarator where {
+  $filename <: r".*\.tsx?",
+  or {
+    $value <: evident_value(),
+    and {
+      $declarator <: within JsFunctionBody() ,
+      $value <: not exempt_value()
     }
   },
-  register_diagnostic(span=$declarator, message="const ou let littérale sans annotation : l'annoter par un type du domaine, sinon par le type littéral quand il compte, sinon par string, number ou boolean, jamais par satisfies.")
+  register_diagnostic(span=$declarator, message="const ou let sans annotation : l'annoter par son type du domaine (UserId plutôt que string), sinon par le type littéral quand il compte, sinon par le type le plus précis, jamais par satisfies. Exemptés : au niveau du module, toute valeur autre qu'un littéral, un template, un opérateur ou un new ; partout, les fonctions, les déstructurations, les appels de hook et les valeurs as const.")
 }
