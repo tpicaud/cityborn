@@ -65,13 +65,8 @@ type SeedUser = {
 
 const SEED_PASSWORD: string = 'Password123';
 
-const MISCELLANEOUS: SeedTheme = {
-  name: 'Divers',
-  icon: ThemeIconSchema.parse({
-    name: 'ic:baseline-category',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2l-5.5 9h11z"/><circle cx="17.5" cy="17.5" r="4.5" fill="currentColor"/><path fill="currentColor" d="M3 13.5h8v8H3z"/></svg>',
-  }),
-};
+const PACK_VISUALS_URL: string =
+  'https://be4266f03f1e.blob.upstash.io/Cityborn%20visuels%20packs';
 
 const SPORT: SeedTheme = {
   name: 'Sport',
@@ -102,13 +97,7 @@ const MUSIC: SeedTheme = {
   }),
 };
 
-const SEED_THEMES: SeedTheme[] = [
-  MISCELLANEOUS,
-  SPORT,
-  ENTERTAINMENT,
-  EDUCATION,
-  MUSIC,
-];
+const SEED_THEMES: SeedTheme[] = [SPORT, ENTERTAINMENT, EDUCATION, MUSIC];
 
 const PARIS: SeedWorldLocation = {
   osmRelationId: '7444',
@@ -166,20 +155,36 @@ const BESANCON: SeedWorldLocation = {
   boundingBox: { west: 5.941, south: 47.201, east: 6.084, north: 47.32 },
 };
 
-const VITRY_SUR_SEINE: SeedWorldLocation = {
-  osmRelationId: '104768',
-  name: 'Vitry-sur-Seine',
-  displayName: 'Vitry-sur-Seine, Val-de-Marne, France',
-  centroid: [48.7876, 2.3916],
-  boundingBox: { west: 2.367, south: 48.77, east: 2.423, north: 48.809 },
+const ROUEN: SeedWorldLocation = {
+  osmRelationId: '75628',
+  name: 'Rouen',
+  displayName: 'Rouen, Seine-Maritime, France',
+  centroid: [49.4405, 1.094],
+  boundingBox: { west: 1.03, south: 49.417, east: 1.152, north: 49.465 },
 };
 
-const LONDON: SeedWorldLocation = {
-  osmRelationId: '175342',
-  name: 'Londres',
-  displayName: 'Londres, Angleterre, Royaume-Uni',
-  centroid: [51.5074, -0.1278],
-  boundingBox: { west: -0.51, south: 51.286, east: 0.334, north: 51.692 },
+const YFFINIAC: SeedWorldLocation = {
+  osmRelationId: '357886',
+  name: 'Yffiniac',
+  displayName: "Yffiniac, Côtes-d'Armor, France",
+  centroid: [48.4847, -2.6769],
+  boundingBox: { west: -2.729, south: 48.447, east: -2.643, north: 48.492 },
+};
+
+const SAINT_AMAND_MONTROND: SeedWorldLocation = {
+  osmRelationId: '546984',
+  name: 'Saint-Amand-Montrond',
+  displayName: 'Saint-Amand-Montrond, Cher, France',
+  centroid: [46.7227, 2.5047],
+  boundingBox: { west: 2.465, south: 46.702, east: 2.568, north: 46.745 },
+};
+
+const MONTE_CARLO: SeedWorldLocation = {
+  osmRelationId: '5986438',
+  name: 'Monte-Carlo',
+  displayName: 'Monte-Carlo, Monaco',
+  centroid: [43.7403, 7.4266],
+  boundingBox: { west: 7.419, south: 43.737, east: 7.431, north: 43.746 },
 };
 
 const STEVENAGE: SeedWorldLocation = {
@@ -188,14 +193,6 @@ const STEVENAGE: SeedWorldLocation = {
   displayName: 'Stevenage, Angleterre, Royaume-Uni',
   centroid: [51.9017, -0.2027],
   boundingBox: { west: -0.234, south: 51.869, east: -0.147, north: 51.932 },
-};
-
-const SALZBURG: SeedWorldLocation = {
-  osmRelationId: '86538',
-  name: 'Salzbourg',
-  displayName: 'Salzbourg, Autriche',
-  centroid: [47.7981, 13.0465],
-  boundingBox: { west: 12.986, south: 47.751, east: 13.128, north: 47.854 },
 };
 
 const MANACOR: SeedWorldLocation = {
@@ -214,51 +211,6 @@ const WARSAW: SeedWorldLocation = {
   boundingBox: { west: 20.852, south: 52.098, east: 21.271, north: 52.368 },
 };
 
-const ULM: SeedWorldLocation = {
-  osmRelationId: '62495',
-  name: 'Ulm',
-  displayName: 'Ulm, Bade-Wurtemberg, Allemagne',
-  centroid: [48.3985, 9.9912],
-  boundingBox: { west: 9.842, south: 48.307, east: 10.043, north: 48.469 },
-};
-
-const LOS_ANGELES: SeedWorldLocation = {
-  osmRelationId: '207359',
-  name: 'Los Angeles',
-  displayName: 'Los Angeles, Californie, États-Unis',
-  centroid: [34.0537, -118.2428],
-  boundingBox: { west: -118.668, south: 33.704, east: -118.155, north: 34.337 },
-};
-
-const OAKLAND: SeedWorldLocation = {
-  osmRelationId: '2833530',
-  name: 'Oakland',
-  displayName: 'Oakland, Californie, États-Unis',
-  centroid: [37.8045, -122.2714],
-  boundingBox: { west: -122.356, south: 37.63, east: -122.114, north: 37.885 },
-};
-
-const NEW_YORK: SeedWorldLocation = {
-  osmRelationId: '175905',
-  name: 'New York',
-  displayName: 'New York, État de New York, États-Unis',
-  centroid: [40.7127, -74.006],
-  boundingBox: { west: -74.259, south: 40.477, east: -73.7, north: 40.917 },
-};
-
-const ABERDEEN: SeedWorldLocation = {
-  osmRelationId: '238017',
-  name: 'Aberdeen',
-  displayName: 'Aberdeen, Washington, États-Unis',
-  centroid: [46.9754, -123.8157],
-  boundingBox: {
-    west: -123.861,
-    south: 46.944,
-    east: -123.681,
-    north: 47.021,
-  },
-};
-
 const SAGINAW: SeedWorldLocation = {
   osmRelationId: '134509',
   name: 'Saginaw',
@@ -267,383 +219,52 @@ const SAGINAW: SeedWorldLocation = {
   boundingBox: { west: -83.996, south: 43.38, east: -83.902, north: 43.47 },
 };
 
-const SANTIAGO: SeedWorldLocation = {
-  osmRelationId: '164609',
-  name: 'Santiago',
-  displayName: 'Santiago, Région métropolitaine de Santiago, Chili',
-  centroid: [-33.4378, -70.6506],
-  boundingBox: { west: -70.692, south: -33.479, east: -70.625, north: -33.426 },
-};
-
-const ROSARIO: SeedWorldLocation = {
-  osmRelationId: '3594027',
-  name: 'Rosario',
-  displayName: 'Rosario, Santa Fe, Argentine',
-  centroid: [-32.9594, -60.6617],
-  boundingBox: { west: -60.783, south: -33.035, east: -60.612, north: -32.87 },
-};
-
-const BAMAKO: SeedWorldLocation = {
-  osmRelationId: '2105525',
-  name: 'Bamako',
-  displayName: 'Bamako, Mali',
-  centroid: [12.6493, -8.0003],
-  boundingBox: { west: -8.074, south: 12.511, east: -7.901, north: 12.714 },
-};
-
-const ENUGU: SeedWorldLocation = {
-  osmRelationId: '14306407',
-  name: 'Enugu',
-  displayName: "Enugu North, État d'Enugu, Nigeria",
-  centroid: [6.4497, 7.5137],
-  boundingBox: { west: 7.447, south: 6.397, east: 7.631, north: 6.485 },
-};
-
-const ALEXANDRIA: SeedWorldLocation = {
-  osmRelationId: '3061846',
-  name: 'Alexandrie',
-  displayName: 'Alexandrie, Égypte',
-  centroid: [31.1992, 29.8952],
-  boundingBox: { west: 29.472, south: 30.36, east: 30.093, north: 31.59 },
-};
-
-const ZANZIBAR: SeedWorldLocation = {
-  osmRelationId: '12990995',
-  name: 'Zanzibar',
-  displayName: 'Mjini, Zanzibar, Tanzanie',
-  centroid: [-6.1665, 39.2074],
-  boundingBox: { west: 39.185, south: -6.195, east: 39.227, north: -6.137 },
-};
-
-const BUNKYO: SeedWorldLocation = {
-  osmRelationId: '1758878',
-  name: 'Bunkyō',
-  displayName: 'Bunkyō, Tokyo, Japon',
-  centroid: [35.708, 139.7523],
-  boundingBox: { west: 139.717, south: 35.699, east: 139.772, north: 35.736 },
-};
-
-const PORBANDAR: SeedWorldLocation = {
-  osmRelationId: '8259846',
-  name: 'Porbandar',
-  displayName: 'Porbandar, Gujarat, Inde',
-  centroid: [21.6409, 69.611],
-  boundingBox: { west: 69.371, south: 21.227, east: 70.148, north: 21.979 },
-};
-
-const MARION_COTILLARD: SeedPersonality = {
-  name: 'Marion Cotillard',
-  shortDescription: 'Actrice française',
-  description: 'Actrice française, Oscar de la meilleure actrice.',
-  wikidataId: 'Q8927',
+const ORELSAN: SeedPersonality = {
+  name: 'Orelsan',
+  shortDescription: 'Rappeur français',
+  description: 'Rappeur, acteur et réalisateur français.',
+  wikidataId: 'Q2813374',
   image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Marion_Cotillard-1061_%28cropped%29.jpg/500px-Marion_Cotillard-1061_%28cropped%29.jpg',
-  birthplace: PARIS,
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Orelsan_Deauville_2019.jpg/500px-Orelsan_Deauville_2019.jpg',
+  birthplace: ALENCON,
 };
 
-const OMAR_SY: SeedPersonality = {
-  name: 'Omar Sy',
-  shortDescription: 'Acteur français',
-  description: 'Acteur et humoriste français, César du meilleur acteur.',
-  wikidataId: 'Q357387',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Omar_Sy_avp_Samba_2014.jpg/500px-Omar_Sy_avp_Samba_2014.jpg',
-  birthplace: TRAPPES,
-};
-
-const CINEMA: SeedPack = {
+const BEST_OF_CINEMA_AND_ENTERTAINMENT: SeedPack = {
   id: '5eed0000-0000-4000-8000-000000000001',
-  name: 'Cinéma',
-  description: 'Des stars du grand écran.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Bowl_of_Popcorn_%28Unsplash%29.jpg/960px-Bowl_of_Popcorn_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: ENTERTAINMENT,
-  personalities: [
-    MARION_COTILLARD,
-    {
-      name: 'Leonardo DiCaprio',
-      shortDescription: 'Acteur américain',
-      description: 'Acteur et producteur américain.',
-      wikidataId: 'Q38111',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Leonardo_DiCaprio_-_BFI_Southbank_3_%28crop%29.jpg/500px-Leonardo_DiCaprio_-_BFI_Southbank_3_%28crop%29.jpg',
-      birthplace: LOS_ANGELES,
-    },
-    OMAR_SY,
-  ],
-};
-
-const POP: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000002',
-  name: 'Pop',
-  description: 'Des icônes de la musique pop.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Smoke_and_light_beams_%28Unsplash%29.jpg/960px-Smoke_and_light_beams_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: MUSIC,
-  personalities: [
-    {
-      name: 'Lady Gaga',
-      shortDescription: 'Chanteuse américaine',
-      description: 'Chanteuse, autrice-compositrice et actrice américaine.',
-      wikidataId: 'Q19848',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Lady_Gaga_at_Oscars_2016.jpg/500px-Lady_Gaga_at_Oscars_2016.jpg',
-      birthplace: NEW_YORK,
-    },
-    {
-      name: 'Adele',
-      shortDescription: 'Chanteuse britannique',
-      description: 'Chanteuse et autrice-compositrice britannique.',
-      wikidataId: 'Q23215',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Adele_2016.jpg/500px-Adele_2016.jpg',
-      birthplace: LONDON,
-    },
-  ],
-};
-
-const TV_SERIES: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000003',
-  name: 'Séries',
-  description: 'Les visages des séries à succès.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Vintage_television_%28Unsplash%29.jpg/960px-Vintage_television_%28Unsplash%29.jpg',
+  name: 'Best of Ciné & Divertissement',
+  description: 'Les visages incontournables du cinéma et du divertissement.',
+  image: `${PACK_VISUALS_URL}/best-of-cine-divertissement.webp`,
   isPublished: true,
   theme: ENTERTAINMENT,
   personalities: [
     {
-      name: 'Pedro Pascal',
-      shortDescription: 'Acteur chilo-américain',
-      description: 'Acteur chilo-américain, révélé par les séries.',
-      wikidataId: 'Q14752155',
+      name: 'Marion Cotillard',
+      shortDescription: 'Actrice française',
+      description: 'Actrice française, Oscar de la meilleure actrice.',
+      wikidataId: 'Q8927',
       image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Pedro_Pascal_by_Gage_Skidmore.jpg/500px-Pedro_Pascal_by_Gage_Skidmore.jpg',
-      birthplace: SANTIAGO,
-    },
-    {
-      name: 'Zendaya',
-      shortDescription: 'Actrice américaine',
-      description: 'Actrice et chanteuse américaine.',
-      wikidataId: 'Q189489',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Zendaya-byPhilipRomano.jpg/500px-Zendaya-byPhilipRomano.jpg',
-      birthplace: OAKLAND,
-    },
-  ],
-};
-
-const JAPANESE_ANIMATION: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000004',
-  name: 'Animation japonaise',
-  description: "Les maîtres de l'animation japonaise.",
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Two_Japanese_lanterns_%28Unsplash%29.jpg/960px-Two_Japanese_lanterns_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: ENTERTAINMENT,
-  personalities: [
-    {
-      name: 'Hayao Miyazaki',
-      shortDescription: "Réalisateur japonais d'animation",
-      description: 'Réalisateur japonais, cofondateur du studio Ghibli.',
-      wikidataId: 'Q55400',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/HayaoMiyazakiCCJuly09.jpg/500px-HayaoMiyazakiCCJuly09.jpg',
-      birthplace: BUNKYO,
-    },
-  ],
-};
-
-const FRENCH_RAP: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000005',
-  name: 'Rap français',
-  description: 'Les voix du rap francophone.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Microphone_%28Unsplash%29.jpg/960px-Microphone_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: MUSIC,
-  personalities: [
-    {
-      name: 'Booba',
-      shortDescription: 'Rappeur français',
-      description: 'Rappeur et producteur français.',
-      wikidataId: 'Q642477',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Booba_15%C3%A8me_%C3%A9dition_du_FEMUA_-_05.jpg/500px-Booba_15%C3%A8me_%C3%A9dition_du_FEMUA_-_05.jpg',
-      birthplace: SEVRES,
-    },
-    {
-      name: 'Aya Nakamura',
-      shortDescription: 'Chanteuse franco-malienne',
-      description: 'Chanteuse franco-malienne de pop urbaine.',
-      wikidataId: 'Q37793136',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Aya_Nakamura_IMG_4756_%28cropped%29.jpg/500px-Aya_Nakamura_IMG_4756_%28cropped%29.jpg',
-      birthplace: BAMAKO,
-    },
-    {
-      name: 'Orelsan',
-      shortDescription: 'Rappeur français',
-      description: 'Rappeur, acteur et réalisateur français.',
-      wikidataId: 'Q2813374',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Orelsan_Deauville_2019.jpg/500px-Orelsan_Deauville_2019.jpg',
-      birthplace: ALENCON,
-    },
-  ],
-};
-
-const ROCK: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000006',
-  name: 'Rock',
-  description: 'Les légendes du rock.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Guitar_performance_near_the_amplifier_%28Unsplash%29.jpg/960px-Guitar_performance_near_the_amplifier_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: MUSIC,
-  personalities: [
-    {
-      name: 'Freddie Mercury',
-      shortDescription: 'Chanteur britannique',
-      description: 'Chanteur britannique, leader du groupe Queen.',
-      wikidataId: 'Q15869',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Freddie_Mercury_performing_in_New_Haven%2C_CT%2C_November_1977.jpg/500px-Freddie_Mercury_performing_in_New_Haven%2C_CT%2C_November_1977.jpg',
-      birthplace: ZANZIBAR,
-    },
-    {
-      name: 'Kurt Cobain',
-      shortDescription: 'Chanteur américain',
-      description: 'Chanteur et guitariste américain, leader de Nirvana.',
-      wikidataId: 'Q8446',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Nirvana_around_1992_%28cropped%29.jpg/500px-Nirvana_around_1992_%28cropped%29.jpg',
-      birthplace: ABERDEEN,
-    },
-  ],
-};
-
-const CLASSICAL_MUSIC: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000007',
-  name: 'Classique',
-  description: 'Les grands compositeurs.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Dusty_violin_%28Unsplash%29.jpg/960px-Dusty_violin_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: MUSIC,
-  personalities: [
-    {
-      name: 'Wolfgang Amadeus Mozart',
-      shortDescription: 'Compositeur autrichien',
-      description: 'Compositeur autrichien de la période classique.',
-      wikidataId: 'Q254',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Wolfgang-amadeus-mozart_1.jpg/500px-Wolfgang-amadeus-mozart_1.jpg',
-      birthplace: SALZBURG,
-    },
-  ],
-};
-
-const FOOTBALL: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000008',
-  name: 'Football',
-  description: 'Les stars du ballon rond.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Adidas_soccer_ball_on_a_grass_pitch_%28Unsplash%29.jpg/960px-Adidas_soccer_ball_on_a_grass_pitch_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: SPORT,
-  personalities: [
-    {
-      name: 'Zinédine Zidane',
-      shortDescription: 'Footballeur français',
-      description: 'Footballeur puis entraîneur français, champion du monde.',
-      wikidataId: 'Q1835',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Zinedine_Zidane_by_Tasnim_03.jpg/500px-Zinedine_Zidane_by_Tasnim_03.jpg',
-      birthplace: MARSEILLE,
-    },
-    {
-      name: 'Lionel Messi',
-      shortDescription: 'Footballeur argentin',
-      description: 'Footballeur argentin, champion du monde.',
-      wikidataId: 'Q615',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg/500px-Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg',
-      birthplace: ROSARIO,
-    },
-    {
-      name: 'Kylian Mbappé',
-      shortDescription: 'Footballeur français',
-      description: 'Footballeur français, champion du monde.',
-      wikidataId: 'Q21621995',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg/500px-Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Marion_Cotillard-1061_%28cropped%29.jpg/500px-Marion_Cotillard-1061_%28cropped%29.jpg',
       birthplace: PARIS,
     },
+    {
+      name: 'Omar Sy',
+      shortDescription: 'Acteur français',
+      description: 'Acteur et humoriste français, César du meilleur acteur.',
+      wikidataId: 'Q357387',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Omar_Sy_avp_Samba_2014.jpg/500px-Omar_Sy_avp_Samba_2014.jpg',
+      birthplace: TRAPPES,
+    },
+    ORELSAN,
   ],
 };
 
-const TENNIS: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000009',
-  name: 'Tennis',
-  description: 'Les champions de la petite balle jaune.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Tennis_line_markings_%28Unsplash%29.jpg/960px-Tennis_line_markings_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: SPORT,
-  personalities: [
-    {
-      name: 'Rafael Nadal',
-      shortDescription: 'Joueur de tennis espagnol',
-      description:
-        'Joueur de tennis espagnol, quatorze fois vainqueur à Roland-Garros.',
-      wikidataId: 'Q10132',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Rafael_Nadal_en_2024_%28cropped%29.jpg/500px-Rafael_Nadal_en_2024_%28cropped%29.jpg',
-      birthplace: MANACOR,
-    },
-    {
-      name: 'Serena Williams',
-      shortDescription: 'Joueuse de tennis américaine',
-      description:
-        'Joueuse de tennis américaine, vingt-trois titres du Grand Chelem.',
-      wikidataId: 'Q11459',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Serena_Williams_at_2013_US_Open.jpg/500px-Serena_Williams_at_2013_US_Open.jpg',
-      birthplace: SAGINAW,
-    },
-  ],
-};
-
-const FORMULA_ONE: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000010',
-  name: 'Formule 1',
-  description: 'Les pilotes les plus titrés.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Racing_Around_The_Curve_%28Unsplash%29.jpg/960px-Racing_Around_The_Curve_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: SPORT,
-  personalities: [
-    {
-      name: 'Lewis Hamilton',
-      shortDescription: 'Pilote britannique',
-      description:
-        'Pilote automobile britannique, sept fois champion du monde.',
-      wikidataId: 'Q9673',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg/500px-Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg',
-      birthplace: STEVENAGE,
-    },
-  ],
-};
-
-const SCIENCES: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000011',
-  name: 'Sciences',
-  description: 'Les esprits qui ont changé la science.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Plants_in_beakers_%28Unsplash%29.jpg/960px-Plants_in_beakers_%28Unsplash%29.jpg',
+const BEST_OF_EDUCATION: SeedPack = {
+  id: '5eed0000-0000-4000-8000-000000000002',
+  name: 'Best of Éducation',
+  description:
+    "Les grandes figures de l'histoire, des sciences et des lettres.",
+  image: `${PACK_VISUALS_URL}/best-of-education.webp`,
   isPublished: true,
   theme: EDUCATION,
   personalities: [
@@ -657,66 +278,6 @@ const SCIENCES: SeedPack = {
       birthplace: WARSAW,
     },
     {
-      name: 'Albert Einstein',
-      shortDescription: 'Physicien',
-      description: 'Physicien théoricien, auteur de la relativité.',
-      wikidataId: 'Q937',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Einstein_1921_by_F_Schmutzer_-_restoration.jpg/500px-Einstein_1921_by_F_Schmutzer_-_restoration.jpg',
-      birthplace: ULM,
-    },
-  ],
-};
-
-const HISTORY: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000012',
-  name: 'Histoire',
-  description: "Les figures qui ont marqué l'histoire.",
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Castle_ruins_in_winter_%28Unsplash%29.jpg/960px-Castle_ruins_in_winter_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: EDUCATION,
-  personalities: [
-    {
-      name: 'Napoléon Bonaparte',
-      shortDescription: 'Empereur des Français',
-      description: 'Général puis empereur des Français.',
-      wikidataId: 'Q517',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg/500px-Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg',
-      birthplace: AJACCIO,
-    },
-    {
-      name: 'Cléopâtre',
-      shortDescription: "Reine d'Égypte",
-      description: "Dernière reine de l'Égypte ptolémaïque.",
-      wikidataId: 'Q635',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Kleopatra-VII.-Altes-Museum-Berlin1.jpg/500px-Kleopatra-VII.-Altes-Museum-Berlin1.jpg',
-      birthplace: ALEXANDRIA,
-    },
-    {
-      name: 'Mahatma Gandhi',
-      shortDescription: "Figure de l'indépendance indienne",
-      description: "Dirigeant du mouvement pour l'indépendance de l'Inde.",
-      wikidataId: 'Q1001',
-      image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Mahatma-Gandhi%2C_studio%2C_1931.jpg/500px-Mahatma-Gandhi%2C_studio%2C_1931.jpg',
-      birthplace: PORBANDAR,
-    },
-  ],
-};
-
-const LITERATURE: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000013',
-  name: 'Littérature',
-  description: 'Les grandes plumes.',
-  image:
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Old_books_%28Unsplash%29.jpg/960px-Old_books_%28Unsplash%29.jpg',
-  isPublished: true,
-  theme: EDUCATION,
-  personalities: [
-    {
       name: 'Victor Hugo',
       shortDescription: 'Écrivain français',
       description: 'Poète, dramaturge et romancier français.',
@@ -726,63 +287,194 @@ const LITERATURE: SeedPack = {
       birthplace: BESANCON,
     },
     {
-      name: 'Chimamanda Ngozi Adichie',
-      shortDescription: 'Écrivaine nigériane',
-      description: 'Romancière et essayiste nigériane.',
-      wikidataId: 'Q230141',
+      name: 'Napoléon Bonaparte',
+      shortDescription: 'Empereur des Français',
+      description: 'Général puis empereur des Français.',
+      wikidataId: 'Q517',
       image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/2025-06-16_Chimamanda_Ngozi_Adichie_no_Fronteiras_do_Pensamento_2025_em_S%C3%A3o_Paulo%2C_013_%28cropped%29.jpg/500px-2025-06-16_Chimamanda_Ngozi_Adichie_no_Fronteiras_do_Pensamento_2025_em_S%C3%A3o_Paulo%2C_013_%28cropped%29.jpg',
-      birthplace: ENUGU,
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg/500px-Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg',
+      birthplace: AJACCIO,
     },
   ],
 };
 
-const INTERNET: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000014',
-  name: 'Internet',
-  description: 'Les stars du web.',
-  image: null,
+const RAP: SeedPack = {
+  id: '5eed0000-0000-4000-8000-000000000003',
+  name: 'Rap',
+  description: 'Les voix du rap français.',
+  image: `${PACK_VISUALS_URL}/rap.webp`,
   isPublished: true,
-  theme: MISCELLANEOUS,
+  theme: MUSIC,
   personalities: [
     {
-      name: 'Squeezie',
-      shortDescription: 'Vidéaste français',
-      description: 'Vidéaste et streamer français.',
-      wikidataId: 'Q20971386',
+      name: 'Booba',
+      shortDescription: 'Rappeur français',
+      description: 'Rappeur et producteur français.',
+      wikidataId: 'Q642477',
       image:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Squeezie_Zack_en_Roue_Libre_2025_%28cropped%29.png/500px-Squeezie_Zack_en_Roue_Libre_2025_%28cropped%29.png',
-      birthplace: VITRY_SUR_SEINE,
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Booba_15%C3%A8me_%C3%A9dition_du_FEMUA_-_05.jpg/500px-Booba_15%C3%A8me_%C3%A9dition_du_FEMUA_-_05.jpg',
+      birthplace: SEVRES,
+    },
+    ORELSAN,
+    {
+      name: 'Jul',
+      shortDescription: 'Rappeur français',
+      description: 'Rappeur et chanteur marseillais.',
+      wikidataId: 'Q16730480',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/0/08/JUL_-_Julien_Mari_2018.jpg',
+      birthplace: MARSEILLE,
     },
   ],
 };
 
-const FRENCH_CINEMA: SeedPack = {
-  id: '5eed0000-0000-4000-8000-000000000015',
-  name: 'Cinéma français',
-  description: 'Les talents du cinéma français.',
+const FORMULA_ONE: SeedPack = {
+  id: '5eed0000-0000-4000-8000-000000000004',
+  name: 'Formule 1',
+  description: 'Les pilotes stars de la Formule 1.',
+  image: `${PACK_VISUALS_URL}/formule-1.webp`,
+  isPublished: true,
+  theme: SPORT,
+  personalities: [
+    {
+      name: 'Lewis Hamilton',
+      shortDescription: 'Pilote britannique',
+      description:
+        'Pilote automobile britannique, sept fois champion du monde.',
+      wikidataId: 'Q9673',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg/500px-Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg',
+      birthplace: STEVENAGE,
+    },
+    {
+      name: 'Charles Leclerc',
+      shortDescription: 'Pilote monégasque',
+      description: 'Pilote automobile monégasque de Formule 1.',
+      wikidataId: 'Q17541912',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3978_by_Stepro_%28cropped2%29.jpg/500px-2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3978_by_Stepro_%28cropped2%29.jpg',
+      birthplace: MONTE_CARLO,
+    },
+    {
+      name: 'Pierre Gasly',
+      shortDescription: 'Pilote français',
+      description:
+        "Pilote automobile français, vainqueur du Grand Prix d'Italie 2020.",
+      wikidataId: 'Q11816647',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/2019_Formula_One_tests_Barcelona%2C_Gasly_%2847200027932%29.jpg/500px-2019_Formula_One_tests_Barcelona%2C_Gasly_%2847200027932%29.jpg',
+      birthplace: ROUEN,
+    },
+  ],
+};
+
+const US_OPEN: SeedPack = {
+  id: '5eed0000-0000-4000-8000-000000000005',
+  name: 'US Open',
+  description: 'Les stars des courts de Flushing Meadows.',
+  image: `${PACK_VISUALS_URL}/us-open.webp`,
+  isPublished: true,
+  theme: SPORT,
+  personalities: [
+    {
+      name: 'Serena Williams',
+      shortDescription: 'Joueuse de tennis américaine',
+      description:
+        "Joueuse de tennis américaine, six fois vainqueure de l'US Open.",
+      wikidataId: 'Q11459',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Serena_Williams_at_2013_US_Open.jpg/500px-Serena_Williams_at_2013_US_Open.jpg',
+      birthplace: SAGINAW,
+    },
+    {
+      name: 'Rafael Nadal',
+      shortDescription: 'Joueur de tennis espagnol',
+      description:
+        "Joueur de tennis espagnol, quatre fois vainqueur de l'US Open.",
+      wikidataId: 'Q10132',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Rafael_Nadal_en_2024_%28cropped%29.jpg/500px-Rafael_Nadal_en_2024_%28cropped%29.jpg',
+      birthplace: MANACOR,
+    },
+    {
+      name: 'Gaël Monfils',
+      shortDescription: 'Joueur de tennis français',
+      description: 'Joueur de tennis français, ancien numéro 6 mondial.',
+      wikidataId: 'Q186429',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Monfils_RG19_%2813%29_%2848199149362%29.jpg/500px-Monfils_RG19_%2813%29_%2848199149362%29.jpg',
+      birthplace: PARIS,
+    },
+  ],
+};
+
+const TOUR_DE_FRANCE: SeedPack = {
+  id: '5eed0000-0000-4000-8000-000000000006',
+  name: 'Tour de France',
+  description: 'Les légendes de la Grande Boucle.',
+  image: `${PACK_VISUALS_URL}/tour-de-france.webp`,
+  isPublished: true,
+  theme: SPORT,
+  personalities: [
+    {
+      name: 'Bernard Hinault',
+      shortDescription: 'Coureur cycliste français',
+      description:
+        'Coureur cycliste français, cinq fois vainqueur du Tour de France.',
+      wikidataId: 'Q109255',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Bernard_Hinault_-_Crit%C3%A9rium_du_Dauphin%C3%A9_2012_-_Prologue_%282%29.jpg/500px-Bernard_Hinault_-_Crit%C3%A9rium_du_Dauphin%C3%A9_2012_-_Prologue_%282%29.jpg',
+      birthplace: YFFINIAC,
+    },
+    {
+      name: 'Julian Alaphilippe',
+      shortDescription: 'Coureur cycliste français',
+      description: 'Coureur cycliste français, double champion du monde.',
+      wikidataId: 'Q3189071',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/2018_Tour_of_Britain_stage_3_-_stage_winner_Julian_Alaphilippe_%28cropped%29.JPG/500px-2018_Tour_of_Britain_stage_3_-_stage_winner_Julian_Alaphilippe_%28cropped%29.JPG',
+      birthplace: SAINT_AMAND_MONTROND,
+    },
+  ],
+};
+
+const FOOTBALL: SeedPack = {
+  id: '5eed0000-0000-4000-8000-000000000007',
+  name: 'Football',
+  description: 'Les stars du ballon rond.',
   image: null,
   isPublished: false,
-  theme: ENTERTAINMENT,
-  personalities: [MARION_COTILLARD, OMAR_SY],
+  theme: SPORT,
+  personalities: [
+    {
+      name: 'Zinédine Zidane',
+      shortDescription: 'Footballeur français',
+      description: 'Footballeur puis entraîneur français, champion du monde.',
+      wikidataId: 'Q1835',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Zinedine_Zidane_by_Tasnim_03.jpg/500px-Zinedine_Zidane_by_Tasnim_03.jpg',
+      birthplace: MARSEILLE,
+    },
+    {
+      name: 'Kylian Mbappé',
+      shortDescription: 'Footballeur français',
+      description: 'Footballeur français, champion du monde.',
+      wikidataId: 'Q21621995',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg/500px-Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg',
+      birthplace: PARIS,
+    },
+  ],
 };
 
 const SEED_PACKS: SeedPack[] = [
-  CINEMA,
-  POP,
-  TV_SERIES,
-  JAPANESE_ANIMATION,
-  FRENCH_RAP,
-  ROCK,
-  CLASSICAL_MUSIC,
-  FOOTBALL,
-  TENNIS,
+  BEST_OF_CINEMA_AND_ENTERTAINMENT,
+  BEST_OF_EDUCATION,
+  RAP,
   FORMULA_ONE,
-  SCIENCES,
-  HISTORY,
-  LITERATURE,
-  INTERNET,
-  FRENCH_CINEMA,
+  US_OPEN,
+  TOUR_DE_FRANCE,
+  FOOTBALL,
 ];
 
 const SEED_CATALOG_SECTIONS: SeedCatalogSection[] = [
@@ -791,49 +483,42 @@ const SEED_CATALOG_SECTIONS: SeedCatalogSection[] = [
     name: 'À la une',
     position: 1,
     theme: null,
-    packs: [CINEMA, FOOTBALL, FRENCH_RAP, HISTORY],
+    packs: [BEST_OF_CINEMA_AND_ENTERTAINMENT, RAP, TOUR_DE_FRANCE],
   },
   {
     id: '5eed0000-0000-4000-8000-000000000102',
     name: 'Parties rapides',
     position: 2,
     theme: null,
-    packs: [
-      JAPANESE_ANIMATION,
-      FORMULA_ONE,
-      CLASSICAL_MUSIC,
-      INTERNET,
-      TV_SERIES,
-      TENNIS,
-    ],
+    packs: [BEST_OF_EDUCATION, FORMULA_ONE, US_OPEN],
   },
   {
     id: '5eed0000-0000-4000-8000-000000000103',
     name: 'Bientôt disponible',
     position: 3,
     theme: null,
-    packs: [FRENCH_CINEMA],
-  },
-  {
-    id: '5eed0000-0000-4000-8000-000000000104',
-    name: 'Sports collectifs',
-    position: 0,
-    theme: SPORT,
     packs: [FOOTBALL],
   },
   {
+    id: '5eed0000-0000-4000-8000-000000000104',
+    name: 'Grands rendez-vous',
+    position: 0,
+    theme: SPORT,
+    packs: [TOUR_DE_FRANCE, US_OPEN],
+  },
+  {
     id: '5eed0000-0000-4000-8000-000000000105',
-    name: 'Sports individuels',
+    name: 'Sports mécaniques',
     position: 1,
     theme: SPORT,
-    packs: [TENNIS, FORMULA_ONE],
+    packs: [FORMULA_ONE],
   },
   {
     id: '5eed0000-0000-4000-8000-000000000106',
     name: 'Les incontournables',
     position: 0,
     theme: MUSIC,
-    packs: [POP, ROCK, CLASSICAL_MUSIC],
+    packs: [RAP],
   },
 ];
 

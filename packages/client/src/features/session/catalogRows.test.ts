@@ -69,9 +69,22 @@ describe('createCatalogRows', () => {
     });
 
     assert.deepEqual(rows, [
-      { key: 'all', title: 'Catalogue', packs: [rivers, tennis] },
       { key: events.id, title: 'Évènements', packs: [tennis, rivers] },
+      { key: 'all', title: 'Catalogue', packs: [rivers, tennis] },
     ]);
+  });
+
+  it('lists every published pack last, whatever the default section position', () => {
+    const rows: CatalogRow[] = createCatalogRows({
+      sections: [catalog, events],
+      publishedPacks: [tennis, capitals, rivers],
+      themeId: undefined,
+    });
+
+    assert.deepEqual(
+      rows.map((row: CatalogRow) => row.key),
+      [events.id, 'all'],
+    );
   });
 
   it('lists only the packs of the selected theme', () => {
