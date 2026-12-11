@@ -43,6 +43,7 @@ import type { AuthVersion } from '../../src/common/types/auth-session';
 import { WideEventService } from '../../src/common/wide-event/wide-event.service';
 import { HTTP_CONFIG } from '../../src/config/config.module';
 import { GuessObjectService } from '../../src/guess-object/guess-object.service';
+import { GuessObjectImageVerifier } from '../../src/guess-object/guess-object-image.verifier';
 import { GUESS_OBJECT_REPOSITORY } from '../../src/guess-object/repositories/guess-object.repository';
 import { PrismaGuessObjectRepository } from '../../src/guess-object/repositories/prisma-guess-object.repository';
 import { IconService } from '../../src/icon/icon.service';
@@ -109,6 +110,10 @@ describe('Prisma transactions', () => {
         { provide: WideEventService, useValue: createMock<WideEventService>() },
         { provide: MailService, useValue: createMock<MailService>() },
         { provide: IconService, useValue: createMock<IconService>() },
+        {
+          provide: GuessObjectImageVerifier,
+          useValue: createMock<GuessObjectImageVerifier>(),
+        },
         {
           provide: HTTP_CONFIG,
           useValue: { frontendUrl: 'http://localhost:3000' },

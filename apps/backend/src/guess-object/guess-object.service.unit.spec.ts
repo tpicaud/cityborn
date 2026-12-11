@@ -20,9 +20,11 @@ import {
 } from '@cityborn/api';
 import type { DeepMocked } from '@golevelup/ts-jest';
 import { createMock } from '@golevelup/ts-jest';
+import { BadRequestException } from '@nestjs/common';
 import type { PackRepository } from '../pack/repositories/pack.repository';
 import type { WorldLocationService } from '../world-location/world-location.service';
 import { GuessObjectService } from './guess-object.service';
+import type { GuessObjectImageVerifier } from './guess-object-image.verifier';
 import type {
   GuessObjectFilter,
   GuessObjectRepository,
@@ -51,10 +53,13 @@ function buildGuessObjectService() {
     createMock<PackRepository>();
   const worldLocationService: DeepMocked<WorldLocationService> =
     createMock<WorldLocationService>();
+  const guessObjectImageVerifier: DeepMocked<GuessObjectImageVerifier> =
+    createMock<GuessObjectImageVerifier>();
   const guessObjectService: GuessObjectService = new GuessObjectService(
     guessObjectRepository,
     packRepository,
     worldLocationService,
+    guessObjectImageVerifier,
   );
 
   return {
@@ -62,6 +67,7 @@ function buildGuessObjectService() {
     guessObjectRepository,
     packRepository,
     worldLocationService,
+    guessObjectImageVerifier,
   };
 }
 
@@ -177,6 +183,171 @@ describe('GuessObjectService.create', () => {
     await guessObjectService.create(payload);
 
     expect(guessObjectRepository.create).toHaveBeenCalledWith(payload);
+  });
+
+  it('verifies the image before creating the object', async () => {
+    const {
+      guessObjectService,
+      guessObjectRepository,
+      worldLocationService,
+      guessObjectImageVerifier,
+    }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+    const payload: CreateGuessObject = {
+      name: 'Marie Curie',
+      image: 'https://upload.wikimedia.org/marie-curie.jpg',
+      world_location_id: worldLocationId('location-1'),
+    };
+    worldLocationService.get.mockResolvedValue({
+      id: payload.world_location_id,
+    });
+    guessObjectRepository.findByName.mockResolvedValue(null);
+    guessObjectRepository.create.mockResolvedValue(guessObjectId('guess-1'));
+
+    await guessObjectService.create(payload);
+
+    expect(guessObjectImageVerifier.verify).toHaveBeenCalledWith(
+      'https://upload.wikimedia.org/marie-curie.jpg',
+    );
+  });
+
+  it('does not create the object when its image is rejected', async () => {
+    const {
+      guessObjectService,
+      guessObjectRepository,
+      guessObjectImageVerifier,
+    }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+    const payload: CreateGuessObject = {
+      name: 'Marie Curie',
+      image: 'https://upload.wikimedia.org/marie-curie.jpg',
+      world_location_id: worldLocationId('location-1'),
+    };
+    const imageTooLarge: BadRequestException = new BadRequestException({
+      code: ErrorCode.GUESS_OBJECTS_IMAGE_TOO_LARGE,
+    });
+    guessObjectRepository.findByName.mockResolvedValue(null);
+    guessObjectImageVerifier.verify.mockRejectedValue(imageTooLarge);
+
+    await expect(guessObjectService.create(payload)).rejects.toBe(
+      imageTooLarge,
+    );
+    expect(guessObjectRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('does not verify the image of an object with the same name', async () => {
+    const {
+      guessObjectService,
+      guessObjectRepository,
+      worldLocationService,
+      guessObjectImageVerifier,
+    }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+    const id: GuessObjectId = guessObjectId('guess-1');
+    const payload: CreateGuessObject = {
+      name: 'Marie Curie',
+      image: 'https://upload.wikimedia.org/marie-curie.jpg',
+      world_location_id: worldLocationId('location-1'),
+    };
+    worldLocationService.get.mockResolvedValue({
+      id: payload.world_location_id,
+    });
+    guessObjectRepository.findByName.mockResolvedValue(id);
+
+    await expect(guessObjectService.create(payload)).resolves.toBe(id);
+    expect(guessObjectImageVerifier.verify).not.toHaveBeenCalled();
+  });
+
+  it('creates an object without image without verifying it', async () => {
+    const {
+      guessObjectService,
+      guessObjectRepository,
+      worldLocationService,
+      guessObjectImageVerifier,
+    }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+    const payload: CreateGuessObject = {
+      name: 'Eiffel Tower',
+      world_location_id: worldLocationId('location-1'),
+    };
+    worldLocationService.get.mockResolvedValue({
+      id: payload.world_location_id,
+    });
+    guessObjectRepository.findByName.mockResolvedValue(null);
+    guessObjectRepository.create.mockResolvedValue(guessObjectId('guess-1'));
+
+    await guessObjectService.create(payload);
+
+    expect(guessObjectImageVerifier.verify).not.toHaveBeenCalled();
+  });
+});
+
+describe('GuessObjectService.update', () => {
+  it('verifies a changed image before updating the object', async () => {
+    const {
+      guessObjectService,
+      guessObjectRepository,
+      guessObjectImageVerifier,
+    }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+    const guessObject: GuessObject = buildGuessObject({
+      image: 'https://upload.wikimedia.org/old-portrait.jpg',
+    });
+    guessObjectRepository.findBy.mockResolvedValue([guessObject]);
+    guessObjectRepository.update.mockResolvedValue(guessObject.id);
+
+    await guessObjectService.update(guessObject.id, {
+      image: 'https://upload.wikimedia.org/new-portrait.jpg',
+    });
+
+    expect(guessObjectImageVerifier.verify).toHaveBeenCalledWith(
+      'https://upload.wikimedia.org/new-portrait.jpg',
+    );
+    expect(guessObjectRepository.update).toHaveBeenCalledWith(guessObject.id, {
+      image: 'https://upload.wikimedia.org/new-portrait.jpg',
+    });
+  });
+
+  it('does not update the object when its new image is rejected', async () => {
+    const {
+      guessObjectService,
+      guessObjectRepository,
+      guessObjectImageVerifier,
+    }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+    const guessObject: GuessObject = buildGuessObject({
+      image: 'https://upload.wikimedia.org/old-portrait.jpg',
+    });
+    const imageUnreachable: BadRequestException = new BadRequestException({
+      code: ErrorCode.GUESS_OBJECTS_IMAGE_UNREACHABLE,
+    });
+    guessObjectRepository.findBy.mockResolvedValue([guessObject]);
+    guessObjectImageVerifier.verify.mockRejectedValue(imageUnreachable);
+
+    await expect(
+      guessObjectService.update(guessObject.id, {
+        image: 'https://upload.wikimedia.org/new-portrait.jpg',
+      }),
+    ).rejects.toBe(imageUnreachable);
+    expect(guessObjectRepository.update).not.toHaveBeenCalled();
+  });
+
+  it('updates an object keeping its image without verifying it', async () => {
+    const {
+      guessObjectService,
+      guessObjectRepository,
+      guessObjectImageVerifier,
+    }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+    const guessObject: GuessObject = buildGuessObject({
+      image: 'https://upload.wikimedia.org/heavy-portrait.jpg',
+    });
+    guessObjectRepository.findBy.mockResolvedValue([guessObject]);
+    guessObjectRepository.update.mockResolvedValue(guessObject.id);
+
+    await guessObjectService.update(guessObject.id, {
+      name: 'Marie Curie',
+      image: 'https://upload.wikimedia.org/heavy-portrait.jpg',
+    });
+
+    expect(guessObjectImageVerifier.verify).not.toHaveBeenCalled();
+    expect(guessObjectRepository.update).toHaveBeenCalledWith(guessObject.id, {
+      name: 'Marie Curie',
+      image: 'https://upload.wikimedia.org/heavy-portrait.jpg',
+    });
   });
 });
 
