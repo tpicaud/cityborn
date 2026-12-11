@@ -2,6 +2,8 @@ import type {
   CatalogSection,
   FullGuessObject,
   FullPack,
+  GuessObject,
+  GuessObjectId,
   PackId,
 } from '@cityborn/api';
 import { createGuess, guessObjectCenter } from '@cityborn/core';
@@ -138,7 +140,7 @@ describe('seedDatabase', () => {
     const publishedThemeIds: Set<string> = new Set(
       packs.map((pack: FullPack) => pack.themeId),
     );
-    expect(themes).toHaveLength(5);
+    expect(themes).toHaveLength(4);
     expect(
       themes
         .filter(({ id }: SeededTheme) => !publishedThemeIds.has(id))
@@ -146,28 +148,32 @@ describe('seedDatabase', () => {
     ).toEqual([]);
   });
 
-  it('gives each published pack a personality, and some pack a single one', async () => {
+  it('gives each published pack an image and a personality, and shares a personality between packs', async () => {
     await seedDatabase(prisma);
 
     const packs: FullPack[] = await packRepository.findFullBy({
       isPublished: true,
     });
-    const personalityCounts: number[] = packs.map(
-      (pack: FullPack) => pack.guessObjects.length,
+    const personalityIds: GuessObjectId[] = packs.flatMap((pack: FullPack) =>
+      pack.guessObjects.map((guessObject: GuessObject) => guessObject.id),
     );
-    expect(Math.min(...personalityCounts)).toBe(1);
+    expect(
+      packs
+        .filter((pack: FullPack) => !pack.image || !pack.guessObjects.length)
+        .map((pack: FullPack) => pack.name),
+    ).toEqual([]);
+    expect(new Set(personalityIds).size).toBeLessThan(personalityIds.length);
   });
 
-  it('covers a published pack without image, an unpublished pack and a shared birthplace', async () => {
+  it('covers an unpublished pack without image and a shared birthplace', async () => {
     await seedDatabase(prisma);
 
     const packs: FullPack[] = await packRepository.findFullBy({});
     const birthplaceCount: number = await prisma.worldLocation.count();
     const guessObjectCount: number = await prisma.guessObject.count();
     expect(
-      packs.some((pack: FullPack) => pack.isPublished && !pack.image),
+      packs.some((pack: FullPack) => !pack.isPublished && !pack.image),
     ).toBe(true);
-    expect(packs.some((pack: FullPack) => !pack.isPublished)).toBe(true);
     expect(birthplaceCount).toBeLessThan(guessObjectCount);
   });
 
@@ -222,8 +228,8 @@ describe('seedDatabase', () => {
       'Accueil / Parties rapides',
       'Accueil / À la une',
       'Musique / Les incontournables',
-      'Sport / Sports collectifs',
-      'Sport / Sports individuels',
+      'Sport / Grands rendez-vous',
+      'Sport / Sports mécaniques',
     ]);
   });
 });
