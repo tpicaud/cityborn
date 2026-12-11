@@ -5,6 +5,7 @@ import {
   type CompatPolicy,
   CompatPolicySchema,
   type Manifest,
+  type ManifestEntry,
   ManifestSchema,
 } from './version-manifest.schema';
 
@@ -32,7 +33,7 @@ export function getApiVersionInfo(
   manifest: Manifest = defaultManifest,
   policy: CompatPolicy = defaultCompatPolicy,
 ): ApiVersionInfo {
-  const supportedVersions = selectVersionsToCheck(
+  const supportedVersions: ManifestEntry[] = selectVersionsToCheck(
     manifest.versions,
     policy,
     now,

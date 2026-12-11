@@ -17,7 +17,9 @@ import {
   type WideEventBusinessContext,
   type WideEventEnrichment,
   type WideEventFinalization,
+  type WideEventFinalized,
   type WideEventInit,
+  WideEventLevel,
   type WideEventLogger,
   type WideEventOperationContext,
   type WideEventRateLimitContext,
@@ -108,9 +110,9 @@ export class WideEventService {
     }
     wideEventState.finalized = true;
     const current: WideEvent = wideEventState.wideEvent;
-    const statusCode = fields.statusCode ?? current.statusCode ?? 200;
-    const route = fields.route;
-    const finalized = {
+    const statusCode: number = fields.statusCode ?? current.statusCode ?? 200;
+    const route: string | undefined = fields.route;
+    const finalized: WideEventFinalized = {
       ...current,
       ...(current.transport === 'http' && route !== undefined
         ? {
@@ -156,9 +158,9 @@ export class WideEventService {
     diagnostic: ErrorDiagnostic,
     context: WideEventOperationContext,
   ): void {
-    const level = deriveWideEventLevel(statusCode);
-    const requestId = this.get()?.requestId;
-    const operationErrorWideEvent = {
+    const level: WideEventLevel = deriveWideEventLevel(statusCode);
+    const requestId: string | undefined = this.get()?.requestId;
+    const operationErrorWideEvent: OperationErrorWideEvent = {
       event: 'operation_error',
       ...(requestId ? { requestId } : {}),
       ...context,
@@ -168,7 +170,7 @@ export class WideEventService {
       errorMessage: diagnostic.message,
       errorStack: diagnostic.stack,
       errorCauses: diagnostic.causes,
-    } satisfies OperationErrorWideEvent;
+    };
     this.logger[level](operationErrorWideEvent, 'operation error');
   }
 }

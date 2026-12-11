@@ -5,6 +5,7 @@ import { WsException } from '@nestjs/websockets';
 import { Prisma } from '@prisma/client';
 import { RequestValidationError } from '@ts-rest/nest';
 import { RateLimiterRes } from 'rate-limiter-flexible';
+import type { ZodError } from 'zod';
 
 interface ErrorCause {
   name: string;
@@ -51,15 +52,16 @@ function exceptionToApiError(exception: unknown): ApiError {
   }
 
   if (exception instanceof RequestValidationError) {
-    const zodError =
+    const zodError: ZodError | null =
       exception.pathParams ??
       exception.headers ??
       exception.query ??
       exception.body;
-    const fieldErrors = zodError?.issues.map((issue) => ({
-      path: issue.path.join('.'),
-      message: issue.message,
-    }));
+    const fieldErrors: { path: string; message: string }[] | undefined =
+      zodError?.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      }));
     return {
       statusCode: exception.getStatus(),
       code: ErrorCode.BAD_REQUEST,
@@ -100,15 +102,17 @@ function exceptionToApiError(exception: unknown): ApiError {
     };
   }
 
-  const response =
+  const response: string | object | undefined =
     exception instanceof HttpException
       ? exception.getResponse()
       : exception instanceof WsException
         ? exception.getError()
         : undefined;
-  const payload = isRecord(response) ? response : undefined;
-  const wsStatus = payload?.statusCode;
-  const statusCode =
+  const payload: Record<string, unknown> | undefined = isRecord(response)
+    ? response
+    : undefined;
+  const wsStatus: unknown = payload?.statusCode;
+  const statusCode: number =
     exception instanceof HttpException
       ? exception.getStatus()
       : exception instanceof WsException &&
@@ -143,7 +147,7 @@ export function normalizeException(exception: unknown): {
   apiError: ApiError;
   diagnostic: ErrorDiagnostic;
 } {
-  const apiError = exceptionToApiError(exception);
+  const apiError: ApiError = exceptionToApiError(exception);
   const diagnostic: ErrorDiagnostic = {
     code: apiError.code,
     message: apiError.message,
@@ -160,7 +164,7 @@ export function normalizeException(exception: unknown): {
   diagnostic.message = exception.message;
   diagnostic.stack = exception.stack;
   const causes: ErrorCause[] = [];
-  const seen = new Set<unknown>([exception]);
+  const seen: Set<unknown> = new Set<unknown>([exception]);
   let cause: unknown = exception.cause;
   while (cause !== undefined && !seen.has(cause) && causes.length < 10) {
     seen.add(cause);

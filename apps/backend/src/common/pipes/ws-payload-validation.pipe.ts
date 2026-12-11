@@ -5,7 +5,7 @@ import {
   Injectable,
   type PipeTransform,
 } from '@nestjs/common';
-import type { AnyZodObject } from 'zod';
+import type { AnyZodObject, SafeParseReturnType } from 'zod';
 
 @Injectable()
 export class WsPayloadValidationPipe implements PipeTransform {
@@ -14,7 +14,8 @@ export class WsPayloadValidationPipe implements PipeTransform {
   transform(value: unknown, metadata: ArgumentMetadata): unknown {
     if (metadata.type !== 'body' || !this.payloadSchema) return value;
 
-    const result = this.payloadSchema.safeParse(value);
+    const result: SafeParseReturnType<unknown, unknown> =
+      this.payloadSchema.safeParse(value);
     if (result.success) return result.data;
 
     const fieldErrors: { path: string; message: string }[] =

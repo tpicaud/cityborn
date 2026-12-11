@@ -2,6 +2,7 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import type { MessageMappingProperties } from '@nestjs/websockets';
 import { createAdapter } from '@socket.io/redis-adapter';
+import type { RedisClientType } from 'redis';
 import { createClient } from 'redis';
 import { isObservable, type Observable } from 'rxjs';
 import type { ServerOptions } from 'socket.io';
@@ -31,11 +32,11 @@ export class RedisIoAdapter extends IoAdapter {
   }
 
   static async create(app: INestApplicationContext): Promise<RedisIoAdapter> {
-    const wideEventService = app.get(WideEventService);
+    const wideEventService: WideEventService = app.get(WideEventService);
     const redisConfig: RedisConfig = app.get(REDIS_CONFIG);
     const httpConfig: HttpConfig = app.get(HTTP_CONFIG);
-    const pubClient = createClient({ url: redisConfig.url });
-    const subClient = pubClient.duplicate();
+    const pubClient: RedisClientType = createClient({ url: redisConfig.url });
+    const subClient: RedisClientType = pubClient.duplicate();
 
     pubClient.on('error', (err) => {
       wideEventService.recordOperationError(err, {
@@ -87,13 +88,15 @@ export class RedisIoAdapter extends IoAdapter {
     handlers: MessageMappingProperties[],
     transform: (data: unknown) => Observable<unknown>,
   ): void {
-    const wrappedHandlers = handlers.map((handler) => ({
-      ...handler,
-      callback: (...args: unknown[]) =>
-        this.wsWideEventLifecycle.run(client, handler.message, () =>
-          transform(handler.callback(...args)),
-        ),
-    }));
+    const wrappedHandlers: MessageMappingProperties[] = handlers.map(
+      (handler) => ({
+        ...handler,
+        callback: (...args: unknown[]) =>
+          this.wsWideEventLifecycle.run(client, handler.message, () =>
+            transform(handler.callback(...args)),
+          ),
+      }),
+    );
     super.bindMessageHandlers(client, wrappedHandlers, (result: unknown) =>
       isObservable(result) ? result : transform(result),
     );

@@ -151,7 +151,7 @@ export class SessionGateway
     }: WsPayload<typeof sessionWsChannel, 'updateHost'>,
   ): Promise<void> {
     const { playerID, sessionID } = this.resolvePlayer(socket);
-    const session = await this.sessionService.updateHost(
+    const session: Session = await this.sessionService.updateHost(
       playerID,
       sessionID,
       newHostID,
@@ -192,7 +192,7 @@ export class SessionGateway
     }: WsPayload<typeof sessionWsChannel, 'updateGameConfig'>,
   ): Promise<void> {
     const { playerID, sessionID } = this.resolvePlayer(socket);
-    const session = await this.sessionService.updateGameConfig(
+    const session: Session = await this.sessionService.updateGameConfig(
       playerID,
       sessionID,
       gameConfig,
@@ -206,7 +206,7 @@ export class SessionGateway
     @CurrentVisitorId() visitorId: VisitorId | undefined,
   ): Promise<void> {
     const { playerID, sessionID } = this.resolvePlayer(socket);
-    const session = await this.sessionService.startGame(
+    const session: Session = await this.sessionService.startGame(
       playerID,
       sessionID,
       visitorId,
@@ -221,7 +221,7 @@ export class SessionGateway
     @MessageBody() { guess }: WsPayload<typeof sessionWsChannel, 'guess'>,
   ): Promise<void> {
     const { playerID, sessionID } = this.resolvePlayer(socket);
-    const session = await this.sessionService.handleGuess(
+    const session: Session = await this.sessionService.handleGuess(
       playerID,
       sessionID,
       guess,
@@ -251,7 +251,7 @@ export class SessionGateway
     @CurrentVisitorId() visitorId: VisitorId | undefined,
   ): Promise<void> {
     const { playerID, sessionID } = this.resolvePlayer(socket);
-    const session = await this.sessionService.handleNextRound(
+    const session: Session = await this.sessionService.handleNextRound(
       playerID,
       sessionID,
       visitorId,
@@ -266,7 +266,7 @@ export class SessionGateway
     @CurrentVisitorId() visitorId: VisitorId | undefined,
   ): Promise<void> {
     const { playerID, sessionID } = this.resolvePlayer(socket);
-    const session = await this.sessionService.startGame(
+    const session: Session = await this.sessionService.startGame(
       playerID,
       sessionID,
       visitorId,
@@ -317,7 +317,7 @@ export class SessionGateway
       playerId: playerID,
     });
 
-    const session = await this.sessionService.reconnectPlayer(
+    const session: Session = await this.sessionService.reconnectPlayer(
       sessionID,
       playerID,
       reconnectToken,

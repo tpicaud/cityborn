@@ -46,7 +46,7 @@ import {
 import { hashPassword, verifyPassword } from '../password-hashing';
 import { type AuthTokenPair, AuthTokenService } from './auth-token.service';
 
-const verificationEmailCooldown = 3 * 60 * 1000;
+const verificationEmailCooldown: number = 3 * 60 * 1000;
 
 type IdentityProviderSessionRequest = {
   user: User;
@@ -261,7 +261,7 @@ export class AuthService {
   }
 
   async verifyEmail(verifyEmailData: VerifyEmailData): Promise<PublicUser> {
-    const user = await this.userService.verifyEmail(
+    const user: User = await this.userService.verifyEmail(
       verifyEmailData.verification_token,
     );
 
@@ -276,7 +276,7 @@ export class AuthService {
     },
     resendCooldownMs?: number,
   ): Promise<void> {
-    const verificationToken =
+    const verificationToken: string =
       await this.userService.createEmailVerificationToken({
         userId: UserIdSchema.parse(user.id),
         email: user.email,
@@ -418,13 +418,13 @@ export class AuthService {
   }
 
   private async generateUniqueUsername(base: string): Promise<Username> {
-    const sanitized = base.replace(/\s+/g, '').toLowerCase();
+    const sanitized: string = base.replace(/\s+/g, '').toLowerCase();
 
     let username: string = sanitized;
     let exists: boolean = true;
 
     while (exists) {
-      const suffix = Math.floor(1000 + Math.random() * 9000);
+      const suffix: number = Math.floor(1000 + Math.random() * 9000);
       username = `${sanitized}${suffix}`;
 
       exists = await this.userService.existsByUsername(username);

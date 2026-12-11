@@ -10,7 +10,7 @@ export class BrevoSmtpMailProvider implements MailProvider {
   constructor(@Inject(MAIL_CONFIG) private readonly mailConfig: MailConfig) {}
 
   async sendMail(options: SendMailOptions): Promise<void> {
-    const to = Array.isArray(options.to) ? options.to : [options.to];
+    const to: string[] = Array.isArray(options.to) ? options.to : [options.to];
 
     const payload: Record<string, unknown> = {
       sender: {
@@ -36,7 +36,7 @@ export class BrevoSmtpMailProvider implements MailProvider {
       );
     }
 
-    const response = await fetch(BREVO_API_URL, {
+    const response: Response = await fetch(BREVO_API_URL, {
       method: 'POST',
       headers: {
         'api-key': this.mailConfig.apiKey,
@@ -47,7 +47,7 @@ export class BrevoSmtpMailProvider implements MailProvider {
     });
 
     if (!response.ok) {
-      const errorBody = await response.text();
+      const errorBody: string = await response.text();
       throw new Error(
         `Brevo API request failed (${response.status}): ${errorBody}`,
       );

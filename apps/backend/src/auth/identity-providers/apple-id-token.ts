@@ -43,7 +43,7 @@ function getAppleSigningKey(
       return callback(new Error('No signing key found'));
     }
 
-    const signingKey = key.getPublicKey();
+    const signingKey: string = key.getPublicKey();
     callback(null, signingKey);
   });
 }

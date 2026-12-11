@@ -1,3 +1,4 @@
+import type { AuthResponse } from '@cityborn/api';
 import {
   ApiResponseError,
   AuthResponseSchema,
@@ -6,6 +7,7 @@ import {
   parseApiError,
 } from '@cityborn/api';
 import type { AppRouteMutation } from '@ts-rest/core';
+import type { SafeParseReturnType } from 'zod';
 import type { TokenStorage } from '../platform/tokenStorage';
 
 export type AuthRouteResponse = {
@@ -54,7 +56,8 @@ export function createBearerAuthTransport(
         throw toApiResponseError(response);
       }
 
-      const parsed = AuthResponseSchema.safeParse(response.body);
+      const parsed: SafeParseReturnType<unknown, AuthResponse> =
+        AuthResponseSchema.safeParse(response.body);
       if (!parsed.success) {
         throw new ApiResponseError({
           code: ErrorCode.UNKNOWN_ERROR,

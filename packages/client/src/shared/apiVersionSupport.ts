@@ -4,7 +4,7 @@ import { API_MIN_SUPPORTED_VERSION_HEADER_NAME } from '@cityborn/api';
 import { useSyncExternalStore } from 'react';
 
 let minSupportedApiVersion: number | null = null;
-const listeners = new Set<() => void>();
+const listeners: Set<() => void> = new Set<() => void>();
 
 function setMinSupportedApiVersion(version: number): void {
   if (version === minSupportedApiVersion) {

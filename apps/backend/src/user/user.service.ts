@@ -178,10 +178,8 @@ export class UserService {
   }
 
   async validateIdentifiers(username: Username, email: string): Promise<void> {
-    const existingUser = await this.userRepository.findByIdentifiers(
-      username,
-      email,
-    );
+    const existingUser: Pick<User, 'username' | 'email'> | null =
+      await this.userRepository.findByIdentifiers(username, email);
 
     if (!existingUser) return;
 
@@ -209,7 +207,7 @@ export class UserService {
     cooldownMs?: number;
   }): Promise<string> {
     if (cooldownMs) {
-      const existingToken =
+      const existingToken: EmailVerificationToken | null =
         await this.emailVerificationTokenRepository.findLatestVerificationToken(
           userId,
         );
@@ -225,8 +223,8 @@ export class UserService {
       }
     }
 
-    const token = randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const token: string = randomBytes(32).toString('hex');
+    const expiresAt: Date = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     await this.emailVerificationTokenRepository.deleteVerificationTokensByUserId(
       userId,

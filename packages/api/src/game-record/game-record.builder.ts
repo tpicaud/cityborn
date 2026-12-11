@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { buildGameConfig } from '../game/game.builder';
 import { buildPlayer } from '../player/player.builder';
+import type { OnlinePlayer } from '../player/player.schema';
 import { SessionMode } from '../session/session.schema';
 import {
   type CreateGameRecord,
@@ -12,7 +13,7 @@ import {
 export function buildCreateGameRecord(
   overrides: Partial<z.input<typeof CreateGameRecordSchema>> = {},
 ): CreateGameRecord {
-  const player = buildPlayer();
+  const player: OnlinePlayer = buildPlayer();
 
   return CreateGameRecordSchema.parse({
     mode: SessionMode.SOLO,

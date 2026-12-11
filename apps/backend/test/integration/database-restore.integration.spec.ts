@@ -18,17 +18,17 @@ import { pathToFileURL } from 'node:url';
 jest.setTimeout(120_000);
 
 describe('Database backup restoration', () => {
-  const repositoryRoot = resolve(__dirname, '../../../..');
-  const restoreScript = join(
+  const repositoryRoot: string = resolve(__dirname, '../../../..');
+  const restoreScript: string = join(
     repositoryRoot,
     'scripts/database-backup/restore.mts',
   );
-  const container = `cityborn-restore-test-${randomUUID()}`;
-  const workingDirectory = mkdtempSync(
+  const container: string = `cityborn-restore-test-${randomUUID()}`;
+  const workingDirectory: string = mkdtempSync(
     join(tmpdir(), 'cityborn-restore-test-'),
   );
-  const replacementSql = join(workingDirectory, 'replacement.sql');
-  const psqlArgs = ['-X', '-q', '-A', '-t', '--set=ON_ERROR_STOP=1'];
+  const replacementSql: string = join(workingDirectory, 'replacement.sql');
+  const psqlArgs: string[] = ['-X', '-q', '-A', '-t', '--set=ON_ERROR_STOP=1'];
   const docker = (...args: string[]) =>
     execFileSync('docker', args, {
       encoding: 'utf8',
@@ -278,7 +278,7 @@ describe('Database backup restoration', () => {
   });
 
   it('rolls back schema data and permissions when SQL fails before commit', () => {
-    const failingSql = join(workingDirectory, 'failing.sql');
+    const failingSql: string = join(workingDirectory, 'failing.sql');
     writeFileSync(failingSql, readFileSync(replacementSql));
     appendFileSync(failingSql, '\nSELECT 1 / 0;\n');
 
@@ -329,7 +329,7 @@ describe('Database backup restoration', () => {
   });
 
   it('rolls back replacement when a final row count differs', () => {
-    const mismatchedSql = join(workingDirectory, 'mismatch.sql');
+    const mismatchedSql: string = join(workingDirectory, 'mismatch.sql');
     writeFileSync(
       mismatchedSql,
       readFileSync(replacementSql, 'utf8').replace(
