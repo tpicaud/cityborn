@@ -1,6 +1,6 @@
 import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { extname, relative } from 'node:path';
+import { extname } from 'node:path';
 
 type Suppression = {
   location: string;
@@ -10,12 +10,7 @@ type Suppression = {
 const allowedSuppression: RegExp =
   /^biome-ignore lint\/plugin\/require-const-annotation:\s*\S/u;
 const suppressionDirective: string = 'biome-ignore';
-const checkScript: string = relative(process.cwd(), import.meta.filename);
 const lintedExtensions: string[] = [
-  '.ts',
-  '.tsx',
-  '.mts',
-  '.cts',
   '.js',
   '.jsx',
   '.mjs',
@@ -40,9 +35,7 @@ const listRepositoryFiles = (): string[] => {
 };
 
 const isLintedFile = (file: string): boolean =>
-  lintedExtensions.includes(extname(file)) &&
-  file !== checkScript &&
-  existsSync(file);
+  lintedExtensions.includes(extname(file)) && existsSync(file);
 
 const readSuppressions = (file: string): Suppression[] =>
   readFileSync(file, 'utf8')
@@ -60,20 +53,25 @@ const readSuppressions = (file: string): Suppression[] =>
         ),
     );
 
-const isAllowed = (suppression: Suppression): boolean =>
-  allowedSuppression.test(suppression.comment);
+export const isAllowedSuppression = (directive: string): boolean =>
+  allowedSuppression.test(directive);
 
-const rejectedSuppressions: Suppression[] = listRepositoryFiles()
-  .filter(isLintedFile)
-  .flatMap(readSuppressions)
-  .filter((suppression: Suppression): boolean => !isAllowed(suppression));
+if (import.meta.main) {
+  const rejectedSuppressions: Suppression[] = listRepositoryFiles()
+    .filter(isLintedFile)
+    .flatMap(readSuppressions)
+    .filter(
+      (suppression: Suppression): boolean =>
+        !isAllowedSuppression(suppression.comment),
+    );
 
-rejectedSuppressions.forEach((suppression: Suppression): void => {
-  process.stderr.write(
-    `ERREUR: ${suppression.location}: "${suppression.comment}" : seule l'exception "biome-ignore lint/plugin/require-const-annotation: <raison>" est admise, avec sa raison.\n`,
-  );
-});
+  rejectedSuppressions.forEach((suppression: Suppression): void => {
+    process.stderr.write(
+      `ERREUR: ${suppression.location}: "${suppression.comment}" : seule l'exception "biome-ignore lint/plugin/require-const-annotation: <raison>" est admise, avec sa raison.\n`,
+    );
+  });
 
-if (rejectedSuppressions.length > 0) {
-  process.exitCode = 1;
+  if (rejectedSuppressions.length > 0) {
+    process.exitCode = 1;
+  }
 }
