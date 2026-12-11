@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$(git rev-parse --show-toplevel)\" && pnpm lint:agent >&2 || exit 2",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && node scripts/lint-agent.mts >&2 || exit 2",
             "timeout": 30,
             "statusMessage": "Lint"
           }

@@ -10,29 +10,18 @@ export type ForbiddenComment = {
 const deprecationBlockPattern: RegExp =
   /^@deprecated [^@\n][^\n]*(?:\n[^@\n][^\n]*)*\n@deprecatedSince \d{4}-\d{2}-\d{2}$/u;
 
-const listTypeScriptFiles = (): string[] => {
+const typeScriptFilePattern: RegExp = /\.[cm]?tsx?$/u;
+
+const listRepositoryFiles = (): string[] => {
   const result: SpawnSyncReturns<string> = spawnSync(
     'git',
-    [
-      'ls-files',
-      '-z',
-      '--cached',
-      '--others',
-      '--exclude-standard',
-      '--',
-      '*.ts',
-      '*.tsx',
-      '*.mts',
-      '*.cts',
-    ],
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
     { encoding: 'utf8' },
   );
   if (result.status !== 0) {
     throw new Error(`git ls-files a échoué : ${result.stderr}`);
   }
-  return [...new Set(result.stdout.split('\0'))].filter(
-    (filePath: string): boolean => filePath !== '' && existsSync(filePath),
-  );
+  return result.stdout.split('\0');
 };
 
 const isDeprecationBlock = (comment: string): boolean => {
@@ -132,9 +121,17 @@ export const findForbiddenComments = ({
     );
 };
 
-if (import.meta.main) {
-  const errors: string[] = listTypeScriptFiles().flatMap(
-    (filePath: string): string[] =>
+export const reportForbiddenComments = ({
+  filePaths,
+}: {
+  filePaths: string[];
+}): boolean => {
+  const errors: string[] = [...new Set(filePaths)]
+    .filter(
+      (filePath: string): boolean =>
+        typeScriptFilePattern.test(filePath) && existsSync(filePath),
+    )
+    .flatMap((filePath: string): string[] =>
       findForbiddenComments({
         filePath,
         text: readFileSync(filePath, 'utf8'),
@@ -142,13 +139,17 @@ if (import.meta.main) {
         (comment: ForbiddenComment): string =>
           `${filePath}:${comment.line}: commentaire interdit : ${comment.text.split('\n')[0]}`,
       ),
-  );
-
-  if (errors.length > 0) {
-    console.error(errors.join('\n'));
-    console.error(
-      `\n${errors.length} commentaire(s) interdit(s) : seul un bloc @deprecated / @deprecatedSince conforme à conventions-api est accepté.`,
     );
+  if (errors.length === 0) return true;
+  console.error(errors.join('\n'));
+  console.error(
+    `\n${errors.length} commentaire(s) interdit(s) : seul un bloc @deprecated / @deprecatedSince conforme à conventions-api est accepté.`,
+  );
+  return false;
+};
+
+if (import.meta.main) {
+  if (!reportForbiddenComments({ filePaths: listRepositoryFiles() })) {
     process.exit(1);
   }
 }
