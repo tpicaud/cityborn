@@ -21,7 +21,7 @@ L'étape 2 est terminée quand chaque correction en recette et chaque finding tr
 
 - **Livraison** : l'issue, la PR et sa description, dont le verdict donne le nombre de tours et la tête relue.
 - **Corrections en recette** : `git log -p --no-merges <tête relue>..origin/<branche>`, ou les commits de la PR après la tête relue si elle est mergée.
-- **Orchestrateur** : le journal de session qui a lancé `deliver-issue` sur l'issue, retrouvé dans les journaux de session de la machine par l'URL de la PR. Il porte le rapport de chaque sous-agent : findings de chaque tour, sort donné par chaque correcteur, statuts `blocked`.
+- **Orchestrateur** : le journal de session qui a lancé `deliver-issue` sur l'issue, retrouvé par l'URL de la PR dans tous les `~/.claude*/projects/*/`, d'abord dans les dossiers dont le nom contient le chemin encodé du repo ; à défaut, dans le thread T3 de l'issue. Il porte le rapport de chaque sous-agent : findings de chaque tour, sort donné par chaque correcteur, statuts `blocked`.
 - **Sous-agents** : le transcript de chacun, retrouvé par l'identifiant que rend son lancement dans le journal de l'orchestrateur (sous-agent natif dans le dossier `subagents/` de la session, tâche déléguée par son thread). Les lire seulement là où une difficulté l'exige :
   - le dev, pour un défaut corrigé en review ou en recette, et pour un statut `blocked` ;
   - le correcteur et le reviewer suivant, pour un finding rejeté ;
