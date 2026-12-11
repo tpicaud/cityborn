@@ -35,6 +35,30 @@ describe('findForbiddenComments', () => {
     ]);
   });
 
+  it('accepts the require-const-annotation suppression with a reason', () => {
+    const text: string =
+      "// biome-ignore lint/plugin/require-const-annotation: reason\nconst a = 'a';\n";
+
+    const comments: ForbiddenComment[] = findForbiddenComments({
+      filePath: 'file.ts',
+      text,
+    });
+
+    assert.deepEqual(comments, []);
+  });
+
+  it('reports the require-const-annotation suppression without a reason', () => {
+    const text: string =
+      "// biome-ignore lint/plugin/require-const-annotation:\nconst a = 'a';\n";
+
+    const comments: ForbiddenComment[] = findForbiddenComments({
+      filePath: 'file.ts',
+      text,
+    });
+
+    assert.equal(comments.length, 1);
+  });
+
   it('reports a comment between two statements once', () => {
     const text: string =
       'const a: number = 1; /* note */ const b: number = 2;\n';
