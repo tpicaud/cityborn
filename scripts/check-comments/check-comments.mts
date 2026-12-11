@@ -1,6 +1,7 @@
 import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { isAllowedSuppression } from '../check-lint-suppressions.mts';
 
 export type ForbiddenComment = {
   line: number;
@@ -45,6 +46,10 @@ const isDeprecationBlock = (comment: string): boolean => {
     .join('\n');
   return deprecationBlockPattern.test(content);
 };
+
+const isAllowedSuppressionComment = (comment: string): boolean =>
+  comment.startsWith('// ') &&
+  isAllowedSuppression(comment.slice('// '.length));
 
 const collectComments = ({
   sourceFile,
@@ -128,7 +133,9 @@ export const findForbiddenComments = ({
       }),
     )
     .filter(
-      (comment: ForbiddenComment): boolean => !isDeprecationBlock(comment.text),
+      (comment: ForbiddenComment): boolean =>
+        !isDeprecationBlock(comment.text) &&
+        !isAllowedSuppressionComment(comment.text),
     );
 };
 
@@ -147,7 +154,7 @@ if (import.meta.main) {
   if (errors.length > 0) {
     console.error(errors.join('\n'));
     console.error(
-      `\n${errors.length} commentaire(s) interdit(s) : seul un bloc @deprecated / @deprecatedSince conforme à conventions-api est accepté.`,
+      `\n${errors.length} commentaire(s) interdit(s) : seuls un bloc @deprecated / @deprecatedSince conforme à conventions-api et l'exception // biome-ignore lint/plugin/require-const-annotation: <raison> sont acceptés.`,
     );
     process.exit(1);
   }
