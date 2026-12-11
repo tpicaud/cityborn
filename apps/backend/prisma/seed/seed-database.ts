@@ -30,6 +30,7 @@ type SeedPersonality = {
   shortDescription: string;
   description: string;
   wikidataId: string;
+  image: string;
   birthplace: SeedWorldLocation;
 };
 
@@ -335,6 +336,8 @@ const MARION_COTILLARD: SeedPersonality = {
   shortDescription: 'Actrice française',
   description: 'Actrice française, Oscar de la meilleure actrice.',
   wikidataId: 'Q8927',
+  image:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Marion_Cotillard-1061_%28cropped%29.jpg/500px-Marion_Cotillard-1061_%28cropped%29.jpg',
   birthplace: PARIS,
 };
 
@@ -343,6 +346,8 @@ const OMAR_SY: SeedPersonality = {
   shortDescription: 'Acteur français',
   description: 'Acteur et humoriste français, César du meilleur acteur.',
   wikidataId: 'Q357387',
+  image:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Omar_Sy_avp_Samba_2014.jpg/500px-Omar_Sy_avp_Samba_2014.jpg',
   birthplace: TRAPPES,
 };
 
@@ -361,6 +366,8 @@ const CINEMA: SeedPack = {
       shortDescription: 'Acteur américain',
       description: 'Acteur et producteur américain.',
       wikidataId: 'Q38111',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Leonardo_DiCaprio_-_BFI_Southbank_3_%28crop%29.jpg/500px-Leonardo_DiCaprio_-_BFI_Southbank_3_%28crop%29.jpg',
       birthplace: LOS_ANGELES,
     },
     OMAR_SY,
@@ -381,6 +388,8 @@ const POP: SeedPack = {
       shortDescription: 'Chanteuse américaine',
       description: 'Chanteuse, autrice-compositrice et actrice américaine.',
       wikidataId: 'Q19848',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Lady_Gaga_at_Oscars_2016.jpg/500px-Lady_Gaga_at_Oscars_2016.jpg',
       birthplace: NEW_YORK,
     },
     {
@@ -388,6 +397,8 @@ const POP: SeedPack = {
       shortDescription: 'Chanteuse britannique',
       description: 'Chanteuse et autrice-compositrice britannique.',
       wikidataId: 'Q23215',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Adele_2016.jpg/500px-Adele_2016.jpg',
       birthplace: LONDON,
     },
   ],
@@ -407,6 +418,8 @@ const TV_SERIES: SeedPack = {
       shortDescription: 'Acteur chilo-américain',
       description: 'Acteur chilo-américain, révélé par les séries.',
       wikidataId: 'Q14752155',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Pedro_Pascal_by_Gage_Skidmore.jpg/500px-Pedro_Pascal_by_Gage_Skidmore.jpg',
       birthplace: SANTIAGO,
     },
     {
@@ -414,6 +427,8 @@ const TV_SERIES: SeedPack = {
       shortDescription: 'Actrice américaine',
       description: 'Actrice et chanteuse américaine.',
       wikidataId: 'Q189489',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Zendaya-byPhilipRomano.jpg/500px-Zendaya-byPhilipRomano.jpg',
       birthplace: OAKLAND,
     },
   ],
@@ -433,6 +448,8 @@ const JAPANESE_ANIMATION: SeedPack = {
       shortDescription: "Réalisateur japonais d'animation",
       description: 'Réalisateur japonais, cofondateur du studio Ghibli.',
       wikidataId: 'Q55400',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/HayaoMiyazakiCCJuly09.jpg/500px-HayaoMiyazakiCCJuly09.jpg',
       birthplace: BUNKYO,
     },
   ],
@@ -452,6 +469,8 @@ const FRENCH_RAP: SeedPack = {
       shortDescription: 'Rappeur français',
       description: 'Rappeur et producteur français.',
       wikidataId: 'Q642477',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Booba_15%C3%A8me_%C3%A9dition_du_FEMUA_-_05.jpg/500px-Booba_15%C3%A8me_%C3%A9dition_du_FEMUA_-_05.jpg',
       birthplace: SEVRES,
     },
     {
@@ -459,6 +478,8 @@ const FRENCH_RAP: SeedPack = {
       shortDescription: 'Chanteuse franco-malienne',
       description: 'Chanteuse franco-malienne de pop urbaine.',
       wikidataId: 'Q37793136',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Aya_Nakamura_IMG_4756_%28cropped%29.jpg/500px-Aya_Nakamura_IMG_4756_%28cropped%29.jpg',
       birthplace: BAMAKO,
     },
     {
@@ -466,6 +487,8 @@ const FRENCH_RAP: SeedPack = {
       shortDescription: 'Rappeur français',
       description: 'Rappeur, acteur et réalisateur français.',
       wikidataId: 'Q2813374',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Orelsan_Deauville_2019.jpg/500px-Orelsan_Deauville_2019.jpg',
       birthplace: ALENCON,
     },
   ],
@@ -485,6 +508,8 @@ const ROCK: SeedPack = {
       shortDescription: 'Chanteur britannique',
       description: 'Chanteur britannique, leader du groupe Queen.',
       wikidataId: 'Q15869',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Freddie_Mercury_performing_in_New_Haven%2C_CT%2C_November_1977.jpg/500px-Freddie_Mercury_performing_in_New_Haven%2C_CT%2C_November_1977.jpg',
       birthplace: ZANZIBAR,
     },
     {
@@ -492,6 +517,8 @@ const ROCK: SeedPack = {
       shortDescription: 'Chanteur américain',
       description: 'Chanteur et guitariste américain, leader de Nirvana.',
       wikidataId: 'Q8446',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Nirvana_around_1992_%28cropped%29.jpg/500px-Nirvana_around_1992_%28cropped%29.jpg',
       birthplace: ABERDEEN,
     },
   ],
@@ -511,6 +538,8 @@ const CLASSICAL_MUSIC: SeedPack = {
       shortDescription: 'Compositeur autrichien',
       description: 'Compositeur autrichien de la période classique.',
       wikidataId: 'Q254',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Wolfgang-amadeus-mozart_1.jpg/500px-Wolfgang-amadeus-mozart_1.jpg',
       birthplace: SALZBURG,
     },
   ],
@@ -530,6 +559,8 @@ const FOOTBALL: SeedPack = {
       shortDescription: 'Footballeur français',
       description: 'Footballeur puis entraîneur français, champion du monde.',
       wikidataId: 'Q1835',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Zinedine_Zidane_by_Tasnim_03.jpg/500px-Zinedine_Zidane_by_Tasnim_03.jpg',
       birthplace: MARSEILLE,
     },
     {
@@ -537,6 +568,8 @@ const FOOTBALL: SeedPack = {
       shortDescription: 'Footballeur argentin',
       description: 'Footballeur argentin, champion du monde.',
       wikidataId: 'Q615',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg/500px-Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg',
       birthplace: ROSARIO,
     },
     {
@@ -544,6 +577,8 @@ const FOOTBALL: SeedPack = {
       shortDescription: 'Footballeur français',
       description: 'Footballeur français, champion du monde.',
       wikidataId: 'Q21621995',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg/500px-Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg',
       birthplace: PARIS,
     },
   ],
@@ -564,6 +599,8 @@ const TENNIS: SeedPack = {
       description:
         'Joueur de tennis espagnol, quatorze fois vainqueur à Roland-Garros.',
       wikidataId: 'Q10132',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Rafael_Nadal_en_2024_%28cropped%29.jpg/500px-Rafael_Nadal_en_2024_%28cropped%29.jpg',
       birthplace: MANACOR,
     },
     {
@@ -572,6 +609,8 @@ const TENNIS: SeedPack = {
       description:
         'Joueuse de tennis américaine, vingt-trois titres du Grand Chelem.',
       wikidataId: 'Q11459',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Serena_Williams_at_2013_US_Open.jpg/500px-Serena_Williams_at_2013_US_Open.jpg',
       birthplace: SAGINAW,
     },
   ],
@@ -592,6 +631,8 @@ const FORMULA_ONE: SeedPack = {
       description:
         'Pilote automobile britannique, sept fois champion du monde.',
       wikidataId: 'Q9673',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg/500px-Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg',
       birthplace: STEVENAGE,
     },
   ],
@@ -611,6 +652,8 @@ const SCIENCES: SeedPack = {
       shortDescription: 'Physicienne et chimiste',
       description: 'Physicienne et chimiste, deux fois prix Nobel.',
       wikidataId: 'Q7186',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Marie_Curie_%281900%29_%28cropped%29.jpg/500px-Marie_Curie_%281900%29_%28cropped%29.jpg',
       birthplace: WARSAW,
     },
     {
@@ -618,6 +661,8 @@ const SCIENCES: SeedPack = {
       shortDescription: 'Physicien',
       description: 'Physicien théoricien, auteur de la relativité.',
       wikidataId: 'Q937',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Einstein_1921_by_F_Schmutzer_-_restoration.jpg/500px-Einstein_1921_by_F_Schmutzer_-_restoration.jpg',
       birthplace: ULM,
     },
   ],
@@ -637,6 +682,8 @@ const HISTORY: SeedPack = {
       shortDescription: 'Empereur des Français',
       description: 'Général puis empereur des Français.',
       wikidataId: 'Q517',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg/500px-Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg',
       birthplace: AJACCIO,
     },
     {
@@ -644,6 +691,8 @@ const HISTORY: SeedPack = {
       shortDescription: "Reine d'Égypte",
       description: "Dernière reine de l'Égypte ptolémaïque.",
       wikidataId: 'Q635',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Kleopatra-VII.-Altes-Museum-Berlin1.jpg/500px-Kleopatra-VII.-Altes-Museum-Berlin1.jpg',
       birthplace: ALEXANDRIA,
     },
     {
@@ -651,6 +700,8 @@ const HISTORY: SeedPack = {
       shortDescription: "Figure de l'indépendance indienne",
       description: "Dirigeant du mouvement pour l'indépendance de l'Inde.",
       wikidataId: 'Q1001',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Mahatma-Gandhi%2C_studio%2C_1931.jpg/500px-Mahatma-Gandhi%2C_studio%2C_1931.jpg',
       birthplace: PORBANDAR,
     },
   ],
@@ -670,6 +721,8 @@ const LITERATURE: SeedPack = {
       shortDescription: 'Écrivain français',
       description: 'Poète, dramaturge et romancier français.',
       wikidataId: 'Q535',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Victor_Hugo_by_%C3%89tienne_Carjat_1876_-_full.jpg/500px-Victor_Hugo_by_%C3%89tienne_Carjat_1876_-_full.jpg',
       birthplace: BESANCON,
     },
     {
@@ -677,6 +730,8 @@ const LITERATURE: SeedPack = {
       shortDescription: 'Écrivaine nigériane',
       description: 'Romancière et essayiste nigériane.',
       wikidataId: 'Q230141',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/2025-06-16_Chimamanda_Ngozi_Adichie_no_Fronteiras_do_Pensamento_2025_em_S%C3%A3o_Paulo%2C_013_%28cropped%29.jpg/500px-2025-06-16_Chimamanda_Ngozi_Adichie_no_Fronteiras_do_Pensamento_2025_em_S%C3%A3o_Paulo%2C_013_%28cropped%29.jpg',
       birthplace: ENUGU,
     },
   ],
@@ -695,6 +750,8 @@ const INTERNET: SeedPack = {
       shortDescription: 'Vidéaste français',
       description: 'Vidéaste et streamer français.',
       wikidataId: 'Q20971386',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Squeezie_Zack_en_Roue_Libre_2025_%28cropped%29.png/500px-Squeezie_Zack_en_Roue_Libre_2025_%28cropped%29.png',
       birthplace: VITRY_SUR_SEINE,
     },
   ],
@@ -846,6 +903,7 @@ async function seedPersonality({
     name: personality.name,
     short_description: personality.shortDescription,
     description: personality.description,
+    image: personality.image,
     source: { provider: 'wikidata', external_id: personality.wikidataId },
     world_location: {
       connect: {
