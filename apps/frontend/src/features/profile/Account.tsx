@@ -3,14 +3,21 @@
 import type { User } from '@cityborn/api';
 import { type SignOut, useSignOut } from '@cityborn/client/auth';
 import type { Navigation } from '@cityborn/client/platform';
-import { type ProfileEditor, useProfileEditor } from '@cityborn/client/profile';
+import {
+  type AccountDeletion,
+  type ProfileEditor,
+  useAccountDeletion,
+  useProfileEditor,
+} from '@cityborn/client/profile';
 import {
   BodyText,
   Button,
   FormFields,
   Panel,
   PanelTitle,
+  Popup,
   Screen,
+  TextButton,
   TextField,
 } from '@cityborn/design-system';
 import { Controller } from 'react-hook-form';
@@ -18,12 +25,12 @@ import { View } from 'tamagui';
 import { KeyboardSubmit } from '@/components/KeyboardSubmit';
 import { useNavigation } from '@/lib/navigation';
 
-type EditProfileProps = {
+type AccountProps = {
   user: User;
   onBack: () => void;
 };
 
-export function EditProfile({ user, onBack }: EditProfileProps) {
+export function Account({ user, onBack }: AccountProps) {
   const navigation: Navigation = useNavigation();
   const { signOut }: SignOut = useSignOut({
     onSignedOut: () => navigation.returnTo('/'),
@@ -39,6 +46,14 @@ export function EditProfile({ user, onBack }: EditProfileProps) {
     isPasswordUpdated,
     submitPassword,
   }: ProfileEditor = useProfileEditor();
+  const {
+    isConfirmationOpen,
+    openConfirmation,
+    closeConfirmation,
+    deleteAccount,
+  }: AccountDeletion = useAccountDeletion({
+    onAccountDeleted: () => navigation.returnTo('/'),
+  });
 
   return (
     <Screen title="Compte" onBack={onBack} scrollable>
@@ -199,7 +214,25 @@ export function EditProfile({ user, onBack }: EditProfileProps) {
           label="Se déconnecter"
           onPress={signOut}
         />
+        <View mt="8 md:14">
+          <TextButton
+            tone="danger"
+            label="Supprimer mon compte"
+            onPress={openConfirmation}
+          />
+        </View>
       </View>
+      <Popup
+        open={isConfirmationOpen}
+        onClose={closeConfirmation}
+        title="Supprimer ton compte ?"
+      >
+        <View gap="4">
+          <BodyText>Ton historique disparaîtra définitivement.</BodyText>
+          <Button compact label="Supprimer" onPress={deleteAccount} />
+          <TextButton label="Annuler" onPress={closeConfirmation} />
+        </View>
+      </Popup>
     </Screen>
   );
 }

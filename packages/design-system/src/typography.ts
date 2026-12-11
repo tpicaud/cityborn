@@ -16,6 +16,7 @@ const fredokaSizes = {
   12: 66,
   13: 83,
   14: 99,
+  15: 120,
 } as const;
 
 const fredoka = withTailwindTypeScale({

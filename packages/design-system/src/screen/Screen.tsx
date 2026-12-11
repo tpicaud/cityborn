@@ -43,6 +43,7 @@ const BackSlot = styled(View, {
 });
 
 const ScrollableContent = styled(ScreenColumn, {
+  grow: 1,
   pt: '1',
   pb: '6 md:10',
 });
@@ -51,7 +52,7 @@ const ScreenTitle = styled(Text, {
   role: 'heading',
   fontFamily: 'heading',
   fontSize: '13 md:14',
-  lineHeight: '13 md:14',
+  lineHeight: '14 md:15',
   fontWeight: '700',
   color: 'white',
   textShadow: 'screen-title',
@@ -86,6 +87,7 @@ export function Screen({
               render={scrollView}
               flex={1}
               minH="0"
+              contentContainerStyle={{ flexGrow: 1 }}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >

@@ -25,7 +25,9 @@ export function GameHistory() {
       {isLoading ? (
         <Spinner color="white" />
       ) : games.length === 0 ? (
-        <BodyText>Aucune partie pour l’instant. Le monde t’attend.</BodyText>
+        <BodyText py="4 md:8">
+          Aucune partie pour l’instant. Le monde t’attend.
+        </BodyText>
       ) : (
         <ScoreList>
           {games.map(({ id, title, playedOn, points }: ProfileGame) => (
