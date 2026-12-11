@@ -34,6 +34,7 @@ function getWikidataLabel(
 export class WikidataService {
   private WIKIDATA_API_URL = 'https://www.wikidata.org/w/api.php';
   private WIKIDATA_URL = 'https://www.wikidata.org/wiki';
+  private PORTRAIT_CARD_IMAGE_WIDTH = 500;
 
   /**
    * Wikidata search by name
@@ -143,6 +144,7 @@ export class WikidataService {
       titles: `File:${rawImageName}`,
       prop: 'imageinfo',
       iiprop: 'url',
+      iiurlwidth: String(this.PORTRAIT_CARD_IMAGE_WIDTH),
       format: 'json',
     });
 
@@ -155,6 +157,6 @@ export class WikidataService {
     const data = await response.json();
     const pages = data.query?.pages;
     const page = pages?.[Object.keys(pages)[0]];
-    return page?.imageinfo?.[0]?.url ?? undefined;
+    return page?.imageinfo?.[0]?.thumburl ?? undefined;
   }
 }

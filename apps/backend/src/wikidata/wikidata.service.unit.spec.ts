@@ -131,7 +131,7 @@ describe('WikidataService', () => {
       expect(result.label).toBe('Eiffelturm');
     });
 
-    it('resolves the image and OpenStreetMap relation of an entity', async () => {
+    it('resolves the card-sized image and OpenStreetMap relation of an entity', async () => {
       const entityData: {
         entities: {
           Q1: {
@@ -158,11 +158,20 @@ describe('WikidataService', () => {
         },
       };
       const imageData: {
-        query: { pages: { 1: { imageinfo: { url: string }[] } } };
+        query: {
+          pages: { 1: { imageinfo: { url: string; thumburl: string }[] } };
+        };
       } = {
         query: {
           pages: {
-            1: { imageinfo: [{ url: 'https://images.test/portrait.jpg' }] },
+            1: {
+              imageinfo: [
+                {
+                  url: 'https://images.test/portrait.jpg',
+                  thumburl: 'https://images.test/500px-portrait.jpg',
+                },
+              ],
+            },
           },
         },
       };
@@ -196,7 +205,7 @@ describe('WikidataService', () => {
       entityResponse.json.mockResolvedValue(entityData);
       imageResponse.json.mockResolvedValue(imageData);
       locationResponse.json.mockResolvedValue(locationData);
-      jest
+      const fetchSpy: jest.SpiedFunction<typeof fetch> = jest
         .spyOn(global, 'fetch')
         .mockResolvedValueOnce(entityResponse)
         .mockResolvedValueOnce(imageResponse)
@@ -206,10 +215,15 @@ describe('WikidataService', () => {
       const result: WikidataItemResponse = await wikidataService.findById('Q1');
 
       expect(result).toMatchObject({
-        image: 'https://images.test/portrait.jpg',
+        image: 'https://images.test/500px-portrait.jpg',
         world_location_id: '7444',
         osm_type: 'relation',
       });
+      expect(fetchSpy).toHaveBeenNthCalledWith(
+        2,
+        expect.stringContaining('iiurlwidth=500'),
+        expect.anything(),
+      );
     });
   });
 });
