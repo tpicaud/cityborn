@@ -3,6 +3,7 @@ import { styled, Text, View, type ViewProps } from 'tamagui';
 export const Panel = styled(View, {
   gap: '2 md:4',
   p: '2 md:5',
+  pt: '4 md:5',
   rounded: '2xl md:9',
   backgroundColor: 'panel-fill',
   borderWidth: '1',
@@ -20,7 +21,7 @@ export const Panel = styled(View, {
 
 export const PanelTitle = styled(Text, {
   role: 'heading',
-  px: 'px',
+  px: '2.5 md:3',
   fontFamily: 'body',
   fontSize: '4 md:8',
   lineHeight: '4 md:8',
@@ -37,7 +38,7 @@ export const PanelHeader = styled(View, {
 
 export const PanelDetail = styled(Text, {
   shrink: 1,
-  px: 'px',
+  px: '2.5 md:3',
   fontFamily: 'body',
   fontSize: '2 md:6',
   lineHeight: '2 md:6',

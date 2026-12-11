@@ -20,8 +20,8 @@ export function GameHistory() {
   });
 
   return (
-    <Panel pt="4 md:5">
-      <PanelTitle px="2.5 md:3">Historique des parties</PanelTitle>
+    <Panel>
+      <PanelTitle>Historique des parties</PanelTitle>
       {isLoading ? (
         <Spinner color="white" />
       ) : games.length === 0 ? (
