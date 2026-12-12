@@ -20,7 +20,7 @@ import {
 import { AngledTag, brandColors } from '@cityborn/design-system';
 import type { Position } from 'geojson';
 import { Fragment, type RefObject, useEffect, useMemo, useRef } from 'react';
-import { Image, type ImageSourcePropType, View } from 'react-native';
+import { Image, type ImageSourcePropType, Platform, View } from 'react-native';
 import MapView, {
   type EdgePadding,
   type LatLng,
@@ -47,7 +47,11 @@ const markerCenter: Point = { x: 0.5, y: 0.5 };
 const otherPlayersRouteColor: string = `${brandColors['dark-blue']}99`;
 const answerAreaFill: string = `${brandColors['secondary-cyan']}33`;
 const otherPlayersOpacity: number = 0.6;
-const routeDashPattern: number[] = [2, 2];
+const routeDashPatternInPoints: number[] = [2, 2];
+const routeDashCountOnGoogleMapsIos: number = 60;
+const minRouteDashLengthInMeters: number = 1;
+const earthRadiusInMeters: number = 6_371_000;
+const radiansPerDegree: number = Math.PI / 180;
 
 const zoomPadding: EdgePadding = { top: 120, right: 50, bottom: 240, left: 50 };
 
@@ -66,6 +70,32 @@ function toLatLng(coord: Coord): LatLng {
 
 function positionToLatLng([lng, lat]: Position): LatLng {
   return { latitude: lat, longitude: lng };
+}
+
+function routeLengthInMeters({
+  guess,
+  answer,
+}: {
+  guess: Coord;
+  answer: Coord;
+}): number {
+  const latitudeDelta: number = (answer.lat - guess.lat) * radiansPerDegree;
+  const longitudeDelta: number = (answer.lng - guess.lng) * radiansPerDegree;
+  const haversine: number =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(guess.lat * radiansPerDegree) *
+      Math.cos(answer.lat * radiansPerDegree) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  return 2 * earthRadiusInMeters * Math.asin(Math.sqrt(haversine));
+}
+
+function routeDashPattern(route: { guess: Coord; answer: Coord }): number[] {
+  if (Platform.OS !== 'ios') return routeDashPatternInPoints;
+  const dashLengthInMeters: number = Math.max(
+    routeLengthInMeters(route) / (2 * routeDashCountOnGoogleMapsIos),
+    minRouteDashLengthInMeters,
+  );
+  return [dashLengthInMeters, dashLengthInMeters];
 }
 
 function areaOuterRings(area: GuessObjectArea): Position[][] {
@@ -128,7 +158,7 @@ function DottedRoute({
       coordinates={[toLatLng(guess), toLatLng(answer)]}
       strokeColor={color}
       strokeWidth={2}
-      lineDashPattern={routeDashPattern}
+      lineDashPattern={routeDashPattern({ guess, answer })}
       geodesic={false}
     />
   );
