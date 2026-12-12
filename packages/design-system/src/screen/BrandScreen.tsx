@@ -90,7 +90,7 @@ const HeadlineTitle = styled(Text, {
 const Actions = styled(View, {
   self: 'center',
   w: '100%',
-  maxW: 'brand-actions-tablet',
+  maxW: 'action-column-tablet',
   gap: '11 md:16',
   mt: '8 md:12',
   px: '1.5 md:0',

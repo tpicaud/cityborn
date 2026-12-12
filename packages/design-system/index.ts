@@ -1,3 +1,4 @@
+export { ActionColumn } from './src/ActionColumn';
 export { ActionPrompt } from './src/ActionPrompt';
 export {
   type AssetImageProps,
