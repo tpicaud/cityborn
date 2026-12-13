@@ -36,6 +36,7 @@ const ImageCardEdge = styled(View, {
 });
 
 const ImageCardFrame = styled(View, {
+  position: 'relative',
   overflow: 'hidden',
   rounded: '6 md:10',
   backgroundColor: 'card-fill',
