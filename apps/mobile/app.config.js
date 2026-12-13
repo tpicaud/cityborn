@@ -15,6 +15,8 @@ const getUniqueIdentifier = () => {
   return 'com.app.cityborn';
 };
 
+const locationUsageDescription = 'On n’utilise pas ta position pour l’instant.';
+
 const getAppName = () => {
   if (IS_DEVELOPMENT) return 'Cityborn (Dev)';
   if (IS_STAGING) return 'Cityborn (Staging)';
@@ -73,9 +75,15 @@ export default {
       userInterfaceStyle: 'light',
       usesAppleSignIn: true,
       infoPlist: {
+        CFBundleDevelopmentRegion: 'fr',
         ITSAppUsesNonExemptEncryption: false,
-        NSLocationWhenInUseUsageDescription:
-          'On n’utilise pas ta position pour l’instant.',
+        NSLocationWhenInUseUsageDescription: locationUsageDescription,
+      },
+    },
+
+    locales: {
+      fr: {
+        ios: { NSLocationWhenInUseUsageDescription: locationUsageDescription },
       },
     },
 
