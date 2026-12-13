@@ -1,7 +1,7 @@
 const { z } = require('zod');
 
 const mobileBuildConfigSchema = z.object({
-  appVariant: z.enum(['development', 'preview', 'staging', 'production']),
+  appVariant: z.enum(['development', 'staging', 'production']),
   googleMapsAndroidApiKey: z.string().trim().min(1),
   googleMapsIosApiKey: z.string().trim().min(1),
 });

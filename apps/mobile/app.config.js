@@ -2,7 +2,6 @@ require('dotenv').config();
 const { mobileBuildConfig } = require('./config/build');
 
 const IS_DEVELOPMENT = mobileBuildConfig.appVariant === 'development';
-const IS_PREVIEW = mobileBuildConfig.appVariant === 'preview';
 const IS_STAGING = mobileBuildConfig.appVariant === 'staging';
 const invitationHost = IS_STAGING
   ? 'staging.cityborn.app'
@@ -12,14 +11,12 @@ const invitationHost = IS_STAGING
 
 const getUniqueIdentifier = () => {
   if (IS_DEVELOPMENT) return 'com.app.cityborn.dev';
-  if (IS_PREVIEW) return 'com.app.cityborn.preview';
   if (IS_STAGING) return 'com.app.cityborn.staging';
   return 'com.app.cityborn';
 };
 
 const getAppName = () => {
   if (IS_DEVELOPMENT) return 'Cityborn (Dev)';
-  if (IS_PREVIEW) return 'Cityborn (Preview)';
   if (IS_STAGING) return 'Cityborn (Staging)';
   return 'Cityborn';
 };
@@ -27,6 +24,7 @@ const getAppName = () => {
 export default {
   expo: {
     name: getAppName(),
+    owner: 'cityborn',
     slug: 'cityborn',
     scheme: 'cityborn',
     version: '0.4.2',

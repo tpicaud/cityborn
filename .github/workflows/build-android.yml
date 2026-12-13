@@ -19,7 +19,6 @@ on:
           - development
           - staging
           - production
-          - preview
   workflow_call:
     inputs:
       environment:
@@ -89,7 +88,7 @@ jobs:
         run: pnpm install
 
       - name: Check environment variables
-        if: inputs.profile != 'preview' && inputs.profile != 'development'
+        if: inputs.profile != 'development'
         working-directory: apps/mobile
         run: pnpm check:env
 
@@ -110,7 +109,7 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Syncing app version code
-        if: inputs.profile != 'preview' && inputs.profile != 'development'
+        if: inputs.profile != 'development'
         working-directory: apps/mobile
         run: eas build:version:sync --platform android --profile ${{ inputs.profile }}
 
@@ -118,7 +117,7 @@ jobs:
         id: apk
         working-directory: apps/mobile
         run: |
-          if [ "${{ inputs.profile }}" = "preview" ] || [ "${{ inputs.profile }}" = "development" ]; then
+          if [ "${{ inputs.profile }}" = "development" ]; then
             VERSION=$(npx expo config --json | jq -r '.version')
             VERSION_CODE=$(eas build:version:get -p android --json --non-interactive --profile production | jq -r '.versionCode')
 

@@ -8,10 +8,6 @@
       "developmentClient": true,
       "distribution": "internal"
     },
-    "preview": {
-      "distribution": "internal",
-      "channel": "preview"
-    },
     "staging": {
       "distribution": "internal",
       "environment": "preview",
