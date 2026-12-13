@@ -93,17 +93,14 @@ const Actions = styled(View, {
   maxW: 'action-column-tablet',
   gap: '11 md:16',
   mt: '8 md:12',
-  px: '1.5 md:0',
   variants: {
     density: {
       compact: {
         mt: '4 desktop:8',
-        px: '5 md:0',
         gap: '3 desktop:10',
       },
       spacious: {
         mt: '6 md:8',
-        px: '5 md:0',
         gap: '6 md:10',
       },
     },
