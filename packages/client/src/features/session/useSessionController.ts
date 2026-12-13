@@ -288,7 +288,7 @@ export function useSessionController({
         if (!isActive) return;
         reportError(
           error,
-          'Impossible de charger la partie. Vérifiez votre connexion et réessayez.',
+          'Impossible de charger la partie. Vérifie ta connexion et réessaie.',
         );
         navigateHome();
       }
@@ -438,7 +438,7 @@ export function useSessionController({
     if (error === undefined) return;
     reportError(
       error,
-      'Impossible de rejoindre la partie. Vérifiez votre connexion et réessayez.',
+      'Impossible de rejoindre la partie. Vérifie ta connexion et réessaie.',
     );
     if (returnToHome) navigateHome();
   }, [error, returnToHome, reportError, navigateHome]);

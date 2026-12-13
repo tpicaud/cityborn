@@ -38,8 +38,8 @@ export const Game = ({
   if (gameDisplay.state === 'unavailable') {
     return (
       <Screen bottomSafeArea>
-        <ActionPrompt prompt="La partie est déjà en cours">
-          <Button compact label="Menu" onPress={handleExitGame} />
+        <ActionPrompt prompt="La partie a déjà commencé.">
+          <Button compact label="Quitter" onPress={handleExitGame} />
         </ActionPrompt>
       </Screen>
     );

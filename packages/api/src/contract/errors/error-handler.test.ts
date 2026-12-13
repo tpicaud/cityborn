@@ -44,13 +44,13 @@ describe('resolveErrorMessage', () => {
       new Error('Failed to fetch'),
     );
 
-    assert.equal(errorMessage, "Quelque chose s'est mal passé.");
+    assert.equal(errorMessage, 'Oups, quelque chose a coincé. Réessaie.');
   });
 
   it('shows the generic message for a thrown value that is not an error', () => {
     const errorMessage: string = resolveErrorMessage('socket hang up');
 
-    assert.equal(errorMessage, "Quelque chose s'est mal passé.");
+    assert.equal(errorMessage, 'Oups, quelque chose a coincé. Réessaie.');
   });
 
   it('shows the fallback message for an error that is not user-facing', () => {

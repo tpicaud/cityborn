@@ -363,7 +363,7 @@ describe('PasswordResetService.reset', () => {
     ).toHaveBeenCalledWith(user.id, 1);
     expect(mailService.sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        subject: 'Votre mot de passe Cityborn a été modifié',
+        subject: 'Ton mot de passe Cityborn a été modifié',
       }),
     );
     expect(wideEventService.recordOperationError).toHaveBeenCalledWith(

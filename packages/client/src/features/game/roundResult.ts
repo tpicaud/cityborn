@@ -74,8 +74,8 @@ const distanceInKmFormat: Intl.NumberFormat = new Intl.NumberFormat('fr-FR', {
 });
 
 export function formatRoundOutcome(outcome: RoundGuessOutcome): string {
-  if (outcome.kind === 'timedOut') return "Tu n'as pas deviné à temps !";
-  if (outcome.kind === 'found') return 'Bien joué ! Tu as deviné !';
+  if (outcome.kind === 'timedOut') return 'Le chrono a gagné cette manche.';
+  if (outcome.kind === 'found') return 'Bien joué, tu as deviné !';
   return `${formatDistanceInKm(outcome.distanceInKm)} km du lieu`;
 }
 

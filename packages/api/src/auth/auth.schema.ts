@@ -77,12 +77,12 @@ export const ResetPasswordSchema = PasswordResetTokenSchema.extend({
   password: PasswordSchema,
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: 'Les mots de passe ne correspondent pas',
+  message: 'Les mots de passe ne correspondent pas.',
   path: ['confirmPassword'],
 });
 
 export const PASSWORD_RESET_REQUEST_MESSAGE: string =
-  'Si un compte éligible correspond à cette adresse, vous recevrez un e-mail de réinitialisation.';
+  'Si un compte correspond à cette adresse, tu vas recevoir un e-mail pour changer ton mot de passe.';
 
 export const PasswordResetRequestResponseSchema = z.object({
   message: z.string(),

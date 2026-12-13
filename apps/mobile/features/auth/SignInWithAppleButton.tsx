@@ -31,7 +31,7 @@ export function SignInWithAppleButton() {
 
       if (!credential.identityToken) {
         reportError(
-          new UserFacingError("Apple n'a pas fourni de jeton d'identité."),
+          new UserFacingError('La connexion avec Apple a échoué. Réessaie.'),
         );
         return;
       }

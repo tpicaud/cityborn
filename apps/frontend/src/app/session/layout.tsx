@@ -3,13 +3,11 @@ import type { ReactNode } from 'react';
 import { frontendClientConfig } from '@/config/client';
 
 export const metadata: Metadata = {
-  title: 'Cityborn — Jouez avec vos amis',
-  description:
-    'Rejoignez vos amis et trouvez le lieu de naissance des personnalités sur Cityborn.',
+  title: 'Cityborn — Joue avec tes amis',
+  description: 'Trouve le lieu de naissance des personnalités.',
   openGraph: {
-    title: 'Cityborn — Jouez avec vos amis',
-    description:
-      'Rejoignez vos amis et trouvez le lieu de naissance des personnalités sur Cityborn.',
+    title: 'Cityborn — Joue avec tes amis',
+    description: 'Trouve le lieu de naissance des personnalités.',
     type: 'website',
     siteName: 'Cityborn',
     images: [

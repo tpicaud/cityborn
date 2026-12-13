@@ -41,7 +41,7 @@ describe('joinableSessionPath', () => {
 
     assert.throws(
       () => joinableSessionPath(soloSession),
-      new UserFacingError('Une session solo ne peut pas être rejointe.'),
+      new UserFacingError('Une partie solo ne se rejoint pas.'),
     );
   });
 });

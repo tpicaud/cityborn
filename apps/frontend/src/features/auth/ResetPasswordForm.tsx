@@ -161,7 +161,7 @@ function PasswordResetTokenForm({
           </BodyText>
           <Button
             compact
-            label="Retour à l’accueil"
+            label="Revenir à l’accueil"
             onPress={() => navigation.returnTo('/')}
           />
         </View>
@@ -170,7 +170,7 @@ function PasswordResetTokenForm({
       {status !== 'success' && (
         <View gap="2">
           <TextButton
-            label="Retour à l’accueil"
+            label="Revenir à l’accueil"
             onPress={() => navigation.returnTo('/')}
           />
           <BodyText>

@@ -38,7 +38,7 @@ export function MultiPlay() {
                   }
                   onBlur={onBlur}
                   inputRef={ref}
-                  placeholder="Code de la partie"
+                  placeholder="Code du lobby"
                   inputMode="numeric"
                   autoComplete="off"
                   error={joinSessionForm.formState.errors.code?.message}

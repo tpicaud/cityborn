@@ -31,7 +31,7 @@ export default function GlobalError({
         }}
       >
         <p style={{ fontWeight: 'bold', fontSize: '1.125rem' }}>
-          Une erreur critique est survenue
+          Une erreur est survenue
         </p>
         <p>{message}</p>
         <button

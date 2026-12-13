@@ -18,7 +18,7 @@ export function GameModeSelection() {
   });
 
   return (
-    <BrandScreen kicker="Choisissez votre" title="Mode de jeu">
+    <BrandScreen kicker="Choisis ton" title="Mode de jeu">
       <ActionGroup>
         <Button label="Jouer en solo" onPress={() => router.push('/solo')} />
         <Button

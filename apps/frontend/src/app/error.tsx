@@ -36,7 +36,7 @@ export default function ErrorPage({
           <Button
             compact
             variant="secondary"
-            label="Retour à l’accueil"
+            label="Revenir à l’accueil"
             onPress={() => navigation.returnTo('/')}
           />
         </ActionPrompt>

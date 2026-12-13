@@ -154,12 +154,12 @@ describe('formatRoundOutcome', () => {
   it('congratulates a found place', () => {
     const formattedOutcome: string = formatRoundOutcome({ kind: 'found' });
 
-    assert.equal(formattedOutcome, 'Bien joué ! Tu as deviné !');
+    assert.equal(formattedOutcome, 'Bien joué, tu as deviné !');
   });
 
   it('reports a round ended without guess', () => {
     const formattedOutcome: string = formatRoundOutcome({ kind: 'timedOut' });
 
-    assert.equal(formattedOutcome, "Tu n'as pas deviné à temps !");
+    assert.equal(formattedOutcome, 'Le chrono a gagné cette manche.');
   });
 });

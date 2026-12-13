@@ -36,7 +36,7 @@ describe('requireOpenedSessionChannel', () => {
       assert.equal(error.code, ErrorCode.WS_NOT_CONNECTED);
       assert.equal(
         resolveErrorMessage(error),
-        'La connexion temps réel est fermée. Veuillez réessayer.',
+        'Oups, la connexion a sauté. Réessaie.',
       );
       return true;
     });

@@ -77,7 +77,7 @@ export default {
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
         NSLocationWhenInUseUsageDescription:
-          'Nous n’utilisons pas votre position actuellement.',
+          'On n’utilise pas ta position pour l’instant.',
       },
     },
 

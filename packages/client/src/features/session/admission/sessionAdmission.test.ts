@@ -293,7 +293,7 @@ describe('createSessionAdmissionDecision', () => {
     assert.equal(decision.returnToHome, true);
     assert.equal(
       resolveErrorMessage(decision.error),
-      'La partie a déjà commencé',
+      'La partie a déjà commencé.',
     );
   });
 
@@ -325,7 +325,7 @@ describe('createSessionAdmissionDecision', () => {
       assert.equal(lobby.isAdmitting, false);
       assert.equal(
         resolveErrorMessage(started.error),
-        'La partie a déjà commencé',
+        'La partie a déjà commencé.',
       );
       assert.equal(started.returnToHome, true);
     });
