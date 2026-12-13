@@ -33,7 +33,7 @@ export function Results({
           />
           <Button
             variant="secondary"
-            label="Menu principal"
+            label="Quitter"
             onPress={handleExitGame}
           />
         </>

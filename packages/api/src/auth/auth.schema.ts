@@ -77,7 +77,7 @@ export const ResetPasswordSchema = PasswordResetTokenSchema.extend({
   password: PasswordSchema,
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: 'Les mots de passe ne correspondent pas',
+  message: 'Les mots de passe ne correspondent pas.',
   path: ['confirmPassword'],
 });
 

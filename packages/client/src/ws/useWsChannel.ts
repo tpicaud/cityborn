@@ -42,7 +42,8 @@ type WsChannelCallbacks<Definition extends WsChannel> =
     reportError: ReportError;
   };
 
-const CONNECTION_FAILED_MESSAGE: string = 'La connexion au serveur a échoué';
+const CONNECTION_FAILED_MESSAGE: string =
+  'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.';
 
 export function useWsChannel<Definition extends WsChannel>({
   restoreChannel,
@@ -79,7 +80,10 @@ export function useWsChannel<Definition extends WsChannel>({
     const handleWsError: SocketListenEvents[typeof WS_ERROR_EVENT] = (
       error,
     ) => {
-      callbacks.current.reportError(error, 'Une erreur est survenue');
+      callbacks.current.reportError(
+        error,
+        'Oups, quelque chose a coincé. Réessaie.',
+      );
     };
 
     const openSocket = (): void => {

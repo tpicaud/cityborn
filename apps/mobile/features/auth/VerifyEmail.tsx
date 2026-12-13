@@ -30,7 +30,7 @@ export function VerifyEmail() {
         {!content.pending && (
           <Button
             compact
-            label="Retour à l’accueil"
+            label="Revenir à l’accueil"
             variant="secondary"
             onPress={() => navigation.returnTo('/')}
           />

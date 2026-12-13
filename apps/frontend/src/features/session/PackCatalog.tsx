@@ -119,9 +119,7 @@ export function PackCatalog({
         )}
         {catalogSectionsLoadFailed && (
           <View gap="2" items="flex-start">
-            <BodyText>
-              Les sections du catalogue n’ont pas pu être chargées.
-            </BodyText>
+            <BodyText>Impossible de charger les packs.</BodyText>
             <Button
               compact
               variant="outline"

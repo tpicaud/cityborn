@@ -45,7 +45,7 @@ export function SignInWithGoogleButton() {
 
       if (!isSuccessResponse(response)) {
         reportError(
-          new UserFacingError("Google n'a pas fourni de jeton d'identité."),
+          new UserFacingError('La connexion avec Google a échoué. Réessaie.'),
         );
         return;
       }

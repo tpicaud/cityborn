@@ -124,7 +124,7 @@ describe('createRoundAction', () => {
 
     assert.deepEqual(roundAction, {
       kind: 'nextRound',
-      label: 'Suivant',
+      label: 'Continuer',
       detail: '1/2',
       isEnabled: true,
     });

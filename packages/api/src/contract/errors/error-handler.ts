@@ -5,7 +5,8 @@ import { ErrorCode } from './error-codes';
 
 const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.USER_NOT_FOUND]: "L'utilisateur n'existe pas.",
-  [ErrorCode.USER_INVALID_CREDENTIALS]: 'Identifiant ou mot de passe incorrect',
+  [ErrorCode.USER_INVALID_CREDENTIALS]:
+    'Identifiant ou mot de passe incorrect.',
   [ErrorCode.USER_CURRENT_PASSWORD_INCORRECT]:
     'Le mot de passe actuel est incorrect.',
   [ErrorCode.USER_USERNAME_ALREADY_EXISTS]: 'Ce pseudo est déjà pris.',
@@ -41,14 +42,14 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.SESSION_CREATION_FAILED]: 'Impossible de créer le lobby.',
   [ErrorCode.SESSION_FORBIDDEN_HOST]: "Seul l'hôte peut faire ça.",
   [ErrorCode.SESSION_NO_CURRENT_GAME]: 'Aucune partie en cours dans le lobby.',
-  [ErrorCode.SESSION_ALREADY_IN_GAME]: 'La partie a déjà commencé',
+  [ErrorCode.SESSION_ALREADY_IN_GAME]: 'La partie a déjà commencé.',
   [ErrorCode.SESSION_RECONNECT_FORBIDDEN]:
     'Impossible de reprendre la place de ce joueur dans le lobby.',
   [ErrorCode.SESSION_SOLO_NOT_JOINABLE]: 'Une partie solo ne se rejoint pas.',
   [ErrorCode.SESSION_HOST_SELF_KICK]: "L'hôte ne peut pas s'exclure du lobby.",
 
   [ErrorCode.GAME_END_SENTENCE_NOT_FOUND]:
-    'Erreur lors de la récupération de la phrase de fin.',
+    'Oups, un souci de notre côté. Réessaie.',
   [ErrorCode.GAME_NO_ACTIVE_ROUND]: 'Aucune manche en cours.',
   [ErrorCode.GAME_CREATION_FAILED]: 'Impossible de créer la partie. Réessaie.',
   [ErrorCode.GAME_NO_PUBLISHED_PACK]:

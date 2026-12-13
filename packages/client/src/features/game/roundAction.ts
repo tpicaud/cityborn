@@ -81,7 +81,7 @@ export function createRoundAction({
 
   return {
     kind: 'nextRound',
-    label: 'Suivant',
+    label: 'Continuer',
     detail: `${currentRoundIndex(game) + 1}/${roundGuessObjectIds(game).length}`,
     isEnabled: isHost,
   };

@@ -177,7 +177,7 @@ export function Account({ user, onBack }: AccountProps) {
                     onChangeText={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
-                    placeholder="Confirmation du nouveau mot de passe"
+                    placeholder="Confirme ton nouveau mot de passe"
                     autoComplete="new-password"
                     error={
                       passwordForm.formState.errors.confirmPassword?.message
