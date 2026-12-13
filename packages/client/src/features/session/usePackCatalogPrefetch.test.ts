@@ -9,20 +9,14 @@ import {
   type Theme,
 } from '@cityborn/api';
 import { QueryClient } from '@tanstack/react-query';
-import type { CatalogSectionApi } from '../../domains/catalog-section/catalogSectionApi';
 import { playableCatalogSectionsQueryOptions } from '../../domains/catalog-section/catalogSectionQueries';
-import type { PackApi } from '../../domains/pack/packApi';
 import { publishedPacksQueryOptions } from '../../domains/pack/packQueries';
-import type { ThemeApi } from '../../domains/theme/themeApi';
 import { playableThemesQueryOptions } from '../../domains/theme/themeQueries';
 import { createErrorReportingQueryCache } from '../../shared/queryErrorReporting';
-import { prefetchPackCatalog } from './usePackCatalogPrefetch';
-
-type PackCatalogApis = {
-  catalogSectionApi: CatalogSectionApi;
-  packApi: PackApi;
-  themeApi: ThemeApi;
-};
+import {
+  type PackCatalogApis,
+  prefetchPackCatalog,
+} from './usePackCatalogPrefetch';
 
 type PackCatalogReads = {
   getPublishedPacks: () => Promise<Pack[]>;

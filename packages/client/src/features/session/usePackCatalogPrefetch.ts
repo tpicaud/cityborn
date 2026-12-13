@@ -7,7 +7,7 @@ import { playableCatalogSectionsQueryOptions } from '../../domains/catalog-secti
 import { publishedPacksQueryOptions } from '../../domains/pack/packQueries';
 import { playableThemesQueryOptions } from '../../domains/theme/themeQueries';
 
-type PackCatalogApis = Pick<
+export type PackCatalogApis = Pick<
   DomainApis,
   'catalogSectionApi' | 'packApi' | 'themeApi'
 >;
