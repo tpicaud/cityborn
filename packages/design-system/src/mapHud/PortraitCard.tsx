@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { styled, Text, View } from 'tamagui';
 import { type AssetImageProps, useAssetImage } from '../assetImage';
 import { type RemoteImageProps, useRemoteImage } from '../remoteImage';
+import { FittedText } from './fittedText/FittedText';
 
 const photoAspectRatio: number = 122 / 149;
 
@@ -38,14 +39,14 @@ const NeutralPhoto = styled(View, {
   opacity: 0.5,
 });
 
+const NameSlot = styled(View, {
+  py: '2 md:3',
+});
+
 const Name = styled(Text, {
   fontFamily: 'body',
-  fontSize: '4 md:7',
-  lineHeight: '4 md:7',
   fontWeight: '600',
   color: 'secondary-cyan',
-  text: 'center',
-  py: '2 md:3',
 });
 
 export function PortraitCard({ name, imageUrl }: PortraitCardProps) {
@@ -63,7 +64,14 @@ export function PortraitCard({ name, imageUrl }: PortraitCardProps) {
           <RemoteImage url={imageUrl} alt={name} />
         )}
       </Photo>
-      <Name>{name}</Name>
+      <NameSlot>
+        <FittedText
+          text={name}
+          maxFontSize={{ phone: 4, tablet: 7 }}
+          align="center"
+          Text={Name}
+        />
+      </NameSlot>
     </CardFrame>
   );
 }

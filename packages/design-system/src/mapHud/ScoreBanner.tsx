@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { styled, Text, View } from 'tamagui';
 import { linearGradient } from '../palette';
+import { FittedText } from './fittedText/FittedText';
 
 const plateSlant: string = '-14deg';
 
@@ -20,10 +21,15 @@ const Plate = styled(View, {
   position: 'relative',
   justify: 'center',
   minH: '20 md:32',
-  py: '2 md:3',
+  py: '3 md:4',
   variants: {
     tone: {
-      title: { flex: 1, maxW: '60 md:96', pl: '5 md:8', pr: '8 md:12' },
+      title: {
+        flex: 1,
+        maxW: '60 md:96',
+        pl: '5 md:8 max-xxs:3',
+        pr: '8 md:12 max-xxs:6',
+      },
       score: {
         ml: 'auto',
         w: '44 md:72',
@@ -101,34 +107,14 @@ const Caption = styled(Text, {
   color: 'banner-caption',
 });
 
-type TitleSize = 'large' | 'medium' | 'small' | 'smallest';
-
-const titleSizeMaxLengths: [TitleSize, number][] = [
-  ['large', 10],
-  ['medium', 12],
-  ['small', 14],
-];
-
-function titleSize(title: string): TitleSize {
-  const fittingSize: [TitleSize, number] | undefined = titleSizeMaxLengths.find(
-    ([, maxLength]: [TitleSize, number]) => title.length <= maxLength,
-  );
-  return fittingSize?.[0] ?? 'smallest';
-}
+const TitleHeading = styled(View, {
+  role: 'heading',
+});
 
 const Title = styled(Text, {
-  role: 'heading',
   fontFamily: 'body',
   fontWeight: '600',
   color: 'secondary-cyan',
-  variants: {
-    size: {
-      large: { fontSize: '8 md:11', lineHeight: '10 md:12' },
-      medium: { fontSize: '7 md:9', lineHeight: '9 md:10' },
-      small: { fontSize: '6 md:8', lineHeight: '7 md:10' },
-      smallest: { fontSize: '5 md:7', lineHeight: '6 md:9' },
-    },
-  } as const,
 });
 
 const ScoreLine = styled(View, {
@@ -176,7 +162,14 @@ export function ScoreBanner({ caption, title, score }: ScoreBannerProps) {
     <BannerRow role="status">
       <BannerPlate tone="title">
         <Caption>{caption}</Caption>
-        <Title size={titleSize(title)}>{title}</Title>
+        <TitleHeading aria-label={title}>
+          <FittedText
+            text={title}
+            maxFontSize={{ phone: 8, tablet: 11 }}
+            align="start"
+            Text={Title}
+          />
+        </TitleHeading>
       </BannerPlate>
       <BannerPlate tone="score">
         <ScoreLine>
