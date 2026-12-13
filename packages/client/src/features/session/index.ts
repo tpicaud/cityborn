@@ -36,6 +36,7 @@ export {
   type LobbyPlayer,
   type PlayerConnectionStatus,
 } from './sessionPlayers';
+export { usePackCatalogPrefetch } from './usePackCatalogPrefetch';
 export {
   type PlayerKick,
   type PlayerKickOptions,
