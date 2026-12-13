@@ -3,12 +3,13 @@
 import { type SignInFlow, useSignInFlow } from '@cityborn/client/auth';
 import type { Navigation } from '@cityborn/client/platform';
 import {
-  ActionPrompt,
   Button,
   FormFields,
+  TextButton,
   TextField,
 } from '@cityborn/design-system';
 import { Controller } from 'react-hook-form';
+import { View } from 'tamagui';
 import { KeyboardSubmit } from '@/components/KeyboardSubmit';
 import { useNavigation } from '@/lib/navigation';
 import { RequestPasswordResetDialog } from './RequestPasswordResetDialog';
@@ -69,15 +70,10 @@ export function SignInForm({ onSignUp }: { onSignUp: () => void }) {
         </FormFields>
         <KeyboardSubmit />
       </form>
-      <RequestPasswordResetDialog />
-      <ActionPrompt prompt="Pas encore de compte ?">
-        <Button
-          compact
-          label="S’inscrire"
-          variant="secondary"
-          onPress={onSignUp}
-        />
-      </ActionPrompt>
+      <View flexDirection="row" flexWrap="wrap" justify="center" gap="4">
+        <RequestPasswordResetDialog />
+        <TextButton label="S’inscrire" onPress={onSignUp} />
+      </View>
     </>
   );
 }

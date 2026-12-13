@@ -45,7 +45,7 @@ export function ResetPasswordForm() {
   }, []);
 
   return (
-    <AuthScreen title="Nouveau mot de passe" bottomSafeArea>
+    <AuthScreen title="Nouveau mot de passe">
       {link ? (
         <PasswordResetTokenForm
           key={link.generation}

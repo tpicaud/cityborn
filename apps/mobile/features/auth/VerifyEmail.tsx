@@ -20,7 +20,7 @@ export function VerifyEmail() {
     verificationToken,
   });
   return (
-    <AuthScreen title={content.title} bottomSafeArea>
+    <AuthScreen title={content.title}>
       <View gap="4" role="status">
         {content.pending && <Spinner color="white" />}
         <BodyText>{content.message}</BodyText>
