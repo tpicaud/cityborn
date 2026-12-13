@@ -22,6 +22,8 @@ type ButtonProps = {
   tabletDetail?: string;
 };
 
+const smallButtonMinHeight: '9 md:20' = '9 md:20';
+
 const ButtonSocket = styled(View, {
   self: 'stretch',
   borderWidth: '2',
@@ -135,7 +137,7 @@ const ButtonFace = styled(PressableFrame, {
     compact: { true: { minH: '16 md:24', rounded: '8 md:10' } },
     small: {
       true: {
-        minH: '9 md:20',
+        minH: smallButtonMinHeight,
         px: '2',
         rounded: '5 md:3xl',
         boxShadow:
@@ -251,7 +253,7 @@ const TabletDetail = styled(ButtonLabel, {
 });
 
 const SmallButtonPlaceholderFace = styled(View, {
-  minH: '9 md:20',
+  minH: smallButtonMinHeight,
 });
 
 export function Button({
