@@ -20,6 +20,7 @@ export interface GuessObjectFilter {
 export interface GuessObjectRepository {
   findBy(filter: GuessObjectFilter): Promise<GuessObject[]>;
   findFullBy(filter: GuessObjectFilter): Promise<FullGuessObject[]>;
+  findIdsBy(filter: GuessObjectFilter): Promise<GuessObjectId[]>;
   findByName(name: string): Promise<GuessObjectId | null>;
   create(createGuessObject: CreateGuessObject): Promise<GuessObjectId>;
   update(
