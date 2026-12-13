@@ -92,21 +92,24 @@ describe('GuessObjectService queries', () => {
   });
 
   describe('findShuffledGuessObjectsByGameConfig', () => {
-    it('filters configured packs and limits shuffled results', async () => {
+    it('loads only the drawn objects among the configured packs', async () => {
       const {
         guessObjectService,
         guessObjectRepository,
       }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
-      const objects: FullGuessObject[] = [
-        buildFullGuessObject(),
-        buildFullGuessObject({ id: 'guess-2' }),
-      ];
-      guessObjectRepository.findFullBy.mockResolvedValue(objects);
-      jest.spyOn(Math, 'random').mockReturnValue(0.5);
+      guessObjectRepository.findIdsBy.mockResolvedValue([
+        guessObjectId('guess-1'),
+        guessObjectId('guess-2'),
+        guessObjectId('guess-3'),
+      ]);
+      guessObjectRepository.findFullBy.mockImplementation(
+        async ({ ids }: GuessObjectFilter) =>
+          (ids ?? []).map((id) => buildFullGuessObject({ id })),
+      );
       const pack: Pack = buildPack();
       const gameConfig: GameConfig = buildGameConfig({
         packs: [pack],
-        nbOfObjects: 1,
+        nbOfObjects: 2,
       });
 
       const result: FullGuessObject[] =
@@ -114,10 +117,63 @@ describe('GuessObjectService queries', () => {
           gameConfig,
         );
 
-      expect(guessObjectRepository.findFullBy).toHaveBeenCalledWith({
+      expect(guessObjectRepository.findIdsBy).toHaveBeenCalledWith({
         packIds: [pack.id],
       });
-      expect(result).toHaveLength(1);
+      expect(guessObjectRepository.findFullBy).toHaveBeenCalledTimes(1);
+      expect(
+        guessObjectRepository.findFullBy.mock.calls[0]?.[0].ids,
+      ).toHaveLength(2);
+      expect(result).toHaveLength(2);
+    });
+
+    it('returns the drawn objects in draw order', async () => {
+      const {
+        guessObjectService,
+        guessObjectRepository,
+      }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+      guessObjectRepository.findIdsBy.mockResolvedValue([
+        guessObjectId('guess-1'),
+        guessObjectId('guess-2'),
+        guessObjectId('guess-3'),
+      ]);
+      guessObjectRepository.findFullBy.mockResolvedValue([
+        buildFullGuessObject({ id: 'guess-1' }),
+        buildFullGuessObject({ id: 'guess-2' }),
+        buildFullGuessObject({ id: 'guess-3' }),
+      ]);
+      jest.spyOn(Math, 'random').mockReturnValue(0);
+      const gameConfig: GameConfig = buildGameConfig({ nbOfObjects: 3 });
+
+      const result: FullGuessObject[] =
+        await guessObjectService.findShuffledGuessObjectsByGameConfig(
+          gameConfig,
+        );
+
+      expect(guessObjectRepository.findFullBy).toHaveBeenCalledWith({
+        ids: ['guess-3', 'guess-1', 'guess-2'],
+      });
+      expect(result.map(({ id }) => id)).toEqual([
+        'guess-3',
+        'guess-1',
+        'guess-2',
+      ]);
+    });
+
+    it('returns no object without loading any when the packs are empty', async () => {
+      const {
+        guessObjectService,
+        guessObjectRepository,
+      }: ReturnType<typeof buildGuessObjectService> = buildGuessObjectService();
+      guessObjectRepository.findIdsBy.mockResolvedValue([]);
+
+      const result: FullGuessObject[] =
+        await guessObjectService.findShuffledGuessObjectsByGameConfig(
+          buildGameConfig(),
+        );
+
+      expect(result).toEqual([]);
+      expect(guessObjectRepository.findFullBy).not.toHaveBeenCalled();
     });
   });
 });

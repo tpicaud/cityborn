@@ -45,18 +45,18 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
   async findFullBy(filter: GuessObjectFilter): Promise<FullGuessObject[]> {
     const rows: PrismaGuessObjectWithFullLocation[] =
       await this.txHost.tx.guessObject.findMany({
-        where: {
-          ...(filter.ids && { id: { in: filter.ids } }),
-          ...(filter.external_id && {
-            source: { path: ['external_id'], equals: filter.external_id },
-          }),
-          ...(filter.packIds?.length && {
-            packs: { some: { id: { in: filter.packIds } } },
-          }),
-        },
+        where: toFullGuessObjectWhere(filter),
         include: { world_location: { include: { geometry: true } } },
       });
     return rows.map((obj) => GuessObjectMapper.toFullGuessObject(obj));
+  }
+
+  async findIdsBy(filter: GuessObjectFilter): Promise<GuessObjectId[]> {
+    const rows: { id: string }[] = await this.txHost.tx.guessObject.findMany({
+      where: toFullGuessObjectWhere(filter),
+      select: { id: true },
+    });
+    return rows.map(({ id }) => GuessObjectIdSchema.parse(id));
   }
 
   async findByName(name: string): Promise<GuessObjectId | null> {
@@ -126,4 +126,18 @@ export class PrismaGuessObjectRepository implements GuessObjectRepository {
       GuessObjectMapper.toGuessObjectDraftFromPrisma(obj),
     );
   }
+}
+
+function toFullGuessObjectWhere(
+  filter: GuessObjectFilter,
+): Prisma.GuessObjectWhereInput {
+  return {
+    ...(filter.ids && { id: { in: filter.ids } }),
+    ...(filter.external_id && {
+      source: { path: ['external_id'], equals: filter.external_id },
+    }),
+    ...(filter.packIds?.length && {
+      packs: { some: { id: { in: filter.packIds } } },
+    }),
+  };
 }

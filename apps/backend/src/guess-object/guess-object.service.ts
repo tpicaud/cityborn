@@ -50,18 +50,21 @@ export class GuessObjectService {
   async findShuffledGuessObjectsByGameConfig(
     gameConfig: GameConfig,
   ): Promise<FullGuessObject[]> {
-    const allObjects: FullGuessObject[] =
-      await this.guessObjectRepository.findFullBy({
+    const candidateIds: GuessObjectId[] =
+      await this.guessObjectRepository.findIdsBy({
         packIds: gameConfig.packs?.map((pack) => pack.id),
       });
-    const shuffled: FullGuessObject[] = allObjects.sort(
-      () => 0.5 - Math.random(),
-    );
-    const selected: FullGuessObject[] = shuffled.slice(
+    const drawnIds: GuessObjectId[] = shuffle(candidateIds).slice(
       0,
       gameConfig.nbOfObjects,
     );
-    return selected;
+    if (drawnIds.length === 0) return [];
+    const drawnObjects: FullGuessObject[] =
+      await this.guessObjectRepository.findFullBy({ ids: drawnIds });
+    const drawnObjectsById: Map<GuessObjectId, FullGuessObject> = new Map(
+      drawnObjects.map((guessObject) => [guessObject.id, guessObject]),
+    );
+    return drawnIds.flatMap((id) => drawnObjectsById.get(id) ?? []);
   }
 
   async create(createGuessObject: CreateGuessObject): Promise<GuessObjectId> {
@@ -147,4 +150,16 @@ export class GuessObjectService {
   async searchDraftByName(name: string): Promise<GuessObjectDraft[]> {
     return this.guessObjectRepository.searchDraftByName(name);
   }
+}
+
+function shuffle<Item>(items: Item[]): Item[] {
+  const shuffled: Item[] = [...items];
+  shuffled.forEach((_, index) => {
+    const swapIndex: number = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [
+      shuffled[swapIndex],
+      shuffled[index],
+    ];
+  });
+  return shuffled;
 }

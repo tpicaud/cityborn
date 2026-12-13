@@ -360,6 +360,49 @@ describe('PrismaGuessObjectRepository', () => {
     });
   });
 
+  describe('findIdsBy', () => {
+    it('lists the identifiers of the guess objects in the requested packs', async () => {
+      const location: WorldLocation = buildWorldLocation();
+      await prisma.worldLocation.create({
+        data: {
+          id: location.id,
+          osm_type: location.osm_type,
+          external_id: location.source.external_id,
+          name: location.name,
+          display_name: location.display_name,
+          centroid: location.centroid,
+          source: location.source,
+        },
+      });
+      const linkedId: GuessObjectId = await guessObjectRepository.create({
+        name: 'Eiffel Tower',
+        world_location_id: location.id,
+      });
+      await guessObjectRepository.create({
+        name: 'Louvre Museum',
+        world_location_id: location.id,
+      });
+      const theme: Theme = buildTheme();
+      await prisma.theme.create({ data: theme });
+      const pack: Pack = buildPack({ themeId: theme.id });
+      await prisma.pack.create({
+        data: {
+          id: pack.id,
+          name: pack.name,
+          isPublished: pack.isPublished,
+          themeId: pack.themeId,
+          guessObjects: { connect: { id: linkedId } },
+        },
+      });
+
+      const ids: GuessObjectId[] = await guessObjectRepository.findIdsBy({
+        packIds: [pack.id],
+      });
+
+      expect(ids).toEqual([linkedId]);
+    });
+  });
+
   describe('findBy', () => {
     it('combines identifier and source external identifier filters', async () => {
       const location: WorldLocation = buildWorldLocation();
