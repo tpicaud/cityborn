@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Spinner, styled, Text, View } from 'tamagui';
+import { Spinner, styled, Text, useMedia, View } from 'tamagui';
 import { PressableFrame } from './PressableFrame';
 import { verticalGradient } from './palette';
 
@@ -246,10 +246,6 @@ const GlowRim = styled(View, {
   pointerEvents: 'none',
 });
 
-const TabletDetail = styled(ButtonLabel, {
-  display: 'none md:flex',
-});
-
 export function Button({
   label,
   onPress,
@@ -260,6 +256,7 @@ export function Button({
   small = false,
   tabletDetail,
 }: ButtonProps) {
+  const { md }: ReturnType<typeof useMedia> = useMedia();
   const [pending, setPending] = useState<boolean>(false);
   const busy: boolean = loading || pending;
   const inactive: boolean = disabled || busy;
@@ -303,10 +300,10 @@ export function Button({
         >
           {label}
         </ButtonLabel>
-        {tabletDetail !== undefined && (
-          <TabletDetail variant={variant} hidden={busy} aria-hidden>
+        {md && tabletDetail !== undefined && (
+          <ButtonLabel variant={variant} hidden={busy} aria-hidden>
             {tabletDetail}
-          </TabletDetail>
+          </ButtonLabel>
         )}
         {busy && <ButtonSpinner variant={variant} />}
       </ButtonFace>
