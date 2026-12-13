@@ -79,7 +79,7 @@ describe('toCurrentUserState', () => {
 
     assert.deepEqual(currentUserState, {
       status: 'failed',
-      errorMessage: 'Une erreur inconnue est survenue, veuillez réessayer.',
+      errorMessage: 'Oups, quelque chose a coincé. Réessaie.',
     });
   });
 

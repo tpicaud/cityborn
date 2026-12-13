@@ -13,7 +13,7 @@ export function ConnectionLostDialog({
   return (
     <Popup open title="Connexion perdue">
       <View gap="4">
-        <BodyText>Connexion à la session perdue</BodyText>
+        <BodyText>Oups, la connexion a sauté.</BodyText>
         <Button compact label="Réessayer" onPress={onRetry} />
         <Button variant="outline" label="Quitter" onPress={onExit} />
       </View>

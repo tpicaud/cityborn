@@ -38,7 +38,7 @@ export function useSessionInvitation({
         ),
       );
     } catch (error: unknown) {
-      reportError(error, 'Impossible de partager le lien. Réessayez.');
+      reportError(error, 'Impossible de partager le lien. Réessaie.');
     }
   };
 
@@ -48,7 +48,7 @@ export function useSessionInvitation({
       await sharing.copy(session.id);
       setCodeCopied(true);
     } catch (error: unknown) {
-      reportError(error, 'Impossible de copier le code. Réessayez.');
+      reportError(error, 'Impossible de copier le code. Réessaie.');
     }
   };
 

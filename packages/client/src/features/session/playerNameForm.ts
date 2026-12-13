@@ -9,7 +9,7 @@ const PlayerNameFormSchema = z.object({
   playerID: z
     .string()
     .trim()
-    .min(1, 'Veuillez entrer un pseudo')
+    .min(1, 'Il manque ton pseudo.')
     .pipe(PlayerIdSchema),
 });
 

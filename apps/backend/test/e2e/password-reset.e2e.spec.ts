@@ -250,7 +250,7 @@ describe('Password reset over HTTP and WebSocket', () => {
     expect(newAuthResponse.user.isVerified).toBe(true);
     expect(mailService.sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        subject: 'Votre mot de passe Cityborn a été modifié',
+        subject: 'Ton mot de passe Cityborn a été modifié',
       }),
     );
   });

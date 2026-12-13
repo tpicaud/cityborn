@@ -31,7 +31,7 @@ const fredoka: NextFontWithVariable = localFont({
 
 export const metadata: Metadata = {
   title: 'CityBorn',
-  description: 'Trouvez le lieu de naissances des personnalités',
+  description: 'Trouve le lieu de naissance des personnalités.',
 };
 
 export default function RootLayout({

@@ -70,7 +70,7 @@ const buildEmailTemplateFooter = (): string => `
                         L'équipe Cityborn
                       </p>
                       <p style="margin:4px 0 0; color:#bff8f3; font-size:12px; line-height:18px;">
-                        Explorez, devinez, mémorisez.
+                        Explore, devine, mémorise.
                       </p>
                     </td>
                   </tr>
@@ -134,23 +134,23 @@ function buildVerificationEmail({
 
   return {
     to: email,
-    subject: 'Vérifiez votre adresse e-mail Cityborn',
+    subject: 'Vérifie ton adresse e-mail Cityborn',
     text: [
       `Bonjour ${username},`,
       '',
       'Bienvenue sur Cityborn !',
-      'Confirmez votre adresse e-mail pour finaliser la création de votre compte :',
+      'Confirme ton adresse e-mail pour finaliser la création de ton compte :',
       verificationUrl.toString(),
       '',
       'Ce lien est valable pendant 24 heures.',
-      "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.",
+      "Si ce n'est pas toi, ignore cet e-mail.",
       '',
       "L'équipe Cityborn",
     ].join('\n'),
     html: `
       ${buildEmailTemplateHeader({
-        preheader: "Plus qu'une étape pour commencer votre aventure Cityborn.",
-        title: 'Vérifiez votre adresse e-mail Cityborn',
+        preheader: "Plus qu'une étape pour commencer ton aventure Cityborn.",
+        title: 'Vérifie ton adresse e-mail Cityborn',
       })}
                   <tr>
                     <td style="padding:42px 44px 20px;">
@@ -158,10 +158,10 @@ function buildVerificationEmail({
                         Bienvenue, ${escapedUsername} !
                       </h1>
                       <p style="margin:0 0 16px; color:#3f5555; font-size:16px; line-height:26px;">
-                        Votre compte est presque prêt. Confirmez votre adresse e-mail pour finaliser votre inscription et commencer à explorer le monde avec Cityborn.
+                        Ton compte est presque prêt. Confirme ton adresse e-mail pour finaliser ton inscription et commencer à explorer le monde avec Cityborn.
                       </p>
                       <p style="margin:0 0 28px; color:#3f5555; font-size:16px; line-height:26px;">
-                        Il vous suffit de cliquer sur le bouton ci-dessous :
+                        Il te suffit de cliquer sur le bouton ci-dessous :
                       </p>
 
                       <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;">
@@ -185,7 +185,7 @@ function buildVerificationEmail({
                       </table>
 
                       <p style="margin:28px 0 0; color:#6d7f7f; font-size:13px; line-height:21px;">
-                        Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :
+                        Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :
                       </p>
                       <p style="margin:6px 0 0; font-size:12px; line-height:19px; word-break:break-all;">
                         <a href="${verificationHref}" style="color:#008988; text-decoration:underline;">${verificationHref}</a>
@@ -196,7 +196,7 @@ function buildVerificationEmail({
                     <td style="padding:24px 44px 32px;">
                       <div style="height:1px; background-color:#dceaea; font-size:0; line-height:0;">&nbsp;</div>
                       <p style="margin:22px 0 0; color:#7b8c8c; font-size:13px; line-height:21px; text-align:center;">
-                        Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.
+                        Si ce n'est pas toi, ignore cet e-mail.
                       </p>
                     </td>
                   </tr>
@@ -236,7 +236,7 @@ function buildActionEmail(params: ActionEmailParams): SendMailOptions {
                         ${escapeHtml(params.introduction)}
                       </p>
                       <p style="margin:0 0 28px; color:#3f5555; font-size:16px; line-height:26px;">
-                        Il vous suffit de cliquer sur le bouton ci-dessous :
+                        Il te suffit de cliquer sur le bouton ci-dessous :
                       </p>
 
                       <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;">
@@ -260,7 +260,7 @@ function buildActionEmail(params: ActionEmailParams): SendMailOptions {
                       </table>
 
                       <p style="margin:28px 0 0; color:#6d7f7f; font-size:13px; line-height:21px;">
-                        Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :
+                        Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :
                       </p>
                       <p style="margin:6px 0 0; font-size:12px; line-height:19px; word-break:break-all;">
                         <a href="${actionHref}" style="color:#008988; text-decoration:underline;">${actionHref}</a>
@@ -271,7 +271,7 @@ function buildActionEmail(params: ActionEmailParams): SendMailOptions {
                     <td style="padding:24px 44px 32px;">
                       <div style="height:1px; background-color:#dceaea; font-size:0; line-height:0;">&nbsp;</div>
                       <p style="margin:22px 0 0; color:#7b8c8c; font-size:13px; line-height:21px; text-align:center;">
-                        Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.
+                        Si ce n'est pas toi, ignore cet e-mail.
                       </p>
                     </td>
                   </tr>
@@ -286,7 +286,7 @@ function buildPasswordResetEmail(
 ): SendMailOptions {
   const url: URL = new URL('/reset-password', params.frontendUrl);
   url.hash = new URLSearchParams({ token: params.token }).toString();
-  const subject: string = 'Réinitialisez votre mot de passe Cityborn';
+  const subject: string = 'Change ton mot de passe Cityborn';
   const validityDuration: string = new Intl.NumberFormat('fr', {
     style: 'unit',
     unit: 'minute',
@@ -295,13 +295,13 @@ function buildPasswordResetEmail(
   return buildActionEmail({
     email: params.email,
     subject,
-    text: `Bonjour ${params.username},\nRéinitialisez votre mot de passe : ${url.toString()}\nCe lien expire dans ${validityDuration}. Si vous n’avez pas demandé ce changement, ignorez cet e-mail.`,
-    preheader: 'Choisissez un nouveau mot de passe pour votre compte Cityborn.',
+    text: `Bonjour ${params.username},\nChange ton mot de passe : ${url.toString()}\nCe lien expire dans ${validityDuration}. Si ce n’est pas toi, ignore cet e-mail.`,
+    preheader: 'Choisis un nouveau mot de passe pour ton compte Cityborn.',
     title: `Bonjour ${params.username},`,
     introduction:
-      'Vous avez demandé la réinitialisation de votre mot de passe Cityborn. Choisissez un nouveau mot de passe pour retrouver l’accès à votre compte.',
+      'Tu as demandé à changer ton mot de passe Cityborn. Choisis-en un nouveau pour retrouver l’accès à ton compte.',
     actionUrl: url,
-    actionLabel: 'Réinitialiser mon mot de passe',
+    actionLabel: 'Changer mon mot de passe',
     validityDuration,
   });
 }
@@ -309,25 +309,25 @@ function buildPasswordResetEmail(
 function buildPasswordChangedEmail(
   params: MailTemplateParams['password-changed'],
 ): SendMailOptions {
-  const subject: string = 'Votre mot de passe Cityborn a été modifié';
+  const subject: string = 'Ton mot de passe Cityborn a été modifié';
   const greeting: string = `Bonjour ${params.username},`;
   const confirmationMessage: string =
-    'Votre mot de passe a bien été modifié. Toutes vos anciennes sessions ont été déconnectées.';
+    'Ton mot de passe a bien été modifié. Tous tes appareils ont été déconnectés.';
   const securityNotice: string =
-    'Si vous n’êtes pas à l’origine de ce changement, réinitialisez votre mot de passe depuis la connexion Cityborn.';
+    'Si ce n’est pas toi, change ton mot de passe depuis la connexion Cityborn.';
   return {
     to: params.email,
     subject,
     text: `${greeting}\n\n${confirmationMessage} ${securityNotice}\n\nL’équipe Cityborn`,
     html: `
       ${buildEmailTemplateHeader({
-        preheader: 'Votre nouveau mot de passe est prêt à être utilisé.',
+        preheader: 'Ton nouveau mot de passe est prêt.',
         title: subject,
       })}
                   <tr>
                     <td style="padding:42px 44px 32px;">
                       <h1 style="margin:0 0 20px; color:#008988; font-size:28px; line-height:36px; font-weight:800;">
-                        Votre mot de passe a été modifié
+                        Ton mot de passe a été modifié
                       </h1>
                       <p style="margin:0 0 16px; color:#3f5555; font-size:16px; line-height:26px;">
                         ${escapeHtml(greeting)}

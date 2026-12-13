@@ -32,7 +32,7 @@ const sessionCodePattern: RegExp = new RegExp(`^\\d{${sessionCodeLength}}$`);
 const JoinSessionSchema = z.object({
   code: z
     .string()
-    .min(1, 'Veuillez entrer un code')
+    .min(1, 'Il manque le code du lobby.')
     .regex(
       sessionCodePattern,
       `Le code doit contenir ${sessionCodeLength} chiffres`,
