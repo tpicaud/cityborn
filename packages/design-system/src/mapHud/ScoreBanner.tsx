@@ -21,7 +21,7 @@ const Plate = styled(View, {
   position: 'relative',
   justify: 'center',
   minH: '20 md:32',
-  py: '2 md:3',
+  py: '3 md:4',
   variants: {
     tone: {
       title: {
