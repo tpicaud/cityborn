@@ -250,6 +250,10 @@ const TabletDetail = styled(ButtonLabel, {
   display: 'none md:flex',
 });
 
+const SmallButtonPlaceholderFace = styled(View, {
+  minH: '9 md:20',
+});
+
 export function Button({
   label,
   onPress,
@@ -310,6 +314,14 @@ export function Button({
         )}
         {busy && <ButtonSpinner variant={variant} />}
       </ButtonFace>
+    </ButtonSocket>
+  );
+}
+
+export function SmallButtonPlaceholder() {
+  return (
+    <ButtonSocket variant="primary" small>
+      <SmallButtonPlaceholderFace />
     </ButtonSocket>
   );
 }

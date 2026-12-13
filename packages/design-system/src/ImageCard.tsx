@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import { Image, styled, Text, View } from 'tamagui';
 import { type AssetImageProps, useAssetImage } from './assetImage';
 import { Badge } from './Badge';
-import { Button } from './Button';
+import { Button, SmallButtonPlaceholder } from './Button';
 import { verticalGradient } from './palette';
 
 const visualAspectRatio: number = 137 / 118;
@@ -187,6 +187,10 @@ export function ImageCardPlaceholder() {
             <AssetImage asset="monogram" />
           </NeutralVisual>
         </Visual>
+        <Body wide={false}>
+          <Title wide={false}>{'\u00a0'}</Title>
+          <SmallButtonPlaceholder />
+        </Body>
       </ImageCardFrame>
     </ImageCardEdge>
   );
