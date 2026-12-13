@@ -18,8 +18,6 @@ const RowHeader = styled(View, {
   gap: '2 md:4',
 });
 
-const placeholderCardKeys: number[] = [0, 1, 2, 3];
-
 const RowTitle = styled(Text, {
   role: 'heading',
   flex: 1,
@@ -50,6 +48,8 @@ const RowTitlePlaceholder = styled(View, {
   rounded: '2 md:3',
   backgroundColor: 'card-fill',
 });
+
+const placeholderCardKeys: number[] = [0, 1, 2, 3];
 
 export function CardRow({ title, children }: CardRowProps) {
   const { scrollViewProps, paging }: HorizontalPaging = useHorizontalPaging({
