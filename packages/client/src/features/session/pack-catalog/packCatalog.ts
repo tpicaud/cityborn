@@ -3,7 +3,6 @@
 import type { CatalogSection, Pack, Theme, ThemeId } from '@cityborn/api';
 import {
   type QueryClient,
-  type QueryObserverResult,
   type UseQueryResult,
   useQuery,
   useQueryClient,
@@ -16,22 +15,13 @@ import type { PackApi } from '../../../domains/pack/packApi';
 import { publishedPacksQueryOptions } from '../../../domains/pack/packQueries';
 import type { ThemeApi } from '../../../domains/theme/themeApi';
 import { playableThemesQueryOptions } from '../../../domains/theme/themeQueries';
-import { type CatalogRow, createCatalogRows } from './catalogRows';
-
-const noPacks: Pack[] = [];
-const noThemes: Theme[] = [];
-const noCatalogSections: CatalogSection[] = [];
+import {
+  createThemeFilteredCatalog,
+  type ThemeFilteredCatalog,
+} from './themeFilteredCatalog';
 
 export type ThemeFilteredPacksOptions = {
   isScreenFocused?: boolean;
-};
-
-export type ThemeFilteredCatalog = {
-  isLoading: boolean;
-  themes: Theme[];
-  selectedTheme: Theme | undefined;
-  catalogRows: CatalogRow[];
-  catalogSectionsLoadFailed: boolean;
 };
 
 export type ThemeFilteredPacks = ThemeFilteredCatalog & {
@@ -71,35 +61,6 @@ export function usePackCatalogPrefetch(): void {
       themeApi,
     });
   }, [queryClient, catalogSectionApi, packApi, themeApi]);
-}
-
-export function createThemeFilteredCatalog({
-  publishedPacksQuery,
-  themesQuery,
-  catalogSectionsQuery,
-  selectedThemeId,
-}: {
-  publishedPacksQuery: QueryObserverResult<Pack[]>;
-  themesQuery: QueryObserverResult<Theme[]>;
-  catalogSectionsQuery: QueryObserverResult<CatalogSection[]>;
-  selectedThemeId: ThemeId | undefined;
-}): ThemeFilteredCatalog {
-  const themes: Theme[] = themesQuery.data ?? noThemes;
-  const selectedTheme: Theme | undefined = themes.find(
-    (theme: Theme) => theme.id === selectedThemeId,
-  );
-
-  return {
-    isLoading: publishedPacksQuery.isPending || themesQuery.isPending,
-    themes,
-    selectedTheme,
-    catalogRows: createCatalogRows({
-      sections: catalogSectionsQuery.data ?? noCatalogSections,
-      publishedPacks: publishedPacksQuery.data ?? noPacks,
-      themeId: selectedTheme?.id,
-    }),
-    catalogSectionsLoadFailed: catalogSectionsQuery.isLoadingError,
-  };
 }
 
 export function useThemeFilteredPacks({

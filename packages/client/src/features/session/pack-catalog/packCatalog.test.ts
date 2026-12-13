@@ -11,35 +11,19 @@ import {
 import {
   type QueryCacheNotifyEvent,
   QueryClient,
-  type QueryKey,
   QueryObserver,
-  type QueryObserverOptions,
-  type QueryObserverResult,
 } from '@tanstack/react-query';
 import type { CatalogSectionApi } from '../../../domains/catalog-section/catalogSectionApi';
 import { playableCatalogSectionsQueryOptions } from '../../../domains/catalog-section/catalogSectionQueries';
+import { createFakeCatalogSectionApi } from '../../../domains/catalog-section/fakeCatalogSectionApi';
+import { createFakePackApi } from '../../../domains/pack/fakePackApi';
 import type { PackApi } from '../../../domains/pack/packApi';
 import { publishedPacksQueryOptions } from '../../../domains/pack/packQueries';
+import { createFakeThemeApi } from '../../../domains/theme/fakeThemeApi';
 import type { ThemeApi } from '../../../domains/theme/themeApi';
 import { playableThemesQueryOptions } from '../../../domains/theme/themeQueries';
 import { createErrorReportingQueryCache } from '../../../shared/queryErrorReporting';
-import {
-  createThemeFilteredCatalog,
-  prefetchPackCatalog,
-  type ThemeFilteredCatalog,
-} from './packCatalog';
-
-type CatalogApis = {
-  catalogSectionApi: CatalogSectionApi;
-  packApi: PackApi;
-  themeApi: ThemeApi;
-};
-
-type CatalogReads = {
-  getPublishedPacks?: PackApi['getPublishedPacks'];
-  getPlayableThemes?: ThemeApi['getPlayableThemes'];
-  getPlayableCatalogSections?: CatalogSectionApi['getPlayableCatalogSections'];
-};
+import { prefetchPackCatalog } from './packCatalog';
 
 type ErrorReportingQueryClient = {
   queryClient: QueryClient;
@@ -59,46 +43,6 @@ const events: CatalogSection = buildCatalogSection({
   name: 'Évènements',
   packIds: [capitals.id],
 });
-
-function unexpectedCall(): never {
-  throw new Error('unexpected catalog call');
-}
-
-function createFakeCatalogApis({
-  getPublishedPacks = unexpectedCall,
-  getPlayableThemes = unexpectedCall,
-  getPlayableCatalogSections = unexpectedCall,
-}: CatalogReads = {}): CatalogApis {
-  return {
-    packApi: {
-      getPublishedPacks,
-      getPacks: unexpectedCall,
-      getFullPack: unexpectedCall,
-      createPack: unexpectedCall,
-      updatePack: unexpectedCall,
-      deletePack: unexpectedCall,
-    },
-    themeApi: {
-      getPlayableThemes,
-      getThemes: unexpectedCall,
-      createTheme: unexpectedCall,
-      updateTheme: unexpectedCall,
-      moveTheme: unexpectedCall,
-      deleteTheme: unexpectedCall,
-    },
-    catalogSectionApi: {
-      getPlayableCatalogSections,
-      getCatalogSections: unexpectedCall,
-      createCatalogSection: unexpectedCall,
-      renameCatalogSection: unexpectedCall,
-      moveCatalogSection: unexpectedCall,
-      deleteCatalogSection: unexpectedCall,
-      addPackToCatalogSection: unexpectedCall,
-      removePackFromCatalogSection: unexpectedCall,
-      movePackInCatalogSection: unexpectedCall,
-    },
-  };
-}
 
 function createErrorReportingQueryClient(): ErrorReportingQueryClient {
   const reportedErrors: unknown[] = [];
@@ -122,27 +66,20 @@ function waitForQueryError(queryClient: QueryClient): Promise<void> {
   });
 }
 
-function readQueryResult<TData, TQueryKey extends QueryKey>({
-  queryClient,
-  options,
-}: {
-  queryClient: QueryClient;
-  options: QueryObserverOptions<TData, Error, TData, TData, TQueryKey>;
-}): QueryObserverResult<TData> {
-  return new QueryObserver(queryClient, options).getCurrentResult();
-}
-
 describe('prefetchPackCatalog', () => {
   it('caches the published packs, themes and catalog sections before the catalog opens', async (context: TestContext) => {
     const { queryClient }: ErrorReportingQueryClient =
       createErrorReportingQueryClient();
     context.after(() => queryClient.clear());
-    const { catalogSectionApi, packApi, themeApi }: CatalogApis =
-      createFakeCatalogApis({
-        getPublishedPacks: async () => [capitals],
-        getPlayableThemes: async () => [sport],
-        getPlayableCatalogSections: async () => [events],
-      });
+    const packApi: PackApi = createFakePackApi({
+      getPublishedPacks: async () => [capitals],
+    });
+    const themeApi: ThemeApi = createFakeThemeApi({
+      getPlayableThemes: async () => [sport],
+    });
+    const catalogSectionApi: CatalogSectionApi = createFakeCatalogSectionApi({
+      getPlayableCatalogSections: async () => [events],
+    });
 
     await prefetchPackCatalog({
       queryClient,
@@ -175,9 +112,13 @@ describe('prefetchPackCatalog', () => {
 
     await prefetchPackCatalog({
       queryClient,
-      ...createFakeCatalogApis({
+      packApi: createFakePackApi({
         getPublishedPacks: () => Promise.reject(loadError),
+      }),
+      themeApi: createFakeThemeApi({
         getPlayableThemes: () => Promise.reject(loadError),
+      }),
+      catalogSectionApi: createFakeCatalogSectionApi({
         getPlayableCatalogSections: () => Promise.reject(loadError),
       }),
     });
@@ -189,17 +130,24 @@ describe('prefetchPackCatalog', () => {
     const { queryClient, reportedErrors }: ErrorReportingQueryClient =
       createErrorReportingQueryClient();
     const loadError: TypeError = new TypeError('Network request failed');
-    const catalogApis: CatalogApis = createFakeCatalogApis({
+    const packApi: PackApi = createFakePackApi({
       getPublishedPacks: () => Promise.reject(loadError),
-      getPlayableThemes: async () => [sport],
-      getPlayableCatalogSections: async () => [events],
     });
-    await prefetchPackCatalog({ queryClient, ...catalogApis });
+    await prefetchPackCatalog({
+      queryClient,
+      packApi,
+      themeApi: createFakeThemeApi({
+        getPlayableThemes: async () => [sport],
+      }),
+      catalogSectionApi: createFakeCatalogSectionApi({
+        getPlayableCatalogSections: async () => [events],
+      }),
+    });
     const reloadFailed: Promise<void> = waitForQueryError(queryClient);
 
     const stopObserving: () => void = new QueryObserver(
       queryClient,
-      publishedPacksQueryOptions(catalogApis.packApi),
+      publishedPacksQueryOptions(packApi),
     ).subscribe(() => undefined);
     context.after(() => {
       stopObserving();
@@ -208,73 +156,5 @@ describe('prefetchPackCatalog', () => {
     await reloadFailed;
 
     assert.deepEqual(reportedErrors, [loadError]);
-  });
-});
-
-describe('createThemeFilteredCatalog', () => {
-  it('lists the published packs while the catalog sections load', (context: TestContext) => {
-    const queryClient: QueryClient = new QueryClient();
-    context.after(() => queryClient.clear());
-    const { catalogSectionApi, packApi, themeApi }: CatalogApis =
-      createFakeCatalogApis();
-    queryClient.setQueryData(publishedPacksQueryOptions(packApi).queryKey, [
-      capitals,
-    ]);
-    queryClient.setQueryData(playableThemesQueryOptions(themeApi).queryKey, [
-      sport,
-    ]);
-
-    const catalog: ThemeFilteredCatalog = createThemeFilteredCatalog({
-      publishedPacksQuery: readQueryResult({
-        queryClient,
-        options: publishedPacksQueryOptions(packApi),
-      }),
-      themesQuery: readQueryResult({
-        queryClient,
-        options: playableThemesQueryOptions(themeApi),
-      }),
-      catalogSectionsQuery: readQueryResult({
-        queryClient,
-        options: playableCatalogSectionsQueryOptions(catalogSectionApi),
-      }),
-      selectedThemeId: undefined,
-    });
-
-    assert.equal(catalog.isLoading, false);
-    assert.deepEqual(catalog.catalogRows, [
-      { key: 'all', title: 'Tous les packs', packs: [capitals] },
-    ]);
-  });
-
-  it('is loading until the published packs arrive', (context: TestContext) => {
-    const queryClient: QueryClient = new QueryClient();
-    context.after(() => queryClient.clear());
-    const { catalogSectionApi, packApi, themeApi }: CatalogApis =
-      createFakeCatalogApis();
-    queryClient.setQueryData(playableThemesQueryOptions(themeApi).queryKey, [
-      sport,
-    ]);
-    queryClient.setQueryData(
-      playableCatalogSectionsQueryOptions(catalogSectionApi).queryKey,
-      [events],
-    );
-
-    const catalog: ThemeFilteredCatalog = createThemeFilteredCatalog({
-      publishedPacksQuery: readQueryResult({
-        queryClient,
-        options: publishedPacksQueryOptions(packApi),
-      }),
-      themesQuery: readQueryResult({
-        queryClient,
-        options: playableThemesQueryOptions(themeApi),
-      }),
-      catalogSectionsQuery: readQueryResult({
-        queryClient,
-        options: playableCatalogSectionsQueryOptions(catalogSectionApi),
-      }),
-      selectedThemeId: undefined,
-    });
-
-    assert.equal(catalog.isLoading, true);
   });
 });
