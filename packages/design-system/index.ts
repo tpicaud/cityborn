@@ -47,6 +47,7 @@ export { ShareButton } from './src/ShareButton';
 export * from './src/screen/BrandScreen';
 export * from './src/screen/LoadingScreen';
 export * from './src/screen/Screen';
+export { ScreenBackground } from './src/screen/ScreenFrame';
 export { ScreenScrollViewProvider } from './src/screen/screenScrollView';
 export * from './src/TabBar';
 export { TextButton } from './src/TextButton';
