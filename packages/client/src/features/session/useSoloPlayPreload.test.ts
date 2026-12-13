@@ -12,11 +12,9 @@ import { QueryClient } from '@tanstack/react-query';
 import { playableCatalogSectionsQueryOptions } from '../../domains/catalog-section/catalogSectionQueries';
 import { publishedPacksQueryOptions } from '../../domains/pack/packQueries';
 import { playableThemesQueryOptions } from '../../domains/theme/themeQueries';
+import type { Navigation, NavigationPath } from '../../platform/navigation';
 import { createErrorReportingQueryCache } from '../../shared/queryErrorReporting';
-import {
-  type PackCatalogApis,
-  prefetchPackCatalog,
-} from './usePackCatalogPrefetch';
+import { preloadSoloPlay, type SoloPlayApis } from './useSoloPlayPreload';
 
 type PackCatalogReads = {
   getPublishedPacks: () => Promise<Pack[]>;
@@ -28,11 +26,22 @@ function unexpectedCall(): never {
   throw new Error('unexpected catalog call');
 }
 
-function createFakePackCatalogApis({
+function createFakeNavigation(
+  preload: (path: NavigationPath) => void = () => {},
+): Navigation {
+  return {
+    push: unexpectedCall,
+    returnTo: unexpectedCall,
+    back: unexpectedCall,
+    preload,
+  };
+}
+
+function createFakeSoloPlayApis({
   getPublishedPacks,
   getPlayableThemes,
   getPlayableCatalogSections,
-}: PackCatalogReads): PackCatalogApis {
+}: PackCatalogReads): SoloPlayApis {
   return {
     packApi: {
       getPublishedPacks,
@@ -64,7 +73,7 @@ function createFakePackCatalogApis({
   };
 }
 
-describe('prefetchPackCatalog', () => {
+describe('preloadSoloPlay', () => {
   it('caches the published packs, themes and catalog sections before the catalog opens', async (context: TestContext) => {
     const queryClient: QueryClient = new QueryClient();
     context.after(() => queryClient.clear());
@@ -73,13 +82,17 @@ describe('prefetchPackCatalog', () => {
     const section: CatalogSection = buildCatalogSection({
       packIds: [pack.id],
     });
-    const apis: PackCatalogApis = createFakePackCatalogApis({
+    const apis: SoloPlayApis = createFakeSoloPlayApis({
       getPublishedPacks: async () => [pack],
       getPlayableThemes: async () => [theme],
       getPlayableCatalogSections: async () => [section],
     });
 
-    await prefetchPackCatalog({ queryClient, ...apis });
+    await preloadSoloPlay({
+      queryClient,
+      navigation: createFakeNavigation(),
+      ...apis,
+    });
 
     assert.deepEqual(
       queryClient.getQueryData(
@@ -111,9 +124,10 @@ describe('prefetchPackCatalog', () => {
     context.after(() => queryClient.clear());
     const loadError: TypeError = new TypeError('Network request failed');
 
-    await prefetchPackCatalog({
+    await preloadSoloPlay({
       queryClient,
-      ...createFakePackCatalogApis({
+      navigation: createFakeNavigation(),
+      ...createFakeSoloPlayApis({
         getPublishedPacks: () => Promise.reject(loadError),
         getPlayableThemes: () => Promise.reject(loadError),
         getPlayableCatalogSections: () => Promise.reject(loadError),
@@ -121,5 +135,33 @@ describe('prefetchPackCatalog', () => {
     });
 
     assert.deepEqual(reportedErrors, []);
+  });
+
+  it('preloads the Solo screen once its catalog is cached', async (context: TestContext) => {
+    const queryClient: QueryClient = new QueryClient();
+    context.after(() => queryClient.clear());
+    const pack: Pack = buildPack();
+    const apis: SoloPlayApis = createFakeSoloPlayApis({
+      getPublishedPacks: async () => [pack],
+      getPlayableThemes: async () => [],
+      getPlayableCatalogSections: async () => [],
+    });
+    const preloads: {
+      path: NavigationPath;
+      cachedPacks: Pack[] | undefined;
+    }[] = [];
+    const navigation: Navigation = createFakeNavigation(
+      (path: NavigationPath) =>
+        preloads.push({
+          path,
+          cachedPacks: queryClient.getQueryData(
+            publishedPacksQueryOptions(apis.packApi).queryKey,
+          ),
+        }),
+    );
+
+    await preloadSoloPlay({ queryClient, navigation, ...apis });
+
+    assert.deepEqual(preloads, [{ path: '/solo', cachedPacks: [pack] }]);
   });
 });

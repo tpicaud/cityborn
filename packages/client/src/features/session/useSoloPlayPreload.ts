@@ -6,18 +6,25 @@ import { type DomainApis, useDomainApis } from '../../domains/apiProvider';
 import { playableCatalogSectionsQueryOptions } from '../../domains/catalog-section/catalogSectionQueries';
 import { publishedPacksQueryOptions } from '../../domains/pack/packQueries';
 import { playableThemesQueryOptions } from '../../domains/theme/themeQueries';
+import type { Navigation } from '../../platform/navigation';
 
-export type PackCatalogApis = Pick<
+export type SoloPlayApis = Pick<
   DomainApis,
   'catalogSectionApi' | 'packApi' | 'themeApi'
 >;
 
-export async function prefetchPackCatalog({
+export type SoloPlayPreloadOptions = {
+  navigation: Navigation;
+};
+
+export async function preloadSoloPlay({
   queryClient,
+  navigation,
   catalogSectionApi,
   packApi,
   themeApi,
-}: PackCatalogApis & { queryClient: QueryClient }): Promise<void> {
+}: SoloPlayApis &
+  SoloPlayPreloadOptions & { queryClient: QueryClient }): Promise<void> {
   await Promise.all([
     queryClient.prefetchQuery(publishedPacksQueryOptions(packApi)),
     queryClient.prefetchQuery(playableThemesQueryOptions(themeApi)),
@@ -25,18 +32,22 @@ export async function prefetchPackCatalog({
       playableCatalogSectionsQueryOptions(catalogSectionApi),
     ),
   ]);
+  navigation.preload('/solo');
 }
 
-export function usePackCatalogPrefetch(): void {
+export function useSoloPlayPreload({
+  navigation,
+}: SoloPlayPreloadOptions): void {
   const queryClient: QueryClient = useQueryClient();
   const { catalogSectionApi, packApi, themeApi }: DomainApis = useDomainApis();
 
   useEffect(() => {
-    void prefetchPackCatalog({
+    void preloadSoloPlay({
       queryClient,
+      navigation,
       catalogSectionApi,
       packApi,
       themeApi,
     });
-  }, [queryClient, catalogSectionApi, packApi, themeApi]);
+  }, [queryClient, navigation, catalogSectionApi, packApi, themeApi]);
 }

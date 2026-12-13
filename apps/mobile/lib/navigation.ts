@@ -16,6 +16,7 @@ export function useNavigation(): Navigation {
       push: (path: NavigationPath) => router.push(path),
       returnTo: (path: NavigationPath) => router.dismissTo(path),
       back: () => router.back(),
+      preload: (path: NavigationPath) => router.prefetch(path),
     }),
     [router],
   );
