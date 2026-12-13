@@ -10,4 +10,5 @@ export interface Navigation {
   push(path: NavigationPath): void;
   returnTo(path: NavigationPath): void;
   back(): void;
+  preload(path: NavigationPath): void;
 }

@@ -1,9 +1,12 @@
-import { usePackCatalogPrefetch } from '@cityborn/client/session';
+import type { Navigation } from '@cityborn/client/platform';
+import { useSoloPlayPreload } from '@cityborn/client/session';
 import { Tabs } from 'expo-router';
 import { AppTabBar } from '@/components/AppTabBar';
+import { useNavigation } from '@/lib/navigation';
 
 export default function TabLayout() {
-  usePackCatalogPrefetch();
+  const navigation: Navigation = useNavigation();
+  useSoloPlayPreload({ navigation });
 
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={() => <AppTabBar />}>

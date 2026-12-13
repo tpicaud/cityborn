@@ -51,6 +51,7 @@ export function useNavigation(): Navigation {
         leaveBackInterceptionEntry().then(() => router.replace(path));
       },
       back: () => router.back(),
+      preload: (path: NavigationPath) => router.prefetch(path),
     }),
     [router],
   );

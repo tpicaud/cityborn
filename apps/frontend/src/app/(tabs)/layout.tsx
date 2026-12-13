@@ -1,16 +1,19 @@
 'use client';
 
-import { usePackCatalogPrefetch } from '@cityborn/client/session';
+import type { Navigation } from '@cityborn/client/platform';
+import { useSoloPlayPreload } from '@cityborn/client/session';
 import { TabLayout } from '@cityborn/design-system';
 import type { ReactNode } from 'react';
 import { AppTabBar } from '@/components/AppTabBar';
+import { useNavigation } from '@/lib/navigation';
 
 type TabsLayoutProps = {
   children: ReactNode;
 };
 
 export default function TabsLayout({ children }: TabsLayoutProps) {
-  usePackCatalogPrefetch();
+  const navigation: Navigation = useNavigation();
+  useSoloPlayPreload({ navigation });
 
   return <TabLayout tabBar={<AppTabBar />}>{children}</TabLayout>;
 }

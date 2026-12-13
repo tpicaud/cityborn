@@ -36,7 +36,6 @@ export {
   type LobbyPlayer,
   type PlayerConnectionStatus,
 } from './sessionPlayers';
-export { usePackCatalogPrefetch } from './usePackCatalogPrefetch';
 export {
   type PlayerKick,
   type PlayerKickOptions,
@@ -47,6 +46,10 @@ export {
   type SessionControllerOptions,
   useSessionController,
 } from './useSessionController';
+export {
+  type SoloPlayPreloadOptions,
+  useSoloPlayPreload,
+} from './useSoloPlayPreload';
 export {
   type ThemeFilteredPacks,
   type ThemeFilteredPacksOptions,
