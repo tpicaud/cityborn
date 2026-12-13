@@ -1,5 +1,5 @@
 import '@tamagui/native/setup-safe-area';
-import { Stack } from 'expo-router';
+import { DefaultTheme, Stack, type Theme, ThemeProvider } from 'expo-router';
 import 'react-native-reanimated';
 import 'react-native-get-random-values';
 import { installFrenchZodErrorMap } from '@cityborn/api';
@@ -8,6 +8,7 @@ import { WsProvider } from '@cityborn/client/ws';
 import {
   AssetImageProvider,
   RemoteImageProvider,
+  ScreenBackground,
   tamaguiConfig,
 } from '@cityborn/design-system';
 import { useFonts } from 'expo-font';
@@ -30,6 +31,11 @@ import { appFocus } from '@/lib/appFocus';
 import { createSocketConnection } from '@/lib/socket';
 
 export const unstable_settings: { anchor: string } = { anchor: '(tabs)' };
+
+const transparentNavigationTheme: Theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: 'transparent' },
+};
 
 installFrenchZodErrorMap();
 SplashScreen.preventAutoHideAsync();
@@ -85,23 +91,21 @@ function RootLayoutContent() {
     <>
       <ForceUpdateDialog />
       <BackendUnreachableDialog />
-      <AuthBootstrap>
-        <StatusBar hidden={true} />
-        <Stack
-          screenOptions={{
-            contentStyle: { backgroundColor: 'transparent' },
-            animation: 'none',
-            headerShown: false,
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="verify-email" />
-          <Stack.Screen
-            name="session/[mode]/[sessionID]"
-            dangerouslySingular={() => 'session'}
-          />
-        </Stack>
-      </AuthBootstrap>
+      <ScreenBackground>
+        <AuthBootstrap>
+          <StatusBar hidden={true} />
+          <ThemeProvider value={transparentNavigationTheme}>
+            <Stack screenOptions={{ animation: 'none', headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="verify-email" />
+              <Stack.Screen
+                name="session/[mode]/[sessionID]"
+                dangerouslySingular={() => 'session'}
+              />
+            </Stack>
+          </ThemeProvider>
+        </AuthBootstrap>
+      </ScreenBackground>
     </>
   );
 }
