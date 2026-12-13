@@ -7,12 +7,16 @@ on:
       - main
 
 jobs:
-  get-tags:
-    name: Get last prod tags
+  prepare:
+    name: Get last prod tags + Detect changes
     runs-on: ubuntu-latest
     outputs:
       lastWebTag: ${{ steps.tags.outputs.lastWebTag }}
       lastMobileTag: ${{ steps.tags.outputs.lastMobileTag }}
+      backendHasChanged: ${{ steps.changes.outputs.backendHasChanged }}
+      frontendHasChanged: ${{ steps.changes.outputs.frontendHasChanged }}
+      backofficeHasChanged: ${{ steps.changes.outputs.backofficeHasChanged }}
+      axiomDashboardsHaveChanged: ${{ steps.changes.outputs.axiomDashboardsHaveChanged }}
     steps:
       - name: Get last prod tags
         id: tags
@@ -28,39 +32,19 @@ jobs:
           echo "lastWebTag=$LAST_WEB" >> $GITHUB_OUTPUT
           echo "lastMobileTag=$LAST_MOBILE" >> $GITHUB_OUTPUT
 
-  create-web-pre-release:
-    name: Pre-release Web
-    needs: [get-tags]
-    permissions:
-      contents: write
-    uses: ./.github/workflows/generate-release.yml
-    with:
-      releaseTag: web-pre-release
-      previousTag: ${{ needs.get-tags.outputs.lastWebTag }}
-      filterPaths: apps/backend, apps/frontend, apps/back-office, packages
-      prerelease: true
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-  create-mobile-pre-release:
-    name: Pre-release Mobile
-    needs: [get-tags]
-    permissions:
-      contents: write
-    uses: ./.github/workflows/generate-release.yml
-    with:
-      releaseTag: mobile-pre-release
-      previousTag: ${{ needs.get-tags.outputs.lastMobileTag }}
-      filterPaths: apps/mobile, packages
-      prerelease: true
-
-  detect-changes:
-    name: Detect changes
-    uses: ./.github/workflows/detect-changes.yml
+      - name: Detect changes
+        id: changes
+        uses: ./.github/actions/detect-changes
 
   version-openapi-draft:
     name: Version OpenAPI draft
     needs:
-      - detect-changes
-    if: needs.detect-changes.outputs.backendHasChanged == 'true'
+      - prepare
+    if: needs.prepare.outputs.backendHasChanged == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -74,22 +58,8 @@ jobs:
           ref: main
           token: ${{ secrets.GH_PAT }}
 
-      - name: Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-
-      - name: Install pnpm
-        run: npm install -g pnpm
-
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ~/.pnpm-store
-          key: pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-
-      - name: Install dependencies
-        run: pnpm install
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Generate OpenAPI draft
         id: generate
@@ -108,36 +78,62 @@ jobs:
   build-and-deploy-web-staging:
     name: Build + Deploy - Web - Staging
     needs:
-      - detect-changes
+      - prepare
       - version-openapi-draft
     if: ${{ !failure() && !cancelled() }}
     secrets: inherit
     uses: ./.github/workflows/_build-deploy-web-staging.yml
     with:
-      backendHasChanged: ${{ needs.detect-changes.outputs.backendHasChanged }}
-      frontendHasChanged: ${{ needs.detect-changes.outputs.frontendHasChanged }}
-      backofficeHasChanged: ${{ needs.detect-changes.outputs.backofficeHasChanged }}
+      backendHasChanged: ${{ needs.prepare.outputs.backendHasChanged }}
+      frontendHasChanged: ${{ needs.prepare.outputs.frontendHasChanged }}
+      backofficeHasChanged: ${{ needs.prepare.outputs.backofficeHasChanged }}
 
   deploy-axiom-dashboards:
     name: Deploy Axiom dashboards
     needs:
+      - prepare
       - build-and-deploy-web-staging
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && needs.prepare.outputs.axiomDashboardsHaveChanged == 'true' }}
     secrets: inherit
     uses: ./.github/workflows/deploy-to-axiom.yml
     with:
       environment: staging
 
-  notify-discord:
-    name: Notify Discord (Staging deploy)
+  # Pre-releases and the Discord notification share one job: each takes a few seconds,
+  # while every job is billed at least one minute.
+  announce:
+    name: Pre-release Web + Mobile + Notify Discord
     needs:
-      - create-web-pre-release
-      - create-mobile-pre-release
+      - prepare
+      - version-openapi-draft
       - build-and-deploy-web-staging
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pre-release Web
+        uses: ./.github/actions/generate-release
+        with:
+          releaseTag: web-pre-release
+          previousTag: ${{ needs.prepare.outputs.lastWebTag }}
+          filterPaths: apps/backend, apps/frontend, apps/back-office, packages
+          prerelease: true
+
+      - name: Pre-release Mobile
+        uses: ./.github/actions/generate-release
+        with:
+          releaseTag: mobile-pre-release
+          previousTag: ${{ needs.prepare.outputs.lastMobileTag }}
+          filterPaths: apps/mobile, packages
+          prerelease: true
+
       - name: Detect merged PR and notify Discord
+        if: needs.version-openapi-draft.result != 'failure' && needs.build-and-deploy-web-staging.result != 'failure'
         uses: actions/github-script@v8
         env:
           DISCORD_WEBHOOK_URL_STAGING_NOTIF: ${{ secrets.DISCORD_WEBHOOK_URL_STAGING_NOTIF }}

@@ -1,0 +1,48 @@
+name: Detect changes
+description: Tells which deployable parts changed since the base ref. Requires a full-history checkout.
+
+inputs:
+  base:
+    description: Ref to compare against; empty compares the pushed commits.
+    required: false
+    default: ''
+
+outputs:
+  backendHasChanged:
+    value: ${{ steps.filter.outputs.backendHasChanged }}
+  frontendHasChanged:
+    value: ${{ steps.filter.outputs.frontendHasChanged }}
+  backofficeHasChanged:
+    value: ${{ steps.filter.outputs.backofficeHasChanged }}
+  mobileHasChanged:
+    value: ${{ steps.filter.outputs.mobileHasChanged }}
+  axiomDashboardsHaveChanged:
+    value: ${{ steps.filter.outputs.axiomDashboardsHaveChanged }}
+
+runs:
+  using: composite
+  steps:
+    - id: filter
+      uses: dorny/paths-filter@v3
+      with:
+        base: ${{ inputs.base }}
+        filters: |
+          frontendHasChanged:
+            - 'apps/frontend/**'
+            - 'packages/**'
+
+          backendHasChanged:
+            - 'apps/backend/**'
+            - 'packages/**'
+
+          backofficeHasChanged:
+            - 'apps/back-office/**'
+            - 'packages/**'
+
+          mobileHasChanged:
+            - 'apps/mobile/**'
+            - 'packages/**'
+
+          axiomDashboardsHaveChanged:
+            - 'infra/axiom/**'
+            - 'scripts/axiom-dashboards.mts'

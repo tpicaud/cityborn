@@ -161,32 +161,34 @@ jobs:
       artifact_name: ${{ needs.build-android.outputs.apk_artifact_name }}
 
   create-release:
-    name: Release
+    name: Release + Notify Discord
     needs:
       - bump-version
       - submit-ios
       - submit-android
     if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-    uses: ./.github/workflows/generate-release.yml
-    with:
-      releaseTag: mobile-v${{ needs.bump-version.outputs.version }}
-      previousTag: ${{ needs.bump-version.outputs.lastMobileTag }}
-      filterPaths: apps/mobile, packages
-      prereleaseTagToDelete: mobile-pre-release
-      prerelease: false
-
-  notify-discord:
-    name: Notify Discord (Prod release)
-    needs: [bump-version, create-release]
-    runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Release
+        id: release
+        uses: ./.github/actions/generate-release
+        with:
+          releaseTag: mobile-v${{ needs.bump-version.outputs.version }}
+          previousTag: ${{ needs.bump-version.outputs.lastMobileTag }}
+          filterPaths: apps/mobile, packages
+          prereleaseTagToDelete: mobile-pre-release
+          prerelease: false
+
       - name: Notify Discord
         uses: actions/github-script@v8
         env:
           DISCORD_WEBHOOK_URL_PROD_NOTIF: ${{ secrets.DISCORD_WEBHOOK_URL_PROD_NOTIF }}
-          PR_LIST: ${{ needs.create-release.outputs.prList }}
+          PR_LIST: ${{ steps.release.outputs.prList }}
         with:
           script: |
             const webhookUrl = process.env.DISCORD_WEBHOOK_URL_PROD_NOTIF;
