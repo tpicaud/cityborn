@@ -175,3 +175,19 @@ export function ImageCard({
     </ImageCardEdge>
   );
 }
+
+export function ImageCardPlaceholder() {
+  const AssetImage: ComponentType<AssetImageProps> = useAssetImage();
+
+  return (
+    <ImageCardEdge wide={false}>
+      <ImageCardFrame wide={false}>
+        <Visual wide={false}>
+          <NeutralVisual wide={false}>
+            <AssetImage asset="monogram" />
+          </NeutralVisual>
+        </Visual>
+      </ImageCardFrame>
+    </ImageCardEdge>
+  );
+}
