@@ -13,6 +13,7 @@ import {
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
 import type { CatalogSectionApi } from '../../../../domains/catalog-section/catalogSectionApi';
 import { catalogSectionsQueryOptions } from '../../../../domains/catalog-section/catalogSectionQueries';
+import { createFakeCatalogSectionApi } from '../../../../domains/catalog-section/fakeCatalogSectionApi';
 import {
   type CatalogSectionPackMutations,
   createCatalogSectionPackMutations,
@@ -54,10 +55,6 @@ const events: CatalogSection = buildCatalogSection({
 
 const networkError: TypeError = new TypeError('Network request failed');
 
-function unexpectedCall(): never {
-  throw new Error('unexpected catalog section call');
-}
-
 function createPackMutationsFixture({
   context,
   catalogSectionApi: overrides,
@@ -65,18 +62,10 @@ function createPackMutationsFixture({
   context: TestContext;
   catalogSectionApi: Partial<CatalogSectionApi>;
 }): PackMutationsFixture {
-  const catalogSectionApi: CatalogSectionApi = {
-    getPlayableCatalogSections: unexpectedCall,
+  const catalogSectionApi: CatalogSectionApi = createFakeCatalogSectionApi({
     getCatalogSections: async () => [news, events],
-    createCatalogSection: unexpectedCall,
-    renameCatalogSection: unexpectedCall,
-    moveCatalogSection: unexpectedCall,
-    deleteCatalogSection: unexpectedCall,
-    addPackToCatalogSection: unexpectedCall,
-    removePackFromCatalogSection: unexpectedCall,
-    movePackInCatalogSection: unexpectedCall,
     ...overrides,
-  };
+  });
   const queryClient: QueryClient = new QueryClient();
   context.after(() => queryClient.clear());
   const sectionsKey: QueryKey =

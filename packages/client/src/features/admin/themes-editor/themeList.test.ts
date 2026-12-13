@@ -20,6 +20,7 @@ import {
   QueryObserver,
 } from '@tanstack/react-query';
 import { createFormControl } from 'react-hook-form';
+import { createFakeThemeApi } from '../../../domains/theme/fakeThemeApi';
 import type { ThemeApi } from '../../../domains/theme/themeApi';
 import { themesQueryOptions } from '../../../domains/theme/themeQueries';
 import {
@@ -95,15 +96,7 @@ function createManagementFixture({
   state?: OrderedListEditorState<ThemeId>;
   isLoadingThemes?: boolean;
 }): ManagementFixture {
-  const themeApi: ThemeApi = {
-    getPlayableThemes: unexpectedCall,
-    getThemes: unexpectedCall,
-    createTheme: unexpectedCall,
-    updateTheme: unexpectedCall,
-    moveTheme: unexpectedCall,
-    deleteTheme: unexpectedCall,
-    ...overrides,
-  };
+  const themeApi: ThemeApi = createFakeThemeApi(overrides);
   const queryClient: QueryClient = new QueryClient();
   context.after(() => queryClient.clear());
   const themeKey: QueryKey = themesQueryOptions(themeApi).queryKey;

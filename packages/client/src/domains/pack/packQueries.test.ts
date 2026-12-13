@@ -13,6 +13,7 @@ import {
   QueryObserver,
   type QueryObserverResult,
 } from '@tanstack/react-query';
+import { createFakePackApi } from './fakePackApi';
 import type { PackApi } from './packApi';
 import {
   fullPackQueryOptions,
@@ -20,8 +21,6 @@ import {
   reloadPacks,
   removeDeletedPack,
 } from './packQueries';
-
-type PackReads = Partial<Pick<PackApi, 'getFullPack' | 'getPacks'>>;
 
 const deletedPackId: PackId = PackIdSchema.parse('pack-1');
 
@@ -41,24 +40,6 @@ const packs: Pack[] = [
   buildPack({ id: deletedPackId, name: 'Paris', isPublished: false }),
   keptPack,
 ];
-
-function unexpectedCall(): never {
-  throw new Error('unexpected pack call');
-}
-
-function createFakePackApi({
-  getFullPack = unexpectedCall,
-  getPacks = unexpectedCall,
-}: PackReads): PackApi {
-  return {
-    getPublishedPacks: unexpectedCall,
-    getPacks,
-    getFullPack,
-    createPack: unexpectedCall,
-    updatePack: unexpectedCall,
-    deletePack: unexpectedCall,
-  };
-}
 
 function waitForFirstData<TData>(
   observer: QueryObserver<TData>,
