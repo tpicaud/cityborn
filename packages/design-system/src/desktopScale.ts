@@ -6,12 +6,11 @@ import {
   type Variable,
 } from 'tamagui';
 import { tamaguiConfig } from '../tamagui.config';
+import { legibleFontSize } from './typography';
 
 const desktopScaleStartHeight: number = 1240;
 
 const desktopScaleFloor: number = 0.45;
-
-const legibleFontSize: number = 12;
 
 const scaleUnit: string = '--desktop-scale-unit';
 

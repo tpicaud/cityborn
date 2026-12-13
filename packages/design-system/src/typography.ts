@@ -1,7 +1,7 @@
 import { withTailwindTypeScale } from '@tamagui/config/v6';
 import { createFont, isWeb } from 'tamagui';
 
-const fredokaSizes = {
+export const fontSizes = {
   1: 10,
   2: 12,
   3: 13,
@@ -19,12 +19,14 @@ const fredokaSizes = {
   15: 120,
 } as const;
 
+export const legibleFontSize: number = fontSizes[2];
+
 const fredoka = withTailwindTypeScale({
   family: isWeb
     ? 'var(--font-fredoka, Fredoka), system-ui, sans-serif'
     : 'Fredoka',
-  size: fredokaSizes,
-  lineHeight: fredokaSizes,
+  size: fontSizes,
+  lineHeight: fontSizes,
   letterSpacing: { 1: 0 },
   face: {
     400: { normal: 'Fredoka_400Regular' },
