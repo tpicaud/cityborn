@@ -14,10 +14,8 @@ import {
   QueryObserver,
   type QueryObserverResult,
 } from '@tanstack/react-query';
-import { createFakePackApi } from '../../domains/pack/fakePackApi';
 import type { PackApi } from '../../domains/pack/packApi';
 import { fullPackQueryOptions } from '../../domains/pack/packQueries';
-import { createFakeThemeApi } from '../../domains/theme/fakeThemeApi';
 import type { ThemeApi } from '../../domains/theme/themeApi';
 import { themesQueryOptions } from '../../domains/theme/themeQueries';
 import {
@@ -26,6 +24,8 @@ import {
   synchronizePackDraft,
   toPackEditorState,
 } from './packEditorState';
+
+type PackReads = Pick<PackApi, 'getFullPack'>;
 
 type PackEditorObservation = {
   queryClient: QueryClient;
@@ -50,9 +50,29 @@ const themes: AdminTheme[] = [buildAdminTheme()];
 
 const networkError: TypeError = new TypeError('Network request failed');
 
-const loadedThemeApi: ThemeApi = createFakeThemeApi({
+const loadedThemeApi: ThemeApi = {
+  getPlayableThemes: unexpectedCall,
   getThemes: async () => themes,
-});
+  createTheme: unexpectedCall,
+  updateTheme: unexpectedCall,
+  moveTheme: unexpectedCall,
+  deleteTheme: unexpectedCall,
+};
+
+function unexpectedCall(): never {
+  throw new Error('unexpected pack call');
+}
+
+function createFakePackApi({ getFullPack }: PackReads): PackApi {
+  return {
+    getPublishedPacks: unexpectedCall,
+    getPacks: unexpectedCall,
+    getFullPack,
+    createPack: unexpectedCall,
+    updatePack: unexpectedCall,
+    deletePack: unexpectedCall,
+  };
+}
 
 async function loadPackEditorIgnoringFailure({
   queryClient,

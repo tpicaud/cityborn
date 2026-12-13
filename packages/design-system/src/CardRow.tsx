@@ -5,7 +5,6 @@ import {
   type HorizontalPaging,
   useHorizontalPaging,
 } from './horizontalPaging/useHorizontalPaging';
-import { ImageCardPlaceholder } from './ImageCard';
 
 type CardRowProps = {
   title: string;
@@ -41,15 +40,6 @@ const CardCell = styled(View, {
   w: '36 md:80',
   shrink: 0,
 });
-
-const RowTitlePlaceholder = styled(View, {
-  h: '7 md:12',
-  w: '36 md:80',
-  rounded: '2 md:3',
-  backgroundColor: 'card-fill',
-});
-
-const placeholderCardKeys: number[] = [0, 1, 2, 3];
 
 export function CardRow({ title, children }: CardRowProps) {
   const { scrollViewProps, paging }: HorizontalPaging = useHorizontalPaging({
@@ -97,23 +87,6 @@ export function CardRow({ title, children }: CardRowProps) {
           ))}
         </RowCards>
       </ScrollView>
-    </View>
-  );
-}
-
-export function CardRowPlaceholder() {
-  return (
-    <View gap="2 md:5" role="progressbar" aria-label="Chargement">
-      <RowTitlePlaceholder />
-      <View mx="-4 md:-10" overflow="hidden">
-        <RowCards>
-          {placeholderCardKeys.map((key: number) => (
-            <CardCell key={key}>
-              <ImageCardPlaceholder />
-            </CardCell>
-          ))}
-        </RowCards>
-      </View>
     </View>
   );
 }

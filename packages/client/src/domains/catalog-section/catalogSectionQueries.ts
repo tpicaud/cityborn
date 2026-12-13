@@ -19,7 +19,7 @@ export function playableCatalogSectionsQueryOptions(
     staleTime: playableCatalogSectionsCacheDurationMs,
     gcTime: playableCatalogSectionsCacheDurationMs,
     retry: false,
-    meta: { reportsError: false },
+    meta: { reportsError: true },
   });
 }
 

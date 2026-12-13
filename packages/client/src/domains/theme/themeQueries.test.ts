@@ -6,16 +6,24 @@ import {
   QueryObserver,
 } from '@tanstack/react-query';
 import { createErrorReportingQueryCache } from '../../shared/queryErrorReporting';
-import { createFakeThemeApi } from './fakeThemeApi';
 import type { ThemeApi } from './themeApi';
 import { themesQueryOptions } from './themeQueries';
+
+function unexpectedCall(): never {
+  throw new Error('unexpected theme call');
+}
 
 describe('themesQueryOptions', () => {
   it('reports the original error of a failed theme load', async (context: TestContext) => {
     const loadError: TypeError = new TypeError('Network request failed');
-    const themeApi: ThemeApi = createFakeThemeApi({
+    const themeApi: ThemeApi = {
+      getPlayableThemes: unexpectedCall,
       getThemes: () => Promise.reject(loadError),
-    });
+      createTheme: unexpectedCall,
+      updateTheme: unexpectedCall,
+      moveTheme: unexpectedCall,
+      deleteTheme: unexpectedCall,
+    };
     const reportedErrors: unknown[] = [];
     const queryClient: QueryClient = new QueryClient({
       queryCache: createErrorReportingQueryCache((error: unknown) =>

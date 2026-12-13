@@ -22,7 +22,6 @@ import {
 import { createFormControl } from 'react-hook-form';
 import type { CatalogSectionApi } from '../../../domains/catalog-section/catalogSectionApi';
 import { catalogSectionsQueryOptions } from '../../../domains/catalog-section/catalogSectionQueries';
-import { createFakeCatalogSectionApi } from '../../../domains/catalog-section/fakeCatalogSectionApi';
 import {
   initialOrderedListEditorState,
   type OrderedListEditorState,
@@ -146,8 +145,18 @@ function createMutationsFixture({
   state?: OrderedListEditorState<CatalogSectionId>;
   isLoadingSections?: boolean;
 }): MutationsFixture {
-  const catalogSectionApi: CatalogSectionApi =
-    createFakeCatalogSectionApi(overrides);
+  const catalogSectionApi: CatalogSectionApi = {
+    getPlayableCatalogSections: unexpectedCall,
+    getCatalogSections: unexpectedCall,
+    createCatalogSection: unexpectedCall,
+    renameCatalogSection: unexpectedCall,
+    moveCatalogSection: unexpectedCall,
+    deleteCatalogSection: unexpectedCall,
+    addPackToCatalogSection: unexpectedCall,
+    removePackFromCatalogSection: unexpectedCall,
+    movePackInCatalogSection: unexpectedCall,
+    ...overrides,
+  };
   const queryClient: QueryClient = new QueryClient();
   context.after(() => queryClient.clear());
   const sectionsKey: QueryKey =

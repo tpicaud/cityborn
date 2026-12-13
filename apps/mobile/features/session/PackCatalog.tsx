@@ -10,10 +10,10 @@ import {
   BodyText,
   Button,
   CardRow,
-  CardRowPlaceholder,
   FilterBar,
   FilterTag,
   ImageCard,
+  LoadingScreen,
   Screen,
 } from '@cityborn/design-system';
 import { SvgXml } from 'react-native-svg';
@@ -72,6 +72,8 @@ export function PackCatalog({
     reloadCatalogSections,
   }: ThemeFilteredPacks = useThemeFilteredPacks({ isScreenFocused });
 
+  if (isLoading) return <LoadingScreen />;
+
   return (
     <Screen
       title={title}
@@ -79,55 +81,51 @@ export function PackCatalog({
       bottomSafeArea={bottomSafeArea}
       scrollable
     >
-      {isLoading ? (
-        <CardRowPlaceholder />
-      ) : (
-        <View gap="4 md:5">
-          <FilterBar label="Filtrer les packs par thème">
+      <View gap="4 md:5">
+        <FilterBar label="Filtrer les packs par thème">
+          <FilterTag
+            label="Tous"
+            selected={selectedTheme === undefined}
+            onPress={() => selectTheme(undefined)}
+          />
+          {themes.map((theme: Theme) => (
             <FilterTag
-              label="Tous"
-              selected={selectedTheme === undefined}
-              onPress={() => selectTheme(undefined)}
+              key={theme.id}
+              label={theme.name}
+              icon={<ThemeIconGlyph icon={theme.icon} />}
+              selected={theme.id === selectedTheme?.id}
+              onPress={() => selectTheme(theme.id)}
             />
-            {themes.map((theme: Theme) => (
-              <FilterTag
-                key={theme.id}
-                label={theme.name}
-                icon={<ThemeIconGlyph icon={theme.icon} />}
-                selected={theme.id === selectedTheme?.id}
-                onPress={() => selectTheme(theme.id)}
-              />
-            ))}
-          </FilterBar>
-          {catalogRows.length === 0 ? (
-            <BodyText>Aucun pack pour l’instant. Reviens vite !</BodyText>
-          ) : (
-            catalogRows.map((row: CatalogRow) => (
-              <CardRow key={row.key} title={row.title}>
-                {row.packs.map((pack: Pack) => (
-                  <PackCard
-                    key={pack.id}
-                    pack={pack}
-                    actionLabel={actionLabel}
-                    onPlay={onPlay}
-                  />
-                ))}
-              </CardRow>
-            ))
-          )}
-          {catalogSectionsLoadFailed && (
-            <View gap="2" items="flex-start">
-              <BodyText>Impossible de charger les packs.</BodyText>
-              <Button
-                compact
-                variant="outline"
-                label="Réessayer"
-                onPress={reloadCatalogSections}
-              />
-            </View>
-          )}
-        </View>
-      )}
+          ))}
+        </FilterBar>
+        {catalogRows.length === 0 ? (
+          <BodyText>Aucun pack pour l’instant. Reviens vite !</BodyText>
+        ) : (
+          catalogRows.map((row: CatalogRow) => (
+            <CardRow key={row.key} title={row.title}>
+              {row.packs.map((pack: Pack) => (
+                <PackCard
+                  key={pack.id}
+                  pack={pack}
+                  actionLabel={actionLabel}
+                  onPlay={onPlay}
+                />
+              ))}
+            </CardRow>
+          ))
+        )}
+        {catalogSectionsLoadFailed && (
+          <View gap="2" items="flex-start">
+            <BodyText>Impossible de charger les packs.</BodyText>
+            <Button
+              compact
+              variant="outline"
+              label="Réessayer"
+              onPress={reloadCatalogSections}
+            />
+          </View>
+        )}
+      </View>
     </Screen>
   );
 }
