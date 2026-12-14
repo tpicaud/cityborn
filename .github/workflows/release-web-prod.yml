@@ -14,13 +14,17 @@ on:
           - major
 
 jobs:
-  get-tag:
-    name: Get tags
+  prepare:
+    name: Get tags + Detect changes
     runs-on: ubuntu-latest
     outputs:
       lastProdTag: ${{ steps.get_tag.outputs.lastProdTag }}
       newReleaseTag: ${{ steps.get_tag.outputs.newReleaseTag }}
       newVersion: ${{ steps.get_tag.outputs.newVersion }}
+      backendHasChanged: ${{ steps.changes.outputs.backendHasChanged }}
+      frontendHasChanged: ${{ steps.changes.outputs.frontendHasChanged }}
+      backofficeHasChanged: ${{ steps.changes.outputs.backofficeHasChanged }}
+      axiomDashboardsHaveChanged: ${{ steps.changes.outputs.axiomDashboardsHaveChanged }}
     steps:
       - name: Get tags
         id: get_tag
@@ -43,19 +47,21 @@ jobs:
           echo "newReleaseTag=web-v${major}.${minor}.${patch}" >> $GITHUB_OUTPUT
           echo "newVersion=${major}.${minor}.${patch}" >> $GITHUB_OUTPUT
 
-  detect-changes:
-    name: Detect changes
-    needs:
-      - get-tag
-    uses: ./.github/workflows/detect-changes.yml
-    with:
-      base: ${{ needs.get-tag.outputs.lastProdTag }}
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changes
+        id: changes
+        uses: ./.github/actions/detect-changes
+        with:
+          base: ${{ steps.get_tag.outputs.lastProdTag }}
 
   version-openapi-release:
     name: Version OpenAPI release
     needs:
-      - detect-changes
-    if: needs.detect-changes.outputs.backendHasChanged == 'true'
+      - prepare
+    if: needs.prepare.outputs.backendHasChanged == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -69,22 +75,8 @@ jobs:
           ref: main
           token: ${{ secrets.GH_PAT }}
 
-      - name: Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x
-
-      - name: Install pnpm
-        run: npm install -g pnpm
-
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ~/.pnpm-store
-          key: pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-
-      - name: Install dependencies
-        run: pnpm install
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Release OpenAPI version
         id: generate
@@ -103,55 +95,56 @@ jobs:
   build-and-deploy-web-prod:
     name: Build + Deploy - Web - Prod
     needs:
-      - get-tag
-      - detect-changes
+      - prepare
       - version-openapi-release
     if: ${{ !failure() && !cancelled() }}
     secrets: inherit
     uses: ./.github/workflows/_build-deploy-web-prod.yml
     with:
-      backendHasChanged: ${{ needs.detect-changes.outputs.backendHasChanged }}
-      frontendHasChanged: ${{ needs.detect-changes.outputs.frontendHasChanged }}
-      backofficeHasChanged: ${{ needs.detect-changes.outputs.backofficeHasChanged }}
-      appVersion: ${{ needs.get-tag.outputs.newVersion }}
+      backendHasChanged: ${{ needs.prepare.outputs.backendHasChanged }}
+      frontendHasChanged: ${{ needs.prepare.outputs.frontendHasChanged }}
+      backofficeHasChanged: ${{ needs.prepare.outputs.backofficeHasChanged }}
+      appVersion: ${{ needs.prepare.outputs.newVersion }}
 
   deploy-axiom-dashboards:
     name: Deploy Axiom dashboards
     needs:
+      - prepare
       - build-and-deploy-web-prod
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && needs.prepare.outputs.axiomDashboardsHaveChanged == 'true' }}
     secrets: inherit
     uses: ./.github/workflows/deploy-to-axiom.yml
     with:
       environment: production
 
   create-release:
-    name: Release
+    name: Release + Notify Discord
     needs:
-      - get-tag
+      - prepare
       - build-and-deploy-web-prod
     if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-    uses: ./.github/workflows/generate-release.yml
-    with:
-      releaseTag: ${{ needs.get-tag.outputs.newReleaseTag }}
-      previousTag: ${{ needs.get-tag.outputs.lastProdTag }}
-      filterPaths: apps/backend, apps/frontend, apps/back-office, packages
-      prereleaseTagToDelete: web-pre-release
-      prerelease: false
-
-  notify-discord:
-    name: Notify Discord (Prod release)
-    needs: [get-tag, create-release]
-    if: ${{ !failure() && !cancelled() }}
-    runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Release
+        id: release
+        uses: ./.github/actions/generate-release
+        with:
+          releaseTag: ${{ needs.prepare.outputs.newReleaseTag }}
+          previousTag: ${{ needs.prepare.outputs.lastProdTag }}
+          filterPaths: apps/backend, apps/frontend, apps/back-office, packages
+          prereleaseTagToDelete: web-pre-release
+          prerelease: false
+
       - name: Notify Discord
         uses: actions/github-script@v8
         env:
           DISCORD_WEBHOOK_URL_PROD_NOTIF: ${{ secrets.DISCORD_WEBHOOK_URL_PROD_NOTIF }}
-          PR_LIST: ${{ needs.create-release.outputs.prList }}
+          PR_LIST: ${{ steps.release.outputs.prList }}
         with:
           script: |
             const webhookUrl = process.env.DISCORD_WEBHOOK_URL_PROD_NOTIF;
@@ -167,7 +160,7 @@ jobs:
             }
 
             const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
-            const releaseTag = '${{ needs.get-tag.outputs.newReleaseTag }}';
+            const releaseTag = '${{ needs.prepare.outputs.newReleaseTag }}';
 
             await fetch(webhookUrl, {
               method: 'POST',

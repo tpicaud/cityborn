@@ -14,35 +14,9 @@ on:
         required: true
 
 jobs:
-  build-frontend:
-    name: Build Frontend
-    if: ${{ inputs.frontendHasChanged == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Build Frontend
-        run: echo "✅ Nothing to build"
-
-  build-backend:
-    name: Build Backend
-    if: ${{ inputs.backendHasChanged == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Build Backend
-        run: echo "✅ Nothing to build"
-
-  build-back-office:
-    name: Build Back Office
-    if: ${{ inputs.backofficeHasChanged == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Build Back Office
-        run: echo "✅ Nothing to build"
-
   deploy-frontend:
     name: Deploy Frontend
-    needs:
-      - build-frontend
-    if: ${{ !failure() && !cancelled() && inputs.frontendHasChanged == 'true' }}
+    if: inputs.frontendHasChanged == 'true'
     uses: ./.github/workflows/deploy-to-vercel.yml
     secrets: inherit
     with:
@@ -51,9 +25,7 @@ jobs:
 
   deploy-back-office:
     name: Deploy Back Office
-    needs:
-      - build-back-office
-    if: ${{ !failure() && !cancelled() && inputs.backofficeHasChanged == 'true' }}
+    if: inputs.backofficeHasChanged == 'true'
     uses: ./.github/workflows/deploy-to-vercel.yml
     secrets: inherit
     with:
@@ -62,9 +34,7 @@ jobs:
 
   deploy-backend:
     name: Deploy Backend
-    needs:
-      - build-backend
-    if: ${{ !failure() && !cancelled() && inputs.backendHasChanged == 'true' }}
+    if: inputs.backendHasChanged == 'true'
     uses: ./.github/workflows/deploy-to-railway.yml
     secrets: inherit
     with:
