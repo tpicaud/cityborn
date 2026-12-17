@@ -20,27 +20,39 @@
     },
     {
       "versionNumber": 4,
-      "releasedAt": "2026-09-25T07:28:34.445Z"
+      "releasedAt": "2026-09-25T07:28:34.445Z",
+      "deprecatedAt": "2026-12-17",
+      "deprecationReason": "Superseded by v10, shipped with mobile 1.0.0 on the stores: every player is forced to update, ahead of the compatibility policy."
     },
     {
       "versionNumber": 5,
-      "releasedAt": "2026-10-23T09:00:16.024Z"
+      "releasedAt": "2026-10-23T09:00:16.024Z",
+      "deprecatedAt": "2026-12-17",
+      "deprecationReason": "Superseded by v10, shipped with mobile 1.0.0 on the stores: every player is forced to update, ahead of the compatibility policy."
     },
     {
       "versionNumber": 6,
-      "releasedAt": "2026-11-04T21:42:47.844Z"
+      "releasedAt": "2026-11-04T21:42:47.844Z",
+      "deprecatedAt": "2026-12-17",
+      "deprecationReason": "Superseded by v10, shipped with mobile 1.0.0 on the stores: every player is forced to update, ahead of the compatibility policy."
     },
     {
       "versionNumber": 7,
-      "releasedAt": "2026-11-21T15:23:38.138Z"
+      "releasedAt": "2026-11-21T15:23:38.138Z",
+      "deprecatedAt": "2026-12-17",
+      "deprecationReason": "Superseded by v10, shipped with mobile 1.0.0 on the stores: every player is forced to update, ahead of the compatibility policy."
     },
     {
       "versionNumber": 8,
-      "releasedAt": "2026-11-27T09:17:06.383Z"
+      "releasedAt": "2026-11-27T09:17:06.383Z",
+      "deprecatedAt": "2026-12-17",
+      "deprecationReason": "Superseded by v10, shipped with mobile 1.0.0 on the stores: every player is forced to update, ahead of the compatibility policy."
     },
     {
       "versionNumber": 9,
-      "releasedAt": "2026-12-02T14:04:33.640Z"
+      "releasedAt": "2026-12-02T14:04:33.640Z",
+      "deprecatedAt": "2026-12-17",
+      "deprecationReason": "Superseded by v10, shipped with mobile 1.0.0 on the stores: every player is forced to update, ahead of the compatibility policy."
     },
     {
       "versionNumber": 10,
