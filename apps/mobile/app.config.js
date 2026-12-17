@@ -29,7 +29,7 @@ export default {
     owner: 'cityborn',
     slug: 'cityborn',
     scheme: 'cityborn',
-    version: '0.4.2',
+    version: '1.0.0',
     orientation: 'portrait',
     userInterfaceStyle: 'light',
     icon: './assets/stores/icons/universal_icon.png',
