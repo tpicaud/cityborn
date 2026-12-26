@@ -2,6 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/session/solo/:sessionId.txt",
+      "destination": "/session.txt"
+    },
+    {
+      "source": "/session/multi/:sessionId.txt",
+      "destination": "/session.txt"
+    },
+    {
       "source": "/session/solo/:sessionId",
       "destination": "/session"
     },

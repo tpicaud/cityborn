@@ -6,12 +6,15 @@ import {
   launchedPackIdFromSearchParams,
   sessionIdFromSessionPath,
 } from '@cityborn/client/session';
+import { WsProvider } from '@cityborn/client/ws';
 import { LoadingScreen } from '@cityborn/design-system';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
 import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
+import { RoundMapPreload } from '@/features/game/round/RoundMapPreload';
 import Session from '@/features/session/Session';
 import { useNavigation } from '@/lib/navigation';
+import { createSocketConnection } from '@/lib/socket';
 
 function SessionRoute() {
   const navigation: Navigation = useNavigation();
@@ -28,11 +31,14 @@ function SessionRoute() {
 
   return (
     <AuthBootstrap bottomSafeArea>
-      <Session
-        key={sessionID}
-        sessionID={sessionID}
-        launchedPackId={launchedPackId}
-      />
+      <WsProvider createSocket={createSocketConnection}>
+        <Session
+          key={sessionID}
+          sessionID={sessionID}
+          launchedPackId={launchedPackId}
+        />
+        <RoundMapPreload />
+      </WsProvider>
     </AuthBootstrap>
   );
 }

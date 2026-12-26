@@ -57,6 +57,14 @@ export function useNavigation(): Navigation {
   );
 }
 
+export function useSessionPagePreload(): void {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.prefetch('/session');
+  }, [router]);
+}
+
 export function useBackInterception(onBack: () => void): void {
   const latestOnBack: RefObject<() => void> = useRef<() => void>(onBack);
 

@@ -2,7 +2,6 @@
 
 import { installFrenchZodErrorMap } from '@cityborn/api';
 import { ApiProvider, ErrorReporterProvider } from '@cityborn/client';
-import { WsProvider } from '@cityborn/client/ws';
 import {
   AssetImageProvider,
   desktopScaleStyle,
@@ -16,7 +15,6 @@ import { ErrorDialog } from '@/components/ErrorDialog';
 import { RemoteImage } from '@/components/RemoteImage';
 import { authApi } from '@/lib/api/auth';
 import { contractClient } from '@/lib/api/contractClient';
-import { createSocketConnection } from '@/lib/socket';
 
 installFrenchZodErrorMap();
 
@@ -38,9 +36,7 @@ export function AppProviders({ children }: AppProvidersProps) {
         >
           <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
             <ApiProvider contractClient={contractClient} authApi={authApi}>
-              <WsProvider createSocket={createSocketConnection}>
-                {children}
-              </WsProvider>
+              {children}
             </ApiProvider>
           </ErrorReporterProvider>
         </TamaguiProvider>
