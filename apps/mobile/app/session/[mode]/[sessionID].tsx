@@ -1,6 +1,7 @@
 import { type SessionId, SessionIdSchema } from '@cityborn/api';
 import { launchedPackIdFromSearchParams } from '@cityborn/client/session';
 import { useLocalSearchParams } from 'expo-router';
+import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import Session from '@/features/session/Session';
 
 export default function SessionScreen() {
@@ -9,10 +10,12 @@ export default function SessionScreen() {
   const sessionID: SessionId = SessionIdSchema.parse(params.sessionID);
 
   return (
-    <Session
-      key={sessionID}
-      sessionID={sessionID}
-      launchedPackId={launchedPackIdFromSearchParams(params)}
-    />
+    <AuthBootstrap bottomSafeArea>
+      <Session
+        key={sessionID}
+        sessionID={sessionID}
+        launchedPackId={launchedPackIdFromSearchParams(params)}
+      />
+    </AuthBootstrap>
   );
 }

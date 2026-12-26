@@ -1,5 +1,6 @@
 'use client';
 
+import { useCurrentUserPreload } from '@cityborn/client/auth';
 import type { Navigation } from '@cityborn/client/platform';
 import { useSoloPlayPreload } from '@cityborn/client/session';
 import { TabLayout } from '@cityborn/design-system';
@@ -13,6 +14,7 @@ type TabsLayoutProps = {
 
 export default function TabsLayout({ children }: TabsLayoutProps) {
   const navigation: Navigation = useNavigation();
+  useCurrentUserPreload();
   useSoloPlayPreload({ navigation });
 
   return <TabLayout tabBar={<AppTabBar />}>{children}</TabLayout>;

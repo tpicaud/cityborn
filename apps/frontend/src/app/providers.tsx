@@ -14,7 +14,6 @@ import { TamaguiProvider } from 'tamagui';
 import { AssetImage } from '@/components/AssetImage';
 import { ErrorDialog } from '@/components/ErrorDialog';
 import { RemoteImage } from '@/components/RemoteImage';
-import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import { authApi } from '@/lib/api/auth';
 import { contractClient } from '@/lib/api/contractClient';
 import { createSocketConnection } from '@/lib/socket';
@@ -40,7 +39,7 @@ export function AppProviders({ children }: AppProvidersProps) {
           <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
             <ApiProvider contractClient={contractClient} authApi={authApi}>
               <WsProvider createSocket={createSocketConnection}>
-                <AuthBootstrap>{children}</AuthBootstrap>
+                {children}
               </WsProvider>
             </ApiProvider>
           </ErrorReporterProvider>

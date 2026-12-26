@@ -9,12 +9,13 @@ import {
   BodyText,
   Button,
   FormFields,
+  LoadingScreen,
   TextButton,
   TextField,
 } from '@cityborn/design-system';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { Spinner, View } from 'tamagui';
+import { View } from 'tamagui';
 import { KeyboardSubmit } from '@/components/KeyboardSubmit';
 import { useNavigation } from '@/lib/navigation';
 import { AuthScreen } from './AuthScreen';
@@ -44,33 +45,29 @@ export function ResetPasswordForm() {
     };
   }, []);
 
+  if (!link) return <LoadingScreen />;
+
   return (
     <AuthScreen title="Nouveau mot de passe">
-      {link ? (
-        <PasswordResetTokenForm
-          key={link.generation}
-          token={link.token}
-          onPasswordReset={() => {
-            const currentToken: string | null = new URLSearchParams(
-              window.location.hash.slice(1),
-            ).get('token');
-            if (
-              linkGeneration.current !== link.generation ||
-              currentToken !== link.token
-            )
-              return;
-            window.history.replaceState(
-              null,
-              '',
-              `${window.location.pathname}${window.location.search}`,
-            );
-          }}
-        />
-      ) : (
-        <View role="progressbar" aria-label="Chargement du lien">
-          <Spinner color="white" />
-        </View>
-      )}
+      <PasswordResetTokenForm
+        key={link.generation}
+        token={link.token}
+        onPasswordReset={() => {
+          const currentToken: string | null = new URLSearchParams(
+            window.location.hash.slice(1),
+          ).get('token');
+          if (
+            linkGeneration.current !== link.generation ||
+            currentToken !== link.token
+          )
+            return;
+          window.history.replaceState(
+            null,
+            '',
+            `${window.location.pathname}${window.location.search}`,
+          );
+        }}
+      />
     </AuthScreen>
   );
 }

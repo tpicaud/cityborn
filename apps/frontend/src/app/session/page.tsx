@@ -9,6 +9,7 @@ import {
 import { LoadingScreen } from '@cityborn/design-system';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
+import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import Session from '@/features/session/Session';
 import { useNavigation } from '@/lib/navigation';
 
@@ -26,11 +27,13 @@ function SessionRoute() {
   if (!sessionID) return <LoadingScreen />;
 
   return (
-    <Session
-      key={sessionID}
-      sessionID={sessionID}
-      launchedPackId={launchedPackId}
-    />
+    <AuthBootstrap bottomSafeArea>
+      <Session
+        key={sessionID}
+        sessionID={sessionID}
+        launchedPackId={launchedPackId}
+      />
+    </AuthBootstrap>
   );
 }
 

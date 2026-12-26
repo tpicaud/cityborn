@@ -9,6 +9,7 @@ export {
   type CurrentUserLoad,
   useCurrentUser,
   useCurrentUserLoad,
+  useCurrentUserPreload,
 } from './authContext';
 export {
   type PasswordResetFlow,
