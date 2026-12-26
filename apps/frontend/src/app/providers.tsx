@@ -32,7 +32,11 @@ export function AppProviders({ children }: AppProvidersProps) {
         <style href="desktop-scale" precedence="default">
           {desktopScaleStyle}
         </style>
-        <TamaguiProvider config={tamaguiConfig} defaultTheme="dark">
+        <TamaguiProvider
+          config={tamaguiConfig}
+          defaultTheme="dark"
+          disableInjectCSS
+        >
           <ErrorReporterProvider ErrorDialogComponent={ErrorDialog}>
             <ApiProvider contractClient={contractClient} authApi={authApi}>
               <WsProvider createSocket={createSocketConnection}>
