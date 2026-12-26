@@ -22,6 +22,11 @@ export {
 export { type PlayerNameForm, usePlayerNameForm } from './playerNameForm';
 export {
   formatSessionCodeInput,
+  type SessionJoin,
+  type SessionJoinOptions,
+  useSessionJoin,
+} from './sessionJoin';
+export {
   type SessionLauncher,
   type SessionLauncherOptions,
   useSessionLauncher,

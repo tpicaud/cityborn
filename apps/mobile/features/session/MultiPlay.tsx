@@ -1,7 +1,9 @@
 import type { Navigation } from '@cityborn/client/platform';
 import {
   formatSessionCodeInput,
+  type SessionJoin,
   type SessionLauncher,
+  useSessionJoin,
   useSessionLauncher,
 } from '@cityborn/client/session';
 import {
@@ -18,8 +20,10 @@ import { useNavigation } from '@/lib/navigation';
 
 export function MultiPlay() {
   const navigation: Navigation = useNavigation();
-  const { joinSessionForm, playMulti, joinSession }: SessionLauncher =
-    useSessionLauncher({ navigation });
+  const { playMulti }: SessionLauncher = useSessionLauncher({ navigation });
+  const { joinSessionForm, joinSession }: SessionJoin = useSessionJoin({
+    navigation,
+  });
 
   return (
     <Screen title="Multi" scrollable>
