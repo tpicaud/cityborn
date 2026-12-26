@@ -42,6 +42,11 @@ export {
   type PlayerConnectionStatus,
 } from './sessionPlayers';
 export {
+  createSoloPlayCatalogSnapshot,
+  type SoloPlayCatalogSnapshot,
+} from './soloPlayCatalog';
+export { SoloPlayCatalogProvider } from './soloPlayCatalogProvider';
+export {
   type PlayerKick,
   type PlayerKickOptions,
   usePlayerKick,
