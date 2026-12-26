@@ -37,6 +37,14 @@ export function useCurrentUserLoad(): CurrentUserLoad {
   };
 }
 
+export function useCurrentUserPreload(): void {
+  const { authApi }: DomainApis = useDomainApis();
+  useQuery({
+    ...currentUserQueryOptions(authApi),
+    notifyOnChangeProps: [],
+  });
+}
+
 export function AuthProvider({ user, children }: AuthProviderProps) {
   return (
     <CurrentUserContext.Provider value={{ user }}>

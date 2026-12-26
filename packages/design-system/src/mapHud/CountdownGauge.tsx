@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { styled, Text, View } from 'tamagui';
 import { verticalGradient } from '../palette';
 
@@ -92,16 +93,48 @@ type HalfDiskProps = {
   urgency: CountdownUrgency;
 };
 
-function HalfDisk({ side, urgency }: HalfDiskProps) {
+const HalfDisk = memo(function HalfDisk({ side, urgency }: HalfDiskProps) {
   return (
     <HalfDiskMask side={side}>
       <Disk side={side} urgency={urgency} />
     </HalfDiskMask>
   );
-}
+});
 
-const ArcCap = styled(View, {
+type HalfArcProps = {
+  half: 'left' | 'right';
+  angleInDegrees: number;
+  urgency: CountdownUrgency;
+};
+
+const HalfArc = memo(function HalfArc({
+  half,
+  angleInDegrees,
+  urgency,
+}: HalfArcProps) {
+  const isRightHalf: boolean = half === 'right';
+
+  return (
+    <HalfClip l={isRightHalf ? '50%' : '0'}>
+      <Rotator l={isRightHalf ? '-100%' : '0'} rotate={`${angleInDegrees}deg`}>
+        <HalfDisk side={isRightHalf ? 'left' : 'right'} urgency={urgency} />
+      </Rotator>
+    </HalfClip>
+  );
+});
+
+const ArcCapRotator = styled(View, {
   position: 'absolute',
+  t: '0',
+  l: '0',
+  w: '100%',
+  h: '100%',
+});
+
+const ArcCapDisk = styled(View, {
+  position: 'absolute',
+  t: percentage(0.5 - ringCenterRadiusShare - ringThicknessShare / 2),
+  l: percentage(0.5 - ringThicknessShare / 2),
   w: percentage(ringThicknessShare),
   h: percentage(ringThicknessShare),
   rounded: 'full',
@@ -136,19 +169,28 @@ const SecondsLeft = styled(Text, {
   select: 'none',
 });
 
-function capPosition(angleInDegrees: number): { t: Percentage; l: Percentage } {
-  const angleInRadians: number = (angleInDegrees * Math.PI) / 180;
-  const capRadiusShare: number = ringThicknessShare / 2;
+type ArcCapProps = {
+  angleInDegrees: number;
+  urgency: CountdownUrgency;
+};
 
-  return {
-    t: percentage(
-      0.5 - ringCenterRadiusShare * Math.cos(angleInRadians) - capRadiusShare,
-    ),
-    l: percentage(
-      0.5 + ringCenterRadiusShare * Math.sin(angleInRadians) - capRadiusShare,
-    ),
-  };
-}
+const ArcCap = memo(function ArcCap({ angleInDegrees, urgency }: ArcCapProps) {
+  return (
+    <ArcCapRotator rotate={`${angleInDegrees}deg`}>
+      <ArcCapDisk urgency={urgency} />
+    </ArcCapRotator>
+  );
+});
+
+const SecondsHub = memo(function SecondsHub({
+  secondsLeft,
+}: Pick<CountdownGaugeProps, 'secondsLeft'>) {
+  return (
+    <Hub>
+      <SecondsLeft>{secondsLeft}</SecondsLeft>
+    </Hub>
+  );
+});
 
 export function CountdownGauge({
   secondsLeft,
@@ -164,23 +206,17 @@ export function CountdownGauge({
       <Ring>
         {arcAngle > 0 && (
           <>
-            <HalfClip l="50%">
-              <Rotator l="-100%" rotate={`${rightAngle}deg`}>
-                <HalfDisk side="left" urgency={urgency} />
-              </Rotator>
-            </HalfClip>
-            <HalfClip l="0">
-              <Rotator l="0" rotate={`${leftAngle}deg`}>
-                <HalfDisk side="right" urgency={urgency} />
-              </Rotator>
-            </HalfClip>
-            <ArcCap urgency={urgency} {...capPosition(0)} />
-            <ArcCap urgency={urgency} {...capPosition(arcAngle)} />
+            <HalfArc
+              half="right"
+              angleInDegrees={rightAngle}
+              urgency={urgency}
+            />
+            <HalfArc half="left" angleInDegrees={leftAngle} urgency={urgency} />
+            <ArcCap angleInDegrees={0} urgency={urgency} />
+            <ArcCap angleInDegrees={arcAngle} urgency={urgency} />
           </>
         )}
-        <Hub>
-          <SecondsLeft>{secondsLeft}</SecondsLeft>
-        </Hub>
+        <SecondsHub secondsLeft={secondsLeft} />
       </Ring>
     </GaugeFrame>
   );

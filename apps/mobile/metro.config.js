@@ -22,4 +22,12 @@ config.resolver.nodeModulesPaths = [
   path.resolve(monorepoRoot, 'node_modules'),
 ];
 
+const { getTransformOptions } = config.transformer;
+config.transformer.getTransformOptions = async (...transformArguments) => {
+  const { transform, ...options } = await getTransformOptions(
+    ...transformArguments,
+  );
+  return { ...options, transform: { ...transform, inlineRequires: true } };
+};
+
 module.exports = withTamagui(config);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatSessionCodeInput } from './sessionLauncher';
+import { formatSessionCodeInput } from './sessionJoin';
 
 describe('formatSessionCodeInput', () => {
   it('keeps only digits', () => {

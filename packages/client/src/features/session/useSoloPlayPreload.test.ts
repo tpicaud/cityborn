@@ -14,7 +14,8 @@ import { publishedPacksQueryOptions } from '../../domains/pack/packQueries';
 import { playableThemesQueryOptions } from '../../domains/theme/themeQueries';
 import type { Navigation, NavigationPath } from '../../platform/navigation';
 import { createErrorReportingQueryCache } from '../../shared/queryErrorReporting';
-import { preloadSoloPlay, type SoloPlayApis } from './useSoloPlayPreload';
+import type { SoloPlayApis } from './soloPlayCatalog';
+import { preloadSoloPlay } from './useSoloPlayPreload';
 
 type PackCatalogReads = {
   getPublishedPacks: () => Promise<Pack[]>;

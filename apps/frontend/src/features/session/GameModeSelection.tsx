@@ -6,12 +6,10 @@ import {
   useSessionLauncher,
 } from '@cityborn/client/session';
 import { ActionGroup, BrandScreen, Button } from '@cityborn/design-system';
-import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useNavigation } from '@/lib/navigation';
 
 export function GameModeSelection() {
-  const router: AppRouterInstance = useRouter();
   const navigation: Navigation = useNavigation();
   const { launchQuickPlay }: SessionLauncher = useSessionLauncher({
     navigation,
@@ -20,7 +18,10 @@ export function GameModeSelection() {
   return (
     <BrandScreen kicker="Choisis ton" title="Mode de jeu">
       <ActionGroup>
-        <Button label="Jouer en solo" onPress={() => router.push('/solo')} />
+        <Button
+          label="Jouer en solo"
+          link={<Link href="/solo" prefetch={false} />}
+        />
         <Button
           variant="outline"
           label="Partie rapide"
@@ -31,7 +32,7 @@ export function GameModeSelection() {
         <Button
           variant="secondary"
           label="Multi"
-          onPress={() => router.push('/multi')}
+          link={<Link href="/multi" prefetch={false} />}
         />
       </ActionGroup>
     </BrandScreen>

@@ -1,5 +1,3 @@
-import { createPaletteThemes } from '@tamagui/config/v6-builder';
-
 export const brandColors = {
   'dark-blue': '#013548',
   'mid-blue': '#003D57',
@@ -127,40 +125,53 @@ export function verticalGradient(name: GradientName): string {
   return linearGradient({ name, angleInDegrees: 180 });
 }
 
-const surface = [
-  '#FFFFFF',
-  '#C5FFF6',
-  '#8DFFEC',
-  '#53FFE3',
-  brandColors['secondary-cyan'],
-  brandColors['common-blue'],
-  gradients.blue[1],
-  gradients['dark-blue'][0],
-  gradients['dark-blue'][1],
-  brandColors['mid-blue'],
-  brandColors['dark-blue'],
-] as const;
+const white: string = '#FFFFFF';
+const black: string = '#000000';
 
-const brand = [
-  '#FFEFE1',
-  '#FFDBBC',
-  '#FFC38F',
-  brandColors['light-orange'],
-  gradients.orange[0],
-  brandColors['cta-orange'],
-  gradients.orange[1],
-  '#BF4A00',
-  '#803100',
-  '#4D1D00',
-  '#260F00',
-] as const;
-
-const paletteThemes = createPaletteThemes({ surface, brand });
+const darkTheme = {
+  'color-1': brandColors['dark-blue'],
+  'color-2': brandColors['mid-blue'],
+  'color-3': gradients['dark-blue'][1],
+  'color-4': gradients['dark-blue'][0],
+  'color-5': gradients.blue[1],
+  'color-6': brandColors['common-blue'],
+  'color-7': brandColors['secondary-cyan'],
+  'color-8': '#53FFE3',
+  'color-9': '#8DFFEC',
+  'color-10': '#C5FFF6',
+  'color-11': white,
+  background: brandColors['dark-blue'],
+  'background-hover': brandColors['mid-blue'],
+  'background-press': black,
+  'background-focus': brandColors['mid-blue'],
+  'background-active': brandColors['mid-blue'],
+  'border-color': gradients['dark-blue'][1],
+  'border-color-hover': gradients['dark-blue'][0],
+  'border-color-press': gradients['dark-blue'][1],
+  'border-color-focus': gradients['dark-blue'][0],
+  color: white,
+  'color-hover': white,
+  'color-press': white,
+  'color-focus': white,
+  'placeholder-color': brandColors['common-blue'],
+  'outline-color': brandColors['secondary-cyan'],
+  'shadow-color': 'rgba(0, 0, 0, 0.33)',
+  'accent-background': gradients.orange[1],
+  'accent-color': '#260F00',
+  'shadow-1': 'rgba(0, 0, 0, 0.15)',
+  'shadow-2': 'rgba(0, 0, 0, 0.23)',
+  'shadow-3': 'rgba(0, 0, 0, 0.33)',
+  'shadow-4': 'rgba(0, 0, 0, 0.45)',
+  'shadow-5': 'rgba(0, 0, 0, 0.65)',
+  'shadow-6': 'rgba(0, 0, 0, 0.8)',
+  'shadow-7': 'rgba(0, 0, 0, 0.9)',
+} as const;
 
 export const palette = {
-  themes: paletteThemes.themes,
+  themes: { dark: darkTheme },
   colorTokens: {
-    ...paletteThemes.colorTokens,
+    white,
+    black,
     ...brandColors,
     ...ctaFrameColors,
     ...componentColors,

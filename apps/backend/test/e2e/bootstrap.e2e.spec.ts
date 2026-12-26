@@ -62,6 +62,18 @@ describe('Production bootstrap', () => {
       .expect({});
   });
 
+  it('lets browsers cache the CORS preflight for two hours', async () => {
+    const origin: string =
+      process.env.CORS_ORIGIN?.split(',')[0] ?? 'http://localhost:3000';
+
+    const response: request.Response = await request(app.getHttpServer())
+      .options(contract.pack.getPacks.path)
+      .set('Origin', origin)
+      .set('Access-Control-Request-Method', 'GET');
+
+    expect(response.headers['access-control-max-age']).toBe('7200');
+  });
+
   it('reads a session from Redis through the real controller and service', async () => {
     const session: Session = buildSession();
     await app.get<SessionRepository>(SESSION_REPOSITORY).save({

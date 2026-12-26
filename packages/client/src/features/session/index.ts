@@ -22,6 +22,11 @@ export {
 export { type PlayerNameForm, usePlayerNameForm } from './playerNameForm';
 export {
   formatSessionCodeInput,
+  type SessionJoin,
+  type SessionJoinOptions,
+  useSessionJoin,
+} from './sessionJoin';
+export {
   type SessionLauncher,
   type SessionLauncherOptions,
   useSessionLauncher,
@@ -36,6 +41,11 @@ export {
   type LobbyPlayer,
   type PlayerConnectionStatus,
 } from './sessionPlayers';
+export {
+  createSoloPlayCatalogSnapshot,
+  type SoloPlayCatalogSnapshot,
+} from './soloPlayCatalog';
+export { SoloPlayCatalogProvider } from './soloPlayCatalogProvider';
 export {
   type PlayerKick,
   type PlayerKickOptions,

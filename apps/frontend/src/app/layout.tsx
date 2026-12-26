@@ -4,6 +4,7 @@ import localFont from 'next/font/local';
 import '@tamagui/core/reset.css';
 import './globals.css';
 import '../../public/tamagui.generated.css';
+import { earlyInteractionsScript } from '@/lib/earlyInteractions';
 import { AppProviders } from './providers';
 
 const fredoka: NextFontWithVariable = localFont({
@@ -52,6 +53,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <script>{earlyInteractionsScript}</script>
         <main>
           <AppProviders>{children}</AppProviders>
         </main>

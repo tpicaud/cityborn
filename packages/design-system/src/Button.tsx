@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { Spinner, styled, Text, useMedia, View } from 'tamagui';
 import { PressableFrame } from './PressableFrame';
 import { verticalGradient } from './palette';
@@ -11,9 +11,12 @@ type ButtonVariant =
   | 'subtle'
   | 'glow';
 
-type ButtonProps = {
+type ButtonAction =
+  | { onPress: () => void | Promise<void>; link?: undefined }
+  | { onPress?: undefined; link: ReactElement };
+
+type ButtonProps = ButtonAction & {
   label: string;
-  onPress: () => void | Promise<void>;
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
@@ -249,6 +252,7 @@ const GlowRim = styled(View, {
 export function Button({
   label,
   onPress,
+  link,
   variant = 'primary',
   disabled = false,
   loading = false,
@@ -262,7 +266,7 @@ export function Button({
   const inactive: boolean = disabled || busy;
 
   const press: () => Promise<void> = async (): Promise<void> => {
-    const result: void | Promise<void> = onPress();
+    const result: void | Promise<void> = onPress?.();
     if (!(result instanceof Promise)) {
       return;
     }
@@ -284,7 +288,8 @@ export function Button({
         aria-disabled={inactive}
         aria-busy={busy}
         aria-label={label}
-        onPress={inactive ? undefined : press}
+        onPress={inactive || link ? undefined : press}
+        {...(link && { render: link, role: 'link' })}
       >
         {variant === 'glow' && (
           <>

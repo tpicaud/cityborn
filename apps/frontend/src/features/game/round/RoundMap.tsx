@@ -38,7 +38,7 @@ import {
   useMap,
 } from '@vis.gl/react-google-maps';
 import Image from 'next/image';
-import { Fragment, useEffect, useMemo } from 'react';
+import { Fragment, type ReactNode, useEffect, useMemo } from 'react';
 
 type MarkerSize = {
   width: number;
@@ -71,6 +71,18 @@ export type RoundMapProps = {
   googleMapsApiKey: string;
   mapProps: MapProps;
 };
+
+export type RoundMapApiProviderProps = {
+  googleMapsApiKey: string;
+  children?: ReactNode;
+};
+
+export function RoundMapApiProvider({
+  googleMapsApiKey,
+  children,
+}: RoundMapApiProviderProps) {
+  return <APIProvider apiKey={googleMapsApiKey}>{children}</APIProvider>;
+}
 
 function GuessPin({
   position,
@@ -121,10 +133,9 @@ export default function RoundMap({
   };
 
   return (
-    <APIProvider apiKey={googleMapsApiKey}>
+    <RoundMapApiProvider googleMapsApiKey={googleMapsApiKey}>
       <GoogleMap
         id="map"
-        key={roundKey}
         mapId="e475de68d18cf73"
         defaultCenter={center}
         defaultZoom={zoom}
@@ -150,9 +161,9 @@ export default function RoundMap({
               localPlayerID={localPlayerID}
             />
           )}
-        <ResetMap center={center} zoom={zoom} />
+        <ResetMap key={roundKey} center={center} zoom={zoom} />
       </GoogleMap>
-    </APIProvider>
+    </RoundMapApiProvider>
   );
 }
 

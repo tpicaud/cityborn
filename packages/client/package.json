@@ -2,6 +2,7 @@
   "name": "@cityborn/client",
   "version": "1.0.0",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./admin": "./src/features/admin/index.ts",

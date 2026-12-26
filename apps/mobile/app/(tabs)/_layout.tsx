@@ -1,3 +1,4 @@
+import { useCurrentUserPreload } from '@cityborn/client/auth';
 import type { Navigation } from '@cityborn/client/platform';
 import { useSoloPlayPreload } from '@cityborn/client/session';
 import { Tabs } from 'expo-router';
@@ -6,6 +7,7 @@ import { useNavigation } from '@/lib/navigation';
 
 export default function TabLayout() {
   const navigation: Navigation = useNavigation();
+  useCurrentUserPreload();
   useSoloPlayPreload({ navigation });
 
   return (

@@ -1,5 +1,5 @@
 import { animations } from '@tamagui/config/animations-css';
-import { breakpoints, createV6Config } from '@tamagui/config/v6';
+import { breakpoints, createV6Config } from '@tamagui/config/v6-base';
 import { createTamagui, isWeb } from 'tamagui';
 import { palette } from './src/palette';
 import { shadows, textShadows } from './src/shadows';

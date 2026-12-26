@@ -11,6 +11,7 @@ import { RedisIoAdapter } from './redis/redis.adapter';
 
 const DEFAULT_BODY_LIMIT: string = '100kb';
 const GEOMETRY_BODY_LIMIT: string = '5mb';
+const PREFLIGHT_CACHE_DURATION_SECONDS: number = 2 * 60 * 60;
 const GEOMETRY_BODY_PATHS: string[] = [
   contract.admin.worldLocation.createWorldLocation.path,
   contract.session.createGame.path,
@@ -33,6 +34,7 @@ export async function configureApp(app: NestExpressApplication): Promise<void> {
   app.enableCors({
     origin: backendConfig.http.corsOrigins,
     credentials: true,
+    maxAge: PREFLIGHT_CACHE_DURATION_SECONDS,
   });
 
   app.useGlobalInterceptors(new VisitorIdInterceptor());

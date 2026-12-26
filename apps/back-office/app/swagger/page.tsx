@@ -1,6 +1,6 @@
 'use client';
 
-import { getOpenApiDocument } from '@cityborn/api';
+import { getOpenApiDocument } from '@cityborn/api/openapi';
 import { SwaggerUIClient } from '@/components/swagger/swagger-ui-client';
 import { backOfficeClientConfig } from '@/config/client';
 import { AdminAccessGuard } from '@/features/auth/admin-access-guard';

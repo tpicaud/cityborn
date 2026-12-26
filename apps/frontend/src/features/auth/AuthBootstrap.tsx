@@ -16,9 +16,13 @@ import { View } from 'tamagui';
 
 type AuthBootstrapProps = {
   children: ReactNode;
+  bottomSafeArea?: boolean;
 };
 
-export function AuthBootstrap({ children }: AuthBootstrapProps) {
+export function AuthBootstrap({
+  children,
+  bottomSafeArea,
+}: AuthBootstrapProps) {
   const { currentUserState, retry }: CurrentUserLoad = useCurrentUserLoad();
 
   if (currentUserState.status === 'loading') {
@@ -27,7 +31,7 @@ export function AuthBootstrap({ children }: AuthBootstrapProps) {
 
   if (currentUserState.status === 'failed') {
     return (
-      <Screen bottomSafeArea>
+      <Screen bottomSafeArea={bottomSafeArea}>
         <View role="alert">
           <ActionPrompt prompt={currentUserState.errorMessage}>
             <Button compact label="Réessayer" onPress={retry} />

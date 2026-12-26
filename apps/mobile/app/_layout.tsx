@@ -23,7 +23,6 @@ import { ErrorDialog } from '@/components/ErrorDialog';
 import ForceUpdateDialog from '@/components/ForceUpdateDialog';
 import { KeyboardAvoidanceProvider } from '@/components/KeyboardAvoidanceProvider';
 import { RemoteImage } from '@/components/RemoteImage';
-import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import BackendUnreachableDialog from '@/features/health/BackendUnreachableDialog';
 import { authApi } from '@/lib/api/auth';
 import { contractClient } from '@/lib/api/contractClient';
@@ -92,19 +91,17 @@ function RootLayoutContent() {
       <ForceUpdateDialog />
       <BackendUnreachableDialog />
       <ScreenBackground>
-        <AuthBootstrap>
-          <StatusBar hidden={true} />
-          <ThemeProvider value={transparentNavigationTheme}>
-            <Stack screenOptions={{ animation: 'none', headerShown: false }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="verify-email" />
-              <Stack.Screen
-                name="session/[mode]/[sessionID]"
-                dangerouslySingular={() => 'session'}
-              />
-            </Stack>
-          </ThemeProvider>
-        </AuthBootstrap>
+        <StatusBar hidden={true} />
+        <ThemeProvider value={transparentNavigationTheme}>
+          <Stack screenOptions={{ animation: 'none', headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="verify-email" />
+            <Stack.Screen
+              name="session/[mode]/[sessionID]"
+              dangerouslySingular={() => 'session'}
+            />
+          </Stack>
+        </ThemeProvider>
       </ScreenBackground>
     </>
   );

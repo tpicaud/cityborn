@@ -1,16 +1,16 @@
 import type { AssetImageProps, ImageAsset } from '@cityborn/design-system';
-import phoneBackground from '@cityborn/design-system/assets/backgrounds/phone.jpg';
-import tabletBackground from '@cityborn/design-system/assets/backgrounds/tablet.jpg';
+import phoneBackground from '@cityborn/design-system/assets/backgrounds/phone.webp';
+import tabletBackground from '@cityborn/design-system/assets/backgrounds/tablet.webp';
 import backIcon from '@cityborn/design-system/assets/common/back.svg';
 import closeIcon from '@cityborn/design-system/assets/common/close.svg';
 import copyIcon from '@cityborn/design-system/assets/common/copy.svg';
 import crownIcon from '@cityborn/design-system/assets/common/crown.svg';
 import optionsIcon from '@cityborn/design-system/assets/common/options.svg';
 import shareIcon from '@cityborn/design-system/assets/common/share.svg';
-import clouds from '@cityborn/design-system/assets/decorations/clouds.jpg';
-import globe from '@cityborn/design-system/assets/decorations/globe.png';
-import trophy from '@cityborn/design-system/assets/decorations/trophy.png';
-import logo from '@cityborn/design-system/assets/logo.png';
+import clouds from '@cityborn/design-system/assets/decorations/clouds.webp';
+import globe from '@cityborn/design-system/assets/decorations/globe.webp';
+import trophy from '@cityborn/design-system/assets/decorations/trophy.webp';
+import logo from '@cityborn/design-system/assets/logo.webp';
 import monogram from '@cityborn/design-system/assets/monogram.svg';
 import homeIcon from '@cityborn/design-system/assets/navigation/home.svg';
 import homePressedIcon from '@cityborn/design-system/assets/navigation/home-pressed.svg';
@@ -55,6 +55,7 @@ export function AssetImage({ asset }: AssetImageProps) {
     <Image
       src={assetSources[asset]}
       alt=""
+      preload={asset === 'logo'}
       style={{ width: '100%', height: '100%', objectFit: 'contain' }}
     />
   );
