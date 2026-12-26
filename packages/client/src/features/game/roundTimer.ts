@@ -3,7 +3,7 @@
 import { roundCountdownInSeconds } from '@cityborn/core';
 import { useEffect, useState } from 'react';
 
-const roundTimerTickInMilliseconds: number = 10;
+const roundTimerTickInMilliseconds: number = 100;
 const warningThresholdInSeconds: number = 12;
 const criticalThresholdInSeconds: number = 6;
 
