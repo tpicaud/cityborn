@@ -1,8 +1,8 @@
 'use client';
 
 import { TabBar, TabBarItem, type TabIcon } from '@cityborn/design-system';
-import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 type AppTab = {
   path: '/' | '/solo' | '/multi' | '/profile';
@@ -19,7 +19,6 @@ const appTabs: readonly AppTab[] = [
 
 export function AppTabBar() {
   const pathname: string = usePathname();
-  const router: AppRouterInstance = useRouter();
 
   return (
     <TabBar>
@@ -29,7 +28,7 @@ export function AppTabBar() {
           icon={icon}
           label={label}
           active={path === pathname}
-          onPress={() => router.push(path)}
+          link={<Link href={path} prefetch={false} />}
         />
       ))}
     </TabBar>

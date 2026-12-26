@@ -1,4 +1,9 @@
-import { type ComponentType, type ReactNode, useState } from 'react';
+import {
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  useState,
+} from 'react';
 import { styled, View } from 'tamagui';
 import {
   type AssetImageProps,
@@ -110,14 +115,23 @@ export function TabBar({ children }: TabBarProps) {
   );
 }
 
-type TabBarItemProps = {
+type TabAction =
+  | { onPress: () => void; link?: undefined }
+  | { onPress?: undefined; link: ReactElement };
+
+type TabBarItemProps = TabAction & {
   icon: TabIcon;
   label: string;
   active: boolean;
-  onPress: () => void;
 };
 
-export function TabBarItem({ icon, label, active, onPress }: TabBarItemProps) {
+export function TabBarItem({
+  icon,
+  label,
+  active,
+  onPress,
+  link,
+}: TabBarItemProps) {
   const AssetImage: ComponentType<AssetImageProps> = useAssetImage();
   const [pressed, setPressed] = useState<boolean>(false);
   const { width, height }: GlyphSize = pressed
@@ -134,6 +148,7 @@ export function TabBarItem({ icon, label, active, onPress }: TabBarItemProps) {
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
+      {...(link && { render: link })}
     >
       <TabIconSlot active={active}>
         <View w={slotShare(width)} h={slotShare(height)}>

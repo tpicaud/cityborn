@@ -6,6 +6,7 @@ export const PressableFrame = styled(View, {
   tabIndex: 0,
   borderWidth: '0',
   cursor: 'web:pointer',
+  textDecorationLine: 'web:none',
   outlineColor: 'focus-visible:white',
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:0.5',
