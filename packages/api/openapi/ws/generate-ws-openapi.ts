@@ -9,6 +9,7 @@ import {
   wsSharedServerEvents,
 } from '../../src/contract/ws/registry';
 import type { WsChannel, WsServerEvent } from '../../src/ws/channel';
+import '../game-config-metadata';
 
 type WsOpenApiOptions = {
   channels?: readonly WsChannel[];

@@ -1,4 +1,3 @@
-import { extendApi } from '@anatine/zod-openapi';
 import { z } from 'zod';
 import {
   FullGuessObjectSchema,
@@ -78,23 +77,20 @@ const GameConfigInputSchema = z.object({
   nbOfObjects: z.number(),
 });
 
-export const GameConfigSchema = extendApi(
-  GameConfigInputSchema.transform(
-    ({ packs, categories, ...settings }, context) => {
-      const selectedPacks: GameConfigPack[] | undefined = categories ?? packs;
-      if (selectedPacks === undefined) {
-        context.addIssue({
-          code: z.ZodIssueCode.invalid_type,
-          expected: z.ZodParsedType.array,
-          received: z.ZodParsedType.undefined,
-          path: ['packs'],
-        });
-        return z.NEVER;
-      }
-      return { ...settings, packs: selectedPacks, categories: selectedPacks };
-    },
-  ),
-  { required: ['categories'] },
+export const GameConfigSchema = GameConfigInputSchema.transform(
+  ({ packs, categories, ...settings }, context) => {
+    const selectedPacks: GameConfigPack[] | undefined = categories ?? packs;
+    if (selectedPacks === undefined) {
+      context.addIssue({
+        code: z.ZodIssueCode.invalid_type,
+        expected: z.ZodParsedType.array,
+        received: z.ZodParsedType.undefined,
+        path: ['packs'],
+      });
+      return z.NEVER;
+    }
+    return { ...settings, packs: selectedPacks, categories: selectedPacks };
+  },
 );
 
 export const RoundSchema = z.object({

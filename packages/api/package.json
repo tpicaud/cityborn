@@ -3,7 +3,14 @@
   "version": "1.0.0",
   "main": "index.ts",
   "types": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./openapi": "./openapi/http/generate-openapi.ts"
+  },
   "type": "module",
+  "sideEffects": [
+    "./openapi/game-config-metadata.ts"
+  ],
   "author": "Tom Picaud",
   "scripts": {
     "typecheck": "tsc --noEmit",
