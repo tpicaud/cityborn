@@ -73,6 +73,22 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 - **Commit** : une seule ligne courte, en anglais, au format Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`…), sans corps ; un commit écrit par une IA se termine par son trailer `Co-Authored-By`.
 - **PR** : publiée en draft, titre au format `#<num_issue> - <titre_issue>`.
 
+## Agent skills
+
+Le process de l'idée au développement (rôles, types d'issues, statuts, skills à lancer) est décrit pour les humains dans `docs/workflow-specification.md` : s'y appuyer pour l'expliquer.
+
+### Issue tracker
+
+Issues GitHub de ce repo, via `gh`. Voir `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Statuts de spécification portés par des labels : Backlog sans label, puis `needs-product-spec`, `needs-tech-spec`, `ready-for-agent`. Chaque changement de statut met aussi à jour le Status du project. Voir `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Un seul contexte : `GLOSSARY.md` et `docs/adr/` à la racine, modifiés seulement par la PR qui développe une issue, qui applique toute la checklist « Modifications de la documentation du domaine » de l'issue. Voir `docs/agents/domain.md`.
+
 ## Garde-fous
 
 - Créer une nouvelle migration Prisma (`pnpm db:dev:migrate`) plutôt que modifier une migration appliquée ou mergée.

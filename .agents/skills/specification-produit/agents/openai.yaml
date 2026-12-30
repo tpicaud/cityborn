@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spécification produit"
+  short_description: "Cadrer le quoi et le pourquoi d'un sujet avec le produit"
+policy:
+  allow_implicit_invocation: false

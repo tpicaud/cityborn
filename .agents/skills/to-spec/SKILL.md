@@ -18,6 +18,20 @@ Check with the user that these seams match their expectations.
 
 3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
+<!-- PATCH LOCAL : début -->
+**Langue et titres** : la spec est rédigée en français, avec les titres de sections du template du skill `to-brief`, emojis compris. Implementation Decisions devient « 🛠️ Décisions d'implémentation » et Testing Decisions « 🧪 Décisions de test », à leur place dans le template ci-dessous.
+
+**Rédaction** : la spec suit les règles de rédaction du skill `to-brief`. Décisions d'implémentation et de test : celles tranchées pendant la spécification dev, une ligne par décision, sans option écartée ni justification, sans donnée que l'agent de développement retrouve seul.
+
+**Spec d'une issue existante** : quand la conversation a démarré sur une issue existante, ces règles priment sur l'étape 3.
+
+- Mettre à jour cette issue au lieu d'en créer une : sa description devient la spec.
+- Problème, Solution, User stories, Hors périmètre, Notes complémentaires : quand l'issue est un brief, reprendre ses sections et les compléter sans contredire une décision produit.
+- Modifications de la documentation du domaine : reprendre la section du brief s'il y en a un, telle quelle et au même format, la compléter des ADR et des termes du domaine apparus côté tech, et la placer après Notes complémentaires comme checklist pour le développement.
+- Questions ouvertes pour le dev et Questions ouvertes pour le produit : absentes de la spec. Si l'une contient encore une question non tranchée dans l'issue ou la conversation, prévenir l'utilisateur au lieu de publier.
+- Statut : retirer `needs-tech-spec`, poser `ready-for-agent`, publier le commentaire de journal « 🛠️ Spec publiée » (format dans `docs/agents/issue-tracker.md`), puis retirer l'assignee.
+<!-- PATCH LOCAL : fin -->
+
 <spec-template>
 
 ## Problem Statement
