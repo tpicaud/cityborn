@@ -62,7 +62,7 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 ## Style de code
 
 - **Langue** : code en anglais, sauf les textes vus par l'utilisateur final, en français.
-- **Naming exact** : chaque nom dit précisément ce que la chose est ou fait, dans le vocabulaire du domaine et sans collision avec un autre domaine.
+- **Naming exact** : chaque nom dit précisément ce que la chose est ou fait, dans le vocabulaire du domaine et sans collision avec un autre domaine ; le vocabulaire métier vit dans `GLOSSARY.md` et les décisions durables dans `docs/adr/`, lus selon `.agents/domain.md`.
 - **`type` par défaut** : `interface` seulement pour un contrat à plusieurs implémentations ou une augmentation de déclaration.
 - **Paramètre objet** : dès deux valeurs, un seul objet déstructuré dans la signature, typé en ligne sauf s'il est exporté ou partagé ; une signature imposée par un framework reste positionnelle.
 - **Itération** : méthodes de tableau et `Promise.all`, récursion pour l'asynchrone séquentiel.
@@ -70,6 +70,7 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 ## Issues, commits & PR
 
 - **Issue** : la rédiger, la commenter ou l'expliquer suit le skill `manage-issue`, dont le template de l'issue fixe la façon d'en parler.
+- **Spécification** : une issue `Feature` ou `Bug` passe par le process de `.agents/process.md`, réglé dans `.agents/process-config.md`, avant le développement.
 - **Commit** : une seule ligne courte, en anglais, au format Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`…), sans corps ; un commit écrit par une IA se termine par son trailer `Co-Authored-By`.
 - **PR** : publiée en draft, titre au format `#<num_issue> - <titre_issue>`.
 
@@ -83,6 +84,6 @@ S'applique à l'intérieur d'un domaine métier, d'une feature ou du socle techn
 
 - La doc agents porte des règles réutilisables, jamais l'implémentation d'un changement : une règle n'entre que si elle s'applique à du code que le changement ne touche pas.
 - Une convention modifiée met à jour, dans le même lot, ce fichier si elle est transverse, sinon le skill concerné ; jamais les deux.
-- Créer ou modifier un document dans `docs/` uniquement sur demande explicite de l'utilisateur.
+- Créer ou modifier un document dans `docs/` uniquement sur demande explicite de l'utilisateur ; seul `docs/adr/`, comme `GLOSSARY.md`, change pendant le développement, depuis la section « Mise à jour de la documentation » de l'issue.
 - Le `README.md` racine se limite à la présentation, l’installation, le lancement des apps et tests, et l’architecture générale.
 - Actualiser les informations obsolètes du `README.md` dans le même lot ; tout nouveau sujet nécessite une demande explicite.

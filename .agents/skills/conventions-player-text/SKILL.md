@@ -1,6 +1,6 @@
 ---
 name: conventions-player-text
-description: "Ton et lexique Cityborn. À utiliser pour écrire ou relire un texte vu par le joueur, y compris cité dans une issue."
+description: "Ton et vocabulaire Cityborn. À utiliser pour écrire ou relire un texte vu par le joueur, y compris cité dans une issue."
 ---
 
 # Textes joueur
@@ -34,19 +34,10 @@ Le pote cultivé qui lance des défis :
 | Erreur technique | sobre, rassurant | « Oups, la connexion a sauté. On réessaie ? » |
 | Action irréversible, compte, sécurité, paiement | sérieux | « Supprimer ton compte ? Ton historique disparaîtra définitivement. » |
 
-## Lexique
+## Vocabulaire
 
-| Dire | Plutôt que |
-|---|---|
-| personnalité | célébrité |
-| manche | round |
-| lobby | salon, session |
-| code du lobby | code de la partie |
-| hôte | host |
-| pseudo | nom d'utilisateur |
-| réponse, deviner | guess, hors bouton « Guess ! » |
-| touriste (joueur sans compte) | invité |
+- Nommer chaque notion du jeu avec le terme de `GLOSSARY.md`, jamais un mot de sa ligne `_Avoid_`.
 
 ## Critère de fin
 
-Chaque texte joueur écrit ou relu suit la voix, les règles, le dosage de sa situation et le lexique.
+Chaque texte joueur écrit ou relu suit la voix, les règles, le dosage de sa situation et le vocabulaire du glossaire.

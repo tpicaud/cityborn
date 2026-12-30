@@ -1,19 +1,19 @@
 ---
 name: manage-issue
-description: "Issues GitHub Cityborn. À utiliser pour planifier ou découper une tâche ou une feature, rédiger, publier, modifier, commenter ou abandonner une issue, la rattacher au project Cityborn ou à une branche d'intégration, ou répondre à une question sur une issue."
+description: "Issues GitHub Cityborn. À utiliser pour créer, découper, publier, modifier, commenter ou abandonner une issue, la rattacher au project Cityborn ou à une branche d'intégration, ou répondre à une question sur une issue."
 ---
 
 # Gérer une issue
 
 ## Templates
 
-Le template d'une issue fixe son lecteur et son registre, pour tout ce qui s'en écrit ou s'en dit : description, commentaires, questions de cadrage, réponses.
+Le template d'une issue fixe son lecteur et son registre, pour tout ce qui s'en écrit ou s'en dit : description, commentaires, réponses.
 
-| Template | Label posé | Lecteur | Registre | Questions de cadrage |
-|---|---|---|---|---|
-| `nouvelle-feature.md` | `Feature` | produit | produit | Parcours : qui, ce qu'il voit et où il arrive après chaque action, plateformes, maquettes, cas limites, hors périmètre |
-| `bug.md` | `Bug` | produit | produit | Vécu : plateforme, étapes, fréquence, depuis quand, comportement attendu |
-| `tâche-technique.md` | `Tech` | dev | technique | Choix techniques : problème, approche et alternatives, contrat et compatibilité, migration et déploiement |
+| Template | Label posé | Lecteur | Registre |
+|---|---|---|---|
+| `nouvelle-feature.md` | `Feature` | produit | produit |
+| `bug.md` | `Bug` | produit | produit |
+| `tâche-technique.md` | `Tech` | dev | technique |
 
 - Les templates vivent dans `.github/ISSUE_TEMPLATE/`.
 - Une issue existante se rattache au template dont elle porte le label ; une issue à rédiger, au template du besoin.
@@ -23,9 +23,14 @@ Le template d'une issue fixe son lecteur et son registre, pour tout ce qui s'en 
 - **Registre technique** : le vocabulaire du code et de l'architecture, pour un lecteur dev.
 - Développer, reviewer ou livrer une issue reste technique, quel que soit son template.
 
+## Process de spécification
+
+- Ce skill crée une issue `Feature` ou `Bug` avec sa seule demande d'origine, telle que l'utilisateur la formule, puis ne touche plus à cette section.
+- L'étudier ou la spécifier revient au process de `.agents/process.md` : indiquer à l'utilisateur `/grill-with-docs`, puis `/to-spec`, qui lance la vérification.
+
 ## Étapes
 
-1. Quand l'utilisateur demande d'étudier, de planifier ou de challenger le besoin, mener d'abord le skill `grilling` dans le registre du template et sur ses questions de cadrage, jusqu'à la confirmation de l'utilisateur ; rédiger ensuite à partir des décisions prises.
+1. Pour étudier ou challenger une issue `Tech`, mener d'abord le skill `grilling` sur ses choix techniques (approche et alternatives, contrat et compatibilité, migration et déploiement), jusqu'à la confirmation de l'utilisateur.
 2. Délimiter le besoin selon la [taille](#taille-et-contenu) : une issue, ou une parente et ses sous-issues.
 3. Rédiger chaque issue en français en remplissant chaque section de son template, selon les [règles de contenu](#taille-et-contenu), tout dans la description, aussi court que le besoin le permet et en 60 lignes au plus, avec les labels adaptés.
 4. « Rédige », « reformule », « prépare » : présenter le brouillon et s'arrêter. « Crée », « publie » ou une confirmation après relecture : continuer sans redemander de relecture.
@@ -39,7 +44,7 @@ Le template d'une issue fixe son lecteur et son registre, pour tout ce qui s'en 
   - chaque sous-issue est une tranche verticale à travers les couches dont son résultat a besoin ;
   - ses prérequis parmi ses sœurs ouvrent sa description : `Bloquée par #…` ;
   - une sous-issue qui excède elle-même la taille se découpe en sœurs, sous la même parente.
-- **Critères** : chacun se prouve par un test ou une commande ; un critère qui exige l'app lancée, un appareil ou un compte tiers est suivi de « (vérification manuelle) ».
+- **Critères d'une issue `Tech`** : chacun se prouve par un test ou une commande ; un critère qui exige l'app lancée, un appareil ou un compte tiers est suivi de « (vérification manuelle) ».
 - **Références** : chaque commande, skill ou fichier présenté comme existant est vérifié dans le repo dès la rédaction.
 - **Citations** : une issue cite par son numéro seulement sa parente, ses sous-issues et ses sœurs ; le contexte utile d'une autre issue est repris en clair. Un lien de parenté sert seulement au découpage.
 
@@ -61,7 +66,7 @@ gh api graphql -f issue="$(gh issue view <numéro> --json id -q .id)" -f pr="$(g
 ## Garde-fous
 
 - Réassigner, fermer ou modifier une issue seulement à la demande de l'utilisateur.
-- Une issue abandonnée est supprimée (`gh issue delete`) après confirmation, jamais fermée : le project range toute issue fermée dans « En pré-production ».
+- Une issue abandonnée s'archive après confirmation, comme le décrit `.agents/process-tracker.md`.
 
 ## Critère de fin
 

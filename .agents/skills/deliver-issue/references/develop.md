@@ -18,6 +18,7 @@ Terminé quand chaque référence de l'issue est vérifiée dans le repo et que 
 
 1. Charger les skills de conventions des périmètres touchés.
 2. Implémenter le plus petit changement qui satisfait l'issue, avec ses tests : le cas demandé, pas chaque cas imaginable.
+3. Reporter dans `GLOSSARY.md` et `docs/adr/` la section « Mise à jour de la documentation » de l'issue, telle que validée, dans le commit du code qu'elle décrit.
 
 ## Vérifier
 
