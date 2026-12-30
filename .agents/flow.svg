@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 640" role="img" aria-label="Le flow présenté comme un Kanban. Une colonne par statut : À trier, À décider, À spécifier, Prêt à développer, Archivé. La vérification se fait dans la colonne À spécifier, dans la foulée de la spécification, sans statut à elle. Avant Archivé, une colonne « … » représente les statuts du développement, non détaillés ici. Deux zones. En haut, côté humain : décision du produit, et spécification collaborative, menée en sessions par le produit et le dev si besoin ; les deux peuvent abandonner le ticket. En bas, côté agent : tri, qui archive les doublons, spécification automatique, vérification, ticket prêt. Un bug évident passe du tri à la spécification automatique sans passer par la décision.">
+<style>
+text{text-anchor:middle;fill:#1f2328;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.k{font-size:18px;font-weight:700}.t{font-size:20px;font-weight:650}.s{font-size:16px;fill:#4b5563}.w{font-size:16px;font-weight:650}
+.z{font-size:19px;font-weight:700;text-anchor:start}
+.th{fill:#9a5a06}.ta{fill:#2459b3}
+.e{fill:none;stroke:#6b7280;stroke-width:2;marker-end:url(#m)}.d{stroke-dasharray:6 5}
+.h{fill:#fff;stroke:#c77a12;stroke-width:2}.a{fill:#fff;stroke:#2f6fdb;stroke-width:2}.n{fill:#fff;stroke:#6b7280;stroke-width:1.6}
+</style>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<clipPath id="c"><rect width="1350" height="640" rx="16"/></clipPath></defs>
+
+<!-- Zones et colonnes -->
+<g clip-path="url(#c)">
+<rect width="1350" height="50" fill="#e5e7eb"/>
+<rect y="50" width="1350" height="280" fill="#fbf1e4"/>
+<rect y="330" width="1350" height="310" fill="#eaf1fc"/>
+<path d="M0 330H1350" stroke="#6b7280" stroke-width="2" stroke-dasharray="10 8"/>
+<path d="M210 0V640M437 0V640M947 0V640M1140 0V640M1220 0V640" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="2 5"/>
+</g>
+
+<!-- Statuts -->
+<text class="k" x="105" y="32">À trier</text>
+<text class="k" x="323" y="32">À décider</text>
+<text class="k" x="692" y="32">À spécifier</text>
+<text class="k" x="1043" y="32">Prêt à développer</text>
+<text class="k" x="1180" y="32">…</text>
+<text class="k" x="1285" y="32">Archivé</text>
+
+<text class="z th" x="16" y="82">Côté humain</text>
+<text class="z ta" x="16" y="626">Côté agent</text>
+
+<!-- Flux principal -->
+<path class="e" d="M105 364V393"/>
+<path class="e" d="M195 425H308Q320 425 320 413V287"/>
+<path class="e" d="M195 480H478"/>
+<path class="e" d="M415 210H478"/>
+<path class="e" d="M444 210Q456 210 456 222V423Q456 435 468 435H478"/>
+<path class="e" d="M700 175H868Q880 175 880 187V393"/>
+<path class="e" d="M700 460H738"/>
+<path class="e" d="M930 460H970"/>
+<path class="e" d="M320 135V102Q320 90 332 90H1233"/>
+<path d="M590 135V102Q590 90 602 90" fill="none" stroke="#6b7280" stroke-width="2"/>
+<path class="e" d="M105 525V578Q105 590 117 590H1233"/>
+
+<!-- Retours -->
+<path class="e d" d="M525 395V287"/>
+<text class="s" x="537" y="367" style="text-anchor:start">Question à trancher</text>
+<path class="e d" d="M775 395V257Q775 245 763 245H702"/>
+<text class="s" x="786" y="300" style="text-anchor:start">Incomplet</text>
+<path class="e d" d="M835 525V548Q835 560 823 560H602Q590 560 590 548V527"/>
+<text class="s" x="652" y="550">Incomplet</text>
+
+<!-- À trier -->
+<rect class="n" x="20" y="296" width="170" height="68" rx="34"/>
+<text class="k" x="105" y="325">Nouveau ticket</text>
+<text class="s" x="105" y="348">humain ou agent</text>
+<rect class="a" x="15" y="395" width="180" height="130" rx="12"/>
+<text class="w ta" x="105" y="423">Agent</text>
+<text class="t" x="105" y="452">1. Tri</text>
+<text class="s" x="105" y="476">Analyse le ticket,</text>
+<text class="s" x="105" y="495">conseille comment</text>
+<text class="s" x="105" y="514">le spécifier</text>
+
+<!-- À décider -->
+<rect class="h" x="225" y="135" width="190" height="150" rx="12"/>
+<text class="w th" x="320" y="163">Produit</text>
+<text class="t" x="320" y="192">2. Décision</text>
+<text class="s" x="320" y="225">Valide, fixe la priorité</text>
+<text class="s" x="320" y="246">et choisit comment</text>
+<text class="s" x="320" y="267">le spécifier</text>
+<text class="w ta" x="323" y="469">Bug évident</text>
+<text class="s" x="323" y="503">L'agent décide seul</text>
+
+<!-- À spécifier -->
+<rect class="h" x="480" y="135" width="220" height="150" rx="12"/>
+<text class="w th" x="590" y="163">Produit, dev si besoin</text>
+<text class="t" x="590" y="192">3. Spécification</text>
+<text class="t" x="590" y="216">collaborative</text>
+<text class="s" x="590" y="246">Sessions avec l'agent,</text>
+<text class="s" x="590" y="267">valide le résultat</text>
+<rect class="a" x="480" y="395" width="220" height="130" rx="12"/>
+<text class="w ta" x="590" y="423">Agent</text>
+<text class="t" x="590" y="452">3. Spécification</text>
+<text class="t" x="590" y="476">automatique</text>
+<text class="s" x="590" y="506">Rédige seul</text>
+
+<!-- Vérification, dans la colonne À spécifier -->
+<rect class="a" x="740" y="395" width="190" height="130" rx="12"/>
+<text class="w ta" x="835" y="423">Agent indépendant</text>
+<text class="t" x="835" y="452">4. Vérification</text>
+<text class="s" x="835" y="483">Dans la foulée,</text>
+<text class="s" x="835" y="504">contrôle l'essentiel</text>
+
+<!-- Prêt à développer -->
+<rect x="972" y="432" width="142" height="56" rx="28" fill="#e6f4ed" stroke="#23875a" stroke-width="2"/>
+<text class="k" x="1043" y="466">Ticket prêt</text>
+
+<!-- Archivé -->
+<rect class="n" x="1235" y="70" width="100" height="40" rx="20"/>
+<text class="s" x="1285" y="96">Abandon</text>
+<rect class="n" x="1235" y="570" width="100" height="40" rx="20"/>
+<text class="s" x="1285" y="596">Doublon</text>
+</svg>

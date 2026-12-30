@@ -89,7 +89,10 @@ const externalSkillRoots: string[] = importedSkillNames().map(
   (skillName: string): string => join(skillsRoot, skillName),
 );
 
+const importedProcessPath: string = join(agentsRoot, 'process.md');
+
 const isExternalSkillDocument = (markdownPath: string): boolean =>
+  markdownPath === importedProcessPath ||
   externalSkillRoots.some((externalSkillRoot: string): boolean =>
     markdownPath.startsWith(`${externalSkillRoot}${sep}`),
   );

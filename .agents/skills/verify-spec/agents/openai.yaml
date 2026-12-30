@@ -1,0 +1,5 @@
+interface:
+  display_name: "Verify Spec"
+  short_description: "Check a ticket's spec from a fresh context"
+policy:
+  allow_implicit_invocation: false

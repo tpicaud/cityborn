@@ -1,23 +1,59 @@
 {
-  "version": 1,
   "skills": {
     "axiom-building-dashboards": {
-      "source": "axiomhq/skills",
-      "sourceType": "github",
+      "computedHash": "b4f7f84343eadeaa0a5e6249fc9cacde47bc1b44291f9a358a0b453a7d3c2b56",
       "skillPath": "skills/axiom-building-dashboards/SKILL.md",
-      "computedHash": "95ee9f8622749b1c4ec3d3093e5450cca5dc9e15900ce3d6a1e8bb9dc86a8fdc"
+      "source": "axiomhq/skills",
+      "sourceType": "github"
+    },
+    "domain-modeling": {
+      "commit": "4421c5f9a2e55a0d572f12e690e8691fec39957d",
+      "computedHash": "ec45be7d8f8cb08ce911a73075fe90111e7ecb8e93184b11c749fc2d4fa93165",
+      "installMode": "copy",
+      "ref": "v11-verification-legere",
+      "skillPath": "skills/domain-modeling/SKILL.md",
+      "source": "tpicaud/dev-process",
+      "sourceType": "github"
+    },
+    "grill-with-docs": {
+      "commit": "4421c5f9a2e55a0d572f12e690e8691fec39957d",
+      "computedHash": "14cbce55713f2d2e6c969899863215abb79f39c5821973e3361cab0cbdcfb631",
+      "installMode": "copy",
+      "ref": "v11-verification-legere",
+      "skillPath": "skills/grill-with-docs/SKILL.md",
+      "source": "tpicaud/dev-process",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "74de5501c2b0cec8410bf4ebc9eaddc84f6f7706e04d2c70a814872b1c44e410",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "ef1641a2047b71b60f1942cd35efb47d3afc9d584dff5a0b01f8c7db923aaa08"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "to-spec": {
+      "commit": "4421c5f9a2e55a0d572f12e690e8691fec39957d",
+      "computedHash": "b0e35e623be6e149a3e9bcbc2e56b17207a516c071807d82419c78867ab8471b",
+      "installMode": "copy",
+      "ref": "v11-verification-legere",
+      "skillPath": "skills/to-spec/SKILL.md",
+      "source": "tpicaud/dev-process",
+      "sourceType": "github"
+    },
+    "verify-spec": {
+      "commit": "4421c5f9a2e55a0d572f12e690e8691fec39957d",
+      "computedHash": "9958f7519b3e6e661ff174ed23a0d8a5c77f606debe0d8547cc3baa5a8f44328",
+      "installMode": "copy",
+      "ref": "v11-verification-legere",
+      "skillPath": "skills/verify-spec/SKILL.md",
+      "source": "tpicaud/dev-process",
+      "sourceType": "github"
     },
     "writing-for-agents": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
-      "computedHash": "95da47fc97af998e85b7d7e6d57b3ac76727c1e290cfe9ea09005aacb826959f"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
