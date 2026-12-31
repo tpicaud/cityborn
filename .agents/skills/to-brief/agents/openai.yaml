@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Brief"
+  short_description: "Publier le brief d'une spécification produit"
+policy:
+  allow_implicit_invocation: false

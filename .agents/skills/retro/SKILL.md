@@ -56,7 +56,7 @@ Par gravité décroissante :
 | Règle de **jugement** transverse manquante, floue ou contredite | `AGENTS.md` |
 | Règle de **jugement** d'un périmètre manquante, floue ou contredite | le skill `conventions-*` de ce périmètre |
 | Règle existante que le reviewer n'a pas appliquée | la checklist ou les étapes de `review-pr` |
-| Issue ambiguë, incomplète ou trop large | `manage-issue` |
+| Issue ambiguë, incomplète ou trop large | le skill de spécification qui l'a produite : `specification-produit`, `specification-dev`, `to-brief` ou `to-spec` |
 | Consigne, transmission ou boucle qui égare un sous-agent | `deliver-issue` |
 | Recherche longue d'un fichier ou d'une règle, changement couplé oublié dans un autre fichier | un pointeur dans le document que l'agent lisait déjà |
 | Appel d'outil coûteux, information hors de portée | un script du repo ou un accès en lecture |

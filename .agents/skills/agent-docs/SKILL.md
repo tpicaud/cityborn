@@ -28,6 +28,7 @@ Terminé quand le check passe et que les cas reflètent les déclenchements.
   - il va du spécifique vers le générique, sans cycle ;
   - `AGENTS.md` renvoie vers un skill seulement pour une étape ou un garde-fou incontournable.
 - Un skill importé, listé dans `skills-lock.json`, reste identique à sa source, langue comprise ; toute adaptation Cityborn vit dans ce skill.
+  - Seule exception : un patch local, encadré par `<!-- PATCH LOCAL : début -->` et `<!-- PATCH LOCAL : fin -->`, réappliqué après chaque mise à jour du skill.
 
 ## Skills
 

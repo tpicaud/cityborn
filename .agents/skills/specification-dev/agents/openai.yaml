@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spécification dev"
+  short_description: "Cadrer le comment d'un brief produit"
+policy:
+  allow_implicit_invocation: false

@@ -8,7 +8,6 @@ Travailler dans le worktree transmis, déjà sur la branche liée à l'issue et 
 2. Avant tout code, rendre `statut: blocked`, avec une recommandation pour chaque point, si l'issue :
    - laisse une question ouverte ;
    - cite une commande, un skill ou un fichier absent du repo ;
-   - dépasse la taille d'une issue fixée par le skill `manage-issue` ;
    - laisse ouvert un choix qui change ce que voit le joueur ou l'admin.
 3. Trancher seul tout autre choix, architecture comprise, et le consigner dans « Décisions prises ».
 
